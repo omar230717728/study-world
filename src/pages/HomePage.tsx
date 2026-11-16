@@ -1,253 +1,553 @@
-
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Settings, Coins } from "lucide-react";
+import { Bell, Settings, Coins, Coffee, CheckCheck, X, Users, UserPlus, Search, Check, Heart, Mail } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import "../styles/home.css";
+import "../styles/home-notifications.css";
+import "../styles/home-friends.css";
+import "../styles/home-study-together.css";
 
-type Profile = {
-  nickname: string;
-  avatar_id: number;
-  level: number | null;
-  xp: number | null;
+type Profile = { nickname: string; avatar_id: number };
+type StudentRewards = { coins: number; xp: number; level: number };
+type StudentNotification = {
+  id: string;
+  user_id: string;
+  type: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
 };
 
+type FriendRow = {
+  id: string;
+  other_user_id: string;
+  nickname: string;
+  avatar_id: number;
+  requester_id: string;
+  addressee_id: string;
+  status: "pending" | "accepted" | "rejected";
+  created_at: string;
+};
+type SearchStudent = { student_id: string; nickname: string; avatar_id: number };
+type FriendTab = "friends" | "requests" | "search";
+
 const menuItems = [
-  {
-    label: "Study Room",
-    image: "study-room-button.png",
-    route: "/library",
-    position: "study",
-  },
-  {
-    label: "World Map",
-    image: "world-map-button.png",
-    route: "/map",
-    position: "map",
-  },
-  {
-    label: "Start Focus",
-    image: "start-focus-button.png",
-    route: "/focus",
-    position: "focus",
-  },
+  { label: "Study Room", image: "study-room-button.png", route: "/library", position: "study" },
+  { label: "World Map", image: "world-map-button.png", route: "/map", position: "map" },
+  { label: "Study Together", image: "start-focus-button.png", route: "/focus", position: "focus" },
 ];
 
 export default function HomePage() {
   const navigate = useNavigate();
-
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [rewards, setRewards] = useState<StudentRewards>({ coins: 0, xp: 0, level: 1 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notifications, setNotifications] = useState<StudentNotification[]>([]);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notificationError, setNotificationError] = useState("");
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [markingRead, setMarkingRead] = useState(false);
+  const notificationsRef = useRef<HTMLDivElement | null>(null);
+  const friendsRef = useRef<HTMLDivElement | null>(null);
+  const [showFriends, setShowFriends] = useState(false);
+  const [friendTab, setFriendTab] = useState<FriendTab>("friends");
+  const [friendRows, setFriendRows] = useState<FriendRow[]>([]);
+  const [friendsLoading, setFriendsLoading] = useState(false);
+  const [friendsError, setFriendsError] = useState("");
+  const [friendsNotice, setFriendsNotice] = useState("");
+  const [friendBusy, setFriendBusy] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchResults, setSearchResults] = useState<SearchStudent[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [showStudyTogether, setShowStudyTogether] = useState(false);
+  const [selectedStudyFriends, setSelectedStudyFriends] = useState<string[]>([]);
+  const [togetherBusy, setTogetherBusy] = useState(false);
+  const [togetherError, setTogetherError] = useState("");
+  const [pendingTogetherAction, setPendingTogetherAction] = useState<{ kind: "create"; friends: string[] } | { kind: "join"; roomId: number } | null>(null);
 
   useEffect(() => {
     let active = true;
-
     async function loadProfile() {
       try {
-        const {
-          data: { user },
-          error: authError,
-        } = await supabase.auth.getUser();
-
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (!active) return;
-
-        if (authError || !user) {
-          navigate("/", { replace: true });
-          return;
-        }
-
+        if (authError || !user) { navigate("/", { replace: true }); return; }
+        setUserId(user.id);
         const { data, error: profileError } = await supabase
-          .from("profiles")
-          .select("nickname, avatar_id, level, xp")
-          .eq("id", user.id)
-          .maybeSingle();
-
+          .from("profiles").select("nickname, avatar_id").eq("id", user.id).maybeSingle();
         if (!active) return;
-
         if (profileError) throw profileError;
-
-        if (!data) {
-          navigate("/character", { replace: true });
-          return;
-        }
-
+        if (!data) { navigate("/character", { replace: true }); return; }
         setProfile(data);
+        const { data: rewardsData, error: rewardsError } = await supabase
+          .from("student_rewards").select("coins, xp, level").eq("user_id", user.id).maybeSingle();
+        if (!active) return;
+        if (rewardsError) throw rewardsError;
+        if (rewardsData) setRewards({ coins: rewardsData.coins, xp: rewardsData.xp, level: rewardsData.level });
       } catch (err) {
-        if (active) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Unable to load your profile."
-          );
-        }
+        if (active) setError(err instanceof Error ? err.message : "Unable to load your profile.");
       } finally {
         if (active) setLoading(false);
       }
     }
-
     void loadProfile();
-
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [navigate]);
 
-  if (loading) {
-    return (
-      <main className="sw-home-screen">
-        <p className="sw-status">
-          ✦ Entering Study World...
-        </p>
-      </main>
-    );
+  const loadNotifications = useCallback(async (showSpinner = false) => {
+    if (!userId) return;
+    if (showSpinner) setNotificationsLoading(true);
+    const { data, error: fetchError } = await supabase
+      .from("student_notifications")
+      .select("id, user_id, type, message, is_read, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (fetchError) setNotificationError(fetchError.message);
+    else { setNotifications((data ?? []) as StudentNotification[]); setNotificationError(""); }
+    if (showSpinner) setNotificationsLoading(false);
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) return;
+    void loadNotifications(true);
+    const channel = supabase.channel(`home-notifications-${userId}`)
+      .on("postgres_changes", {
+        event: "*", schema: "public", table: "student_notifications", filter: `user_id=eq.${userId}`,
+      }, () => { void loadNotifications(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [userId, loadNotifications]);
+
+  const loadFriends = useCallback(async () => {
+    if (!userId) return;
+    setFriendsLoading(true);
+    const { data, error: fetchError } = await supabase.rpc("get_my_friendships");
+    if (fetchError) setFriendsError(fetchError.message);
+    else { setFriendRows((data ?? []) as FriendRow[]); setFriendsError(""); }
+    setFriendsLoading(false);
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) return;
+    void loadFriends();
+    // Refresh after a new request/acceptance notification arrives.
+    const channel = supabase.channel(`home-friends-refresh-${userId}`)
+      .on("postgres_changes", {
+        event: "INSERT", schema: "public", table: "student_notifications", filter: `user_id=eq.${userId}`,
+      }, () => { void loadFriends(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [userId, loadFriends]);
+
+  useEffect(() => {
+    if (!showFriends) return;
+    void loadFriends();
+    function onPointerDown(event: PointerEvent) {
+      if (friendsRef.current && !friendsRef.current.contains(event.target as Node)) setShowFriends(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setShowFriends(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [showFriends, loadFriends]);
+
+  useEffect(() => {
+    if (!showFriends || friendTab !== "search" || searchTerm.trim().length < 2) {
+      setSearchResults([]);
+      setSearchLoading(false);
+      return;
+    }
+    let cancelled = false;
+    const timeout = window.setTimeout(async () => {
+      setSearchLoading(true);
+      const { data, error: searchError } = await supabase.rpc("find_students_by_nickname", { p_query: searchTerm.trim() });
+      if (cancelled) return;
+      if (searchError) setFriendsError(searchError.message);
+      else { setSearchResults((data ?? []) as SearchStudent[]); setFriendsError(""); }
+      setSearchLoading(false);
+    }, 350);
+    return () => { cancelled = true; window.clearTimeout(timeout); };
+  }, [showFriends, friendTab, searchTerm]);
+
+  async function sendFriendRequest(studentId: string) {
+    setFriendBusy(studentId); setFriendsError(""); setFriendsNotice("");
+    const { error: sendError } = await supabase.rpc("send_friend_request", { p_addressee_id: studentId });
+    if (sendError) setFriendsError(sendError.message);
+    else { setFriendsNotice("Friend request sent! 💌"); await loadFriends(); }
+    setFriendBusy(null);
   }
 
-  if (error || !profile) {
-    return (
-      <main className="sw-home-screen">
-        <div className="sw-error">
-          <p>{error || "Profile not found."}</p>
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-          >
-            Back to Welcome
-          </button>
-        </div>
-      </main>
-    );
+  async function respondFriendRequest(requestId: string, accept: boolean) {
+    setFriendBusy(requestId); setFriendsError(""); setFriendsNotice("");
+    const { error: responseError } = await supabase.rpc("respond_to_friend_request", {
+      p_request_id: requestId, p_accept: accept,
+    });
+    if (responseError) setFriendsError(responseError.message);
+    else { setFriendsNotice(accept ? "You're friends now! 💗" : "Request declined."); await loadFriends(); }
+    setFriendBusy(null);
   }
 
-  const level = profile.level ?? 1;
-  const xp = profile.xp ?? 0;
-  const xpGoal = 500;
+  function openStudyTogether() {
+    setShowFriends(false);
+    setShowNotifications(false);
+    setSelectedStudyFriends([]);
+    setTogetherError("");
+    setShowStudyTogether(true);
+    void loadFriends();
+  }
+
+  // Never leave an occupied room without explicit confirmation.
+  async function requestTogetherAction(action: { kind: "create"; friends: string[] } | { kind: "join"; roomId: number }) {
+    if (!userId || togetherBusy) return;
+    setTogetherError("");
+    setTogetherBusy(true);
+    try {
+      const [{ data: membership, error: memberError }, { data: activeSession, error: sessionError }] = await Promise.all([
+        supabase.from("study_room_members").select("room_id").eq("user_id", userId).maybeSingle(),
+        supabase.from("study_sessions").select("id").eq("user_id", userId).is("ended_at", null).maybeSingle(),
+      ]);
+      if (memberError) throw memberError;
+      if (sessionError) throw sessionError;
+      if (membership || activeSession) {
+        setPendingTogetherAction(action);
+        setShowStudyTogether(false);
+        setShowNotifications(false);
+      } else {
+        await executeTogetherAction(action, false);
+      }
+    } catch (err) {
+      setTogetherError(err instanceof Error ? err.message : "Could not check your current room.");
+    } finally {
+      setTogetherBusy(false);
+    }
+  }
+
+  async function executeTogetherAction(action: { kind: "create"; friends: string[] } | { kind: "join"; roomId: number }, leaveCurrent: boolean) {
+    if (!userId) return;
+    setTogetherBusy(true);
+    setTogetherError("");
+    try {
+      if (leaveCurrent) {
+        const { data: session, error: sessionError } = await supabase.from("study_sessions")
+          .select("id").eq("user_id", userId).is("ended_at", null).maybeSingle();
+        if (sessionError) throw sessionError;
+        if (session) {
+          const { error: stopError } = await supabase.rpc("stop_study_session");
+          if (stopError) throw stopError;
+        }
+        const { error: leaveError } = await supabase.rpc("leave_study_room");
+        if (leaveError) throw leaveError;
+      }
+      let nextRoomId: number;
+      if (action.kind === "create") {
+        const { data, error } = await supabase.rpc("create_private_study_room", { p_friend_ids: action.friends });
+        if (error) throw error;
+        nextRoomId = Number(data);
+      } else {
+        const { error } = await supabase.rpc("join_private_study_room", { p_room_id: action.roomId });
+        if (error) throw error;
+        nextRoomId = action.roomId;
+      }
+      if (!Number.isSafeInteger(nextRoomId) || nextRoomId < 1) throw new Error("Invalid room ID returned.");
+      setPendingTogetherAction(null);
+      setShowStudyTogether(false);
+      setShowNotifications(false);
+      navigate(`/library?roomId=${nextRoomId}`);
+    } catch (err) {
+      setTogetherError(err instanceof Error ? err.message : "Could not open private room.");
+      setPendingTogetherAction(null);
+      setShowStudyTogether(true);
+    } finally {
+      setTogetherBusy(false);
+    }
+  }
+
+  function toggleStudyFriend(friendId: string) {
+    setSelectedStudyFriends(current => current.includes(friendId)
+      ? current.filter(id => id !== friendId)
+      : current.length < 2 ? [...current, friendId] : current);
+  }
+
+  function getInvitedRoomId(message: string): number | null {
+    const match = message.match(/\(Room #(\d+)\)/);
+    if (!match) return null;
+    const id = Number(match[1]);
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+  }
+
+  function openFriends(tab: FriendTab = "friends") {
+    setFriendTab(tab); setShowNotifications(false); setShowFriends(true);
+    setFriendsError(""); setFriendsNotice("");
+  }
+
+  useEffect(() => {
+    if (!showNotifications) return;
+    function onPointerDown(event: PointerEvent) {
+      if (notificationsRef.current && !notificationsRef.current.contains(event.target as Node)) {
+        setShowNotifications(false);
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setShowNotifications(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [showNotifications]);
+
+  async function markRead(ids: string[]) {
+    if (!userId || !ids.length || markingRead) return;
+    setMarkingRead(true);
+    const { error: updateError } = await supabase.from("student_notifications")
+      .update({ is_read: true }).eq("user_id", userId).in("id", ids);
+    if (updateError) setNotificationError(updateError.message);
+    else {
+      setNotifications(previous => previous.map(n => ids.includes(n.id) ? { ...n, is_read: true } : n));
+      setNotificationError("");
+    }
+    setMarkingRead(false);
+  }
+
+  if (loading) return <main className="sw-home-screen"><p className="sw-status">✦ Entering Study World...</p></main>;
+  if (error || !profile) return (
+    <main className="sw-home-screen"><div className="sw-error">
+      <p>{error || "Profile not found."}</p>
+      <button type="button" onClick={() => navigate("/")}>Back to Welcome</button>
+    </div></main>
+  );
+
+  const level = rewards.level;
+  const xpGoal = 100;
+  const xp = rewards.xp % xpGoal;
   const safeXp = Math.max(0, Math.min(xp, xpGoal));
   const progress = (safeXp / xpGoal) * 100;
-
-  const avatar =
-    `/assets/avatars/avatar-${profile.avatar_id}.png`;
-
-  const largeAvatar =
-    `/assets/avatars/avatar-${profile.avatar_id}-large.png`;
-
-  const portrait =
-    `/assets/avatars/portrait-${profile.avatar_id}.png`;
+  const avatar = `/assets/avatars/avatar-${profile.avatar_id}.png`;
+  const largeAvatar = `/assets/avatars/avatar-${profile.avatar_id}-large.png`;
+  const portrait = `/assets/avatars/portrait-${profile.avatar_id}.png`;
+  const unreadCount = notifications.filter(n => !n.is_read).length;
+  const incomingRequests = friendRows.filter(f => f.status === "pending" && f.addressee_id === userId);
+  const acceptedFriends = friendRows.filter(f => f.status === "accepted");
 
   return (
     <main className="sw-home-screen">
-      <section
-        className="sw-scene"
-        aria-label="Study World home"
-      >
-        {/* TOP BAR */}
+      <section className="sw-scene" aria-label="Study World home">
         <header className="sw-hud">
-          <button
-            type="button"
-            className="sw-player"
-            onClick={() => navigate("/profile")}
-            aria-label="Open profile"
-          >
-            <span className="sw-player-ring">
-              <span className="sw-player-portrait">
-                <img
-                  src={portrait}
-                  alt=""
-                  className="sw-portrait-image"
-                />
-              </span>
-            </span>
-
+          <button type="button" className="sw-player" onClick={() => navigate("/profile")} aria-label="Open profile">
+            <span className="sw-player-ring"><span className="sw-player-portrait">
+              <img src={portrait} alt="" className="sw-portrait-image" />
+            </span></span>
             <span className="sw-player-stats">
-              <span className="sw-player-name">
-                {profile.nickname}
-              </span>
-
+              <span className="sw-player-name">{profile.nickname}</span>
               <span className="sw-player-progress">
-                <span className="sw-level">
-                  Lv. {level}
+                <span className="sw-level">Lv. {level}</span>
+                <span className="sw-xp-track" role="progressbar" aria-label="Experience points"
+                  aria-valuemin={0} aria-valuemax={xpGoal} aria-valuenow={safeXp}>
+                  <span className="sw-xp-fill" style={{ width: `${progress}%` }} />
                 </span>
-
-                <span
-                  className="sw-xp-track"
-                  role="progressbar"
-                  aria-label="Experience points"
-                  aria-valuemin={0}
-                  aria-valuemax={xpGoal}
-                  aria-valuenow={safeXp}
-                >
-                  <span
-                    className="sw-xp-fill"
-                    style={{ width: `${progress}%` }}
-                  />
-                </span>
-
-                <span className="sw-xp-count">
-                  {xp}/{xpGoal}
-                </span>
+                <span className="sw-xp-count">{xp}/{xpGoal}</span>
               </span>
             </span>
           </button>
-
           <div className="sw-actions">
-            <div
-              className="sw-coin-counter"
-              title="Coins coming soon"
-            >
-              <Coins aria-hidden="true" />
-              <span>0</span>
+            <div className="sw-coin-counter" title="Your Coins"><Coins aria-hidden="true" /><span>{rewards.coins}</span></div>
+            <div className="sw-notifications-anchor" ref={notificationsRef}>
+              <button type="button" className="sw-icon-button sw-notifications-trigger"
+                aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
+                aria-expanded={showNotifications} aria-controls="sw-notifications-panel"
+                onClick={() => { setShowFriends(false); setShowNotifications(open => !open); }}>
+                <Bell aria-hidden="true" />
+                {unreadCount > 0 && <span className="sw-notification-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+              </button>
+              {showNotifications && (
+                <div id="sw-notifications-panel" className="sw-notifications-panel" role="region" aria-label="Notifications">
+                  <div className="sw-notifications-heading">
+                    <h2>✦ Notifications ✦</h2>
+                    <button type="button" className="sw-notifications-close" onClick={() => setShowNotifications(false)} aria-label="Close notifications"><X size={18} /></button>
+                  </div>
+                  {unreadCount > 0 && (
+                    <button type="button" className="sw-notifications-mark-all" disabled={markingRead}
+                      onClick={() => void markRead(notifications.filter(n => !n.is_read).map(n => n.id))}>
+                      <CheckCheck size={15} /> Mark all as read
+                    </button>
+                  )}
+                  {notificationError && <p className="sw-notifications-error" role="alert">{notificationError}</p>}
+                  <div className="sw-notifications-list">
+                    {notificationsLoading ? <p className="sw-notifications-empty">Loading notifications...</p> :
+                      notifications.length === 0 ? <p className="sw-notifications-empty">No notifications yet. ☕</p> :
+                      notifications.map(notification => (
+                        <button key={notification.id} type="button"
+                          className={`sw-notification-item ${notification.is_read ? "" : "sw-notification-unread"}`}
+                          onClick={() => {
+                             void markRead(notification.is_read ? [] : [notification.id]);
+                             if (notification.type === "study_invite") {
+                                const invitedRoomId = getInvitedRoomId(notification.message);
+                                if (invitedRoomId) void requestTogetherAction({ kind: "join", roomId: invitedRoomId });
+                              }
+                              else if (notification.type === "friend_request") openFriends("requests");
+                             else if (notification.type === "friend_accepted") openFriends("friends");
+                           }}>
+                          <span className="sw-notification-symbol">{notification.type.startsWith("friend_")
+                             ? <Users size={22} aria-hidden="true" /> : <Coffee size={22} aria-hidden="true" />}</span>
+                          <span className="sw-notification-copy">
+                            <strong>{notification.type === "coffee" ? "Coffee Gift ☕" : notification.type === "friend_request" ? "Friend Request 💌" : notification.type === "friend_accepted" ? "New Friend 💗" : notification.type === "study_invite" ? "Study Together Invite 💜 · Join Room" : "Notification"}</strong>
+                            <span>{notification.message}</span>
+                            <small>{new Date(notification.created_at).toLocaleString()}</small>
+                          </span>
+                          {!notification.is_read && <span className="sw-notification-dot" aria-label="Unread" />}
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
             </div>
-
-            <button
-              type="button"
-              className="sw-icon-button"
-              aria-label="Notifications coming soon"
-              title="Notifications coming soon"
-              disabled
-            >
-              <Bell aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              className="sw-icon-button"
-              aria-label="Open profile settings"
-              onClick={() => navigate("/profile")}
-            >
-              <Settings aria-hidden="true" />
-            </button>
+            <div className="sw-friends-anchor" ref={friendsRef}>
+              <button type="button" className="sw-icon-button sw-friends-trigger"
+                aria-label={`Friends${incomingRequests.length ? `, ${incomingRequests.length} pending requests` : ""}`}
+                aria-expanded={showFriends} aria-controls="sw-friends-panel"
+                onClick={() => { if (showFriends) setShowFriends(false); else openFriends(); }}>
+                <Users aria-hidden="true" />
+                {incomingRequests.length > 0 && <span className="sw-friends-badge">{incomingRequests.length > 9 ? "9+" : incomingRequests.length}</span>}
+              </button>
+              {showFriends && (
+                <div id="sw-friends-panel" className="sw-friends-panel" role="region" aria-label="Friends">
+                  <div className="sw-friends-heading">
+                    <h2>✦ Friends ✦</h2>
+                    <button type="button" className="sw-friends-close" aria-label="Close friends" onClick={() => setShowFriends(false)}><X size={18}/></button>
+                  </div>
+                  <div className="sw-friends-tabs" role="tablist" aria-label="Friends sections">
+                    <button type="button" role="tab" aria-selected={friendTab === "friends"} className={friendTab === "friends" ? "active" : ""} onClick={() => setFriendTab("friends")}><Heart size={14}/> Friends</button>
+                    <button type="button" role="tab" aria-selected={friendTab === "requests"} className={friendTab === "requests" ? "active" : ""} onClick={() => setFriendTab("requests")}><Mail size={14}/> Requests {incomingRequests.length > 0 ? `(${incomingRequests.length})` : ""}</button>
+                    <button type="button" role="tab" aria-selected={friendTab === "search"} className={friendTab === "search" ? "active" : ""} onClick={() => setFriendTab("search")}><Search size={14}/> Search</button>
+                  </div>
+                  {friendsError && <p className="sw-friends-error" role="alert">{friendsError}</p>}
+                  {friendsNotice && <p className="sw-friends-success" role="status">{friendsNotice}</p>}
+                  <div className="sw-friends-list">
+                    {friendTab === "search" ? (
+                      <>
+                        <label className="sw-friends-search-label" htmlFor="sw-friend-search">Search by nickname</label>
+                        <input id="sw-friend-search" className="sw-friends-search" type="search" value={searchTerm}
+                          onChange={e => { setSearchTerm(e.target.value); setFriendsNotice(""); }} placeholder="Type at least 2 letters..." autoComplete="off" />
+                        {searchTerm.trim().length < 2 ? <p className="sw-friends-empty">Enter at least 2 letters 🔎</p>
+                        : searchLoading ? <p className="sw-friends-empty">Searching...</p>
+                        : searchResults.length === 0 ? <p className="sw-friends-empty">No students found.</p>
+                        : searchResults.map(student => {
+                          const existing = friendRows.find(f => f.other_user_id === student.student_id && f.status !== "rejected");
+                          return <div className="sw-friend-item" key={student.student_id}>
+                            <img src={`/assets/avatars/portrait-${student.avatar_id}.png`} alt="" />
+                            <strong>{student.nickname}</strong>
+                            {existing?.status === "accepted" ? <span className="sw-friend-state">Friends 💗</span>
+                            : existing?.status === "pending" && existing.addressee_id === userId ?
+                              <button type="button" className="sw-friend-small-button" onClick={() => setFriendTab("requests")}>Respond</button>
+                            : existing?.status === "pending" ? <span className="sw-friend-state">Pending</span>
+                            : <button type="button" className="sw-friend-small-button" disabled={friendBusy !== null}
+                              onClick={() => void sendFriendRequest(student.student_id)}><UserPlus size={14}/> Add</button>}
+                          </div>;
+                        })}
+                      </>
+                    ) : friendsLoading ? <p className="sw-friends-empty">Loading friends...</p>
+                    : friendTab === "friends" ? (
+                      acceptedFriends.length === 0 ? <p className="sw-friends-empty">No friends yet. Search for a study buddy! 💗</p>
+                      : acceptedFriends.map(friend => <div className="sw-friend-item" key={friend.id}>
+                        <img src={`/assets/avatars/portrait-${friend.avatar_id}.png`} alt="" />
+                        <strong>{friend.nickname}</strong><span className="sw-friend-state">Friend 💗</span>
+                      </div>)
+                    ) : (
+                      incomingRequests.length === 0 ? <p className="sw-friends-empty">No incoming requests 💌</p>
+                      : incomingRequests.map(friend => <div className="sw-friend-item" key={friend.id}>
+                        <img src={`/assets/avatars/portrait-${friend.avatar_id}.png`} alt="" />
+                        <strong>{friend.nickname}</strong>
+                        <div className="sw-friend-response">
+                          <button type="button" title="Accept" aria-label={`Accept ${friend.nickname}`} disabled={friendBusy !== null}
+                            onClick={() => void respondFriendRequest(friend.id, true)}><Check size={16}/></button>
+                          <button type="button" title="Reject" aria-label={`Reject ${friend.nickname}`} disabled={friendBusy !== null}
+                            onClick={() => void respondFriendRequest(friend.id, false)}><X size={16}/></button>
+                        </div>
+                      </div>)
+                    )}
+                  </div>
+                  <button type="button" className="sw-friends-refresh" onClick={() => void loadFriends()}>Refresh friends</button>
+                </div>
+              )}
+            </div>
+            <button type="button" className="sw-icon-button" aria-label="Open profile settings"
+              onClick={() => navigate("/profile")}><Settings aria-hidden="true" /></button>
           </div>
         </header>
-
-        {/* MAIN CHARACTER */}
-        <div className="sw-character">
-          <img
-            src={largeAvatar}
-            alt={`${profile.nickname}'s character`}
-            onError={(event) => {
-              event.currentTarget.onerror = null;
-              event.currentTarget.src = avatar;
-            }}
-          />
-        </div>
-
-        {/* GAME MENU */}
+        <div className="sw-character"><img src={largeAvatar} alt={`${profile.nickname}'s character`}
+          onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = avatar; }} /></div>
         <nav className="sw-menu" aria-label="Main menu">
-          {menuItems.map((item) => (
-            <button
-              key={item.position}
-              type="button"
-              className={`sw-game-button sw-${item.position}`}
-              onClick={() => navigate(item.route)}
-            >
-              <img
-                src={`/assets/ui/${item.image}`}
-                alt=""
-              />
-              <span>{item.label}</span>
+          {menuItems.map(item => (
+            <button key={item.position} type="button" className={`sw-game-button sw-${item.position}`}
+              onClick={() => item.position === "focus" ? openStudyTogether() : navigate(item.route)}>
+              <img src={`/assets/ui/${item.image}`} alt="" /><span>{item.label}</span>
             </button>
           ))}
         </nav>
+        {pendingTogetherAction && (
+          <div className="sw-together-overlay">
+            <section className="sw-together-dialog sw-together-confirm" role="alertdialog" aria-modal="true" aria-labelledby="sw-together-confirm-title">
+              <div className="sw-together-header"><h2 id="sw-together-confirm-title">✦ Switch Study Room? ✦</h2></div>
+              <p className="sw-together-intro">You are already in a study room. Your study time and earned rewards will be saved before you leave. Continue?</p>
+              {togetherError && <p role="alert" className="sw-together-hint">{togetherError}</p>}
+              <div className="sw-together-confirm-actions">
+                <button type="button" className="sw-together-secondary" disabled={togetherBusy}
+                  onClick={() => setPendingTogetherAction(null)}>Stay Here</button>
+                <button type="button" className="sw-together-primary" disabled={togetherBusy}
+                  onClick={() => void executeTogetherAction(pendingTogetherAction, true)}>
+                  {togetherBusy ? "Saving..." : "Save & Switch"}
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
+        {showStudyTogether && (
+          <div className="sw-together-overlay" onMouseDown={event => { if (event.target === event.currentTarget) setShowStudyTogether(false); }}>
+            <section className="sw-together-dialog" role="dialog" aria-modal="true" aria-labelledby="sw-together-title">
+              <div className="sw-together-header">
+                <h2 id="sw-together-title">✦ Study Together ✦</h2>
+                <button type="button" className="sw-together-close" aria-label="Close" onClick={() => setShowStudyTogether(false)}><X size={20}/></button>
+              </div>
+              <p className="sw-together-intro">Choose up to two friends to study with! 💗</p>
+              {friendsLoading ? <p className="sw-together-empty">Loading friends...</p> :
+                acceptedFriends.length === 0 ? (
+                  <div className="sw-together-empty">
+                    <p>You don't have any friends yet.</p>
+                    <button type="button" className="sw-together-secondary" onClick={() => { setShowStudyTogether(false); openFriends("search"); }}>Find Friends</button>
+                  </div>
+                ) : (
+                  <div className="sw-together-list">
+                    {acceptedFriends.map(friend => (
+                      <button type="button" key={friend.id}
+                        className={`sw-together-friend ${selectedStudyFriends.includes(friend.other_user_id) ? "selected" : ""}`}
+                        aria-pressed={selectedStudyFriends.includes(friend.other_user_id)}
+                        onClick={() => toggleStudyFriend(friend.other_user_id)}>
+                        <img src={`/assets/avatars/portrait-${friend.avatar_id}.png`} alt="" />
+                        <span>{friend.nickname}</span>
+                        {selectedStudyFriends.includes(friend.other_user_id) && <Check size={19} aria-hidden="true" />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              {togetherError && <p className="sw-together-hint" role="alert" style={{ color: "#a02b52" }}>{togetherError}</p>}
+              <p className="sw-together-hint">{selectedStudyFriends.length}/2 friends selected · Only invited friends can join.</p>
+              <button type="button" className="sw-together-primary" disabled={selectedStudyFriends.length === 0 || togetherBusy}
+                onClick={() => void requestTogetherAction({ kind: "create", friends: selectedStudyFriends })}>
+                {togetherBusy ? "Creating room..." : "Create Private Room & Invite"}
+              </button>
+            </section>
+          </div>
+        )}
       </section>
     </main>
   );

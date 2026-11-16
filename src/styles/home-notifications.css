@@ -1,0 +1,69 @@
+/* Study World — cozy notification dropdown (additive; existing home.css unchanged) */
+.sw-notifications-anchor { position: relative; display: flex; align-items: center; }
+.sw-notifications-trigger { position: relative; }
+.sw-notification-badge {
+  position: absolute; top: -9px; right: -8px; min-width: 21px; height: 21px;
+  padding: 0 5px; display: grid; place-items: center; border-radius: 99px;
+  background: #ef4f8e; color: white; border: 2px solid #fff1f6;
+  font: 900 11px "Nunito", sans-serif; box-shadow: 0 2px 0 #5b2d68;
+}
+.sw-notifications-panel {
+  position: absolute; z-index: 120; top: calc(100% + 13px); right: -53px;
+  width: min(345px, 82vw); max-height: min(390px, 60vh); display: flex;
+  flex-direction: column; overflow: hidden; padding: 14px;
+  border: 4px solid #9a5a9f; border-radius: 20px;
+  background: linear-gradient(180deg, #fff5ee, #fce0ec);
+  box-shadow: 0 7px 0 #4b275a, 0 18px 35px #20102c99;
+  color: #563060; font-family: "Nunito", sans-serif;
+}
+.sw-notifications-panel::before {
+  content: ""; position: absolute; top: -10px; right: 66px;
+  width: 14px; height: 14px; transform: rotate(45deg);
+  background: #fff5ee; border-left: 3px solid #9a5a9f; border-top: 3px solid #9a5a9f;
+}
+.sw-notifications-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sw-notifications-heading h2 { margin: 0; font-size: 18px; font-weight: 1000; }
+.sw-notifications-close { border: 0; background: transparent; color: #724579; cursor: pointer; display: grid; place-items: center; }
+.sw-notifications-mark-all {
+  align-self: flex-end; display: flex; align-items: center; gap: 5px;
+  margin: 8px 0; padding: 5px 9px; border: 1px solid #d5a2cb;
+  border-radius: 9px; background: #fff9f5; color: #774779;
+  font: 800 11px "Nunito", sans-serif; cursor: pointer;
+}
+.sw-notifications-mark-all:disabled { opacity: .6; cursor: wait; }
+.sw-notifications-list { overflow-y: auto; min-height: 50px; display: flex; flex-direction: column; gap: 7px; }
+.sw-notification-item {
+  width: 100%; display: flex; align-items: flex-start; gap: 10px; text-align: left;
+  border: 2px solid #edc8db; border-radius: 13px; background: #fffaf7;
+  padding: 11px 9px; color: #57315f; font: inherit; cursor: pointer;
+}
+.sw-notification-item:hover { background: #fff0f6; }
+.sw-notification-unread { background: #ffe8f2; border-color: #dca2c7; }
+.sw-notification-symbol { flex: 0 0 31px; color: #aa6786; }
+.sw-notification-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
+.sw-notification-copy strong { font-size: 12px; font-weight: 1000; }
+.sw-notification-copy span { font-size: 12px; font-weight: 700; line-height: 1.4; }
+.sw-notification-copy small { color: #8f738e; font-size: 10px; }
+.sw-notification-dot { flex: 0 0 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: #f04f92; }
+.sw-notifications-empty, .sw-notifications-error { margin: 12px 4px; text-align: center; font-size: 12px; font-weight: 800; }
+.sw-notifications-error { color: #a52f58; }
+@media (max-width: 700px) {
+  .sw-notifications-panel {
+    position: absolute;
+    top: calc(100% + 11px);
+    right: -37px;
+    width: min(265px, calc(100vw - 34px));
+    max-height: min(300px, 48dvh);
+    padding: 10px;
+    border-width: 3px;
+    border-radius: 14px;
+    box-shadow: 0 4px 0 #4b275a, 0 12px 25px #20102c80;
+  }
+  .sw-notifications-panel::before { right: 43px; }
+  .sw-notifications-heading h2 { font-size: 14px; }
+  .sw-notifications-mark-all { font-size: 10px; margin: 6px 0; }
+  .sw-notification-item { gap: 7px; padding: 8px 7px; border-radius: 10px; }
+  .sw-notification-symbol { flex-basis: 24px; }
+  .sw-notification-copy strong, .sw-notification-copy span { font-size: 11px; }
+  .sw-notification-copy small { font-size: 9px; }
+}

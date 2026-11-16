@@ -1,0 +1,29 @@
+/* Additive Friends dropdown — do not replace home.css */
+.sw-friends-anchor { position: relative; display: flex; align-items: center; }
+.sw-friends-trigger { position: relative; }
+.sw-friends-badge { position: absolute; top: -8px; right: -7px; min-width: 20px; height: 20px; padding: 0 4px; display: grid; place-items: center; border-radius: 99px; background: #ee5794; border: 2px solid #fff2f5; color: white; font: 900 10px Nunito, sans-serif; }
+.sw-friends-panel { position: absolute; z-index: 125; top: calc(100% + 13px); right: -53px; width: min(365px, 84vw); max-height: min(430px, 65vh); display: flex; flex-direction: column; gap: 10px; overflow: hidden; padding: 13px; border: 4px solid #9a5a9f; border-radius: 19px; background: linear-gradient(#fff5ee,#fce0ec); color: #563060; box-shadow: 0 7px 0 #4b275a, 0 18px 35px #20102c99; font-family: Nunito, sans-serif; }
+.sw-friends-heading { display: flex; align-items: center; justify-content: space-between; }
+.sw-friends-heading h2 { margin: 0; font-size: 18px; font-weight: 900; }
+.sw-friends-close { border: 0; background: transparent; color: #724579; cursor: pointer; }
+.sw-friends-tabs { display: flex; gap: 4px; }
+.sw-friends-tabs button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 3px; padding: 7px 3px; border: 1px solid #d5a2cb; border-radius: 9px; background: #fffaf6; color: #724579; font: 800 11px Nunito,sans-serif; cursor: pointer; }
+.sw-friends-tabs button.active { background: #a773b1; color: white; border-color: #74457f; }
+.sw-friends-list { min-height: 80px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+.sw-friend-item { display: flex; align-items: center; gap: 9px; padding: 7px; border: 1px solid #e9bcd6; border-radius: 12px; background: #fffaf6; }
+.sw-friend-item img { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #d6aed5; image-rendering: pixelated; }
+.sw-friend-item strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.sw-friend-state { color: #865c8b; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.sw-friend-small-button,.sw-friend-response button { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 7px 8px; border: 0; border-radius: 8px; background: #9766a8; color: white; font: 800 11px Nunito,sans-serif; cursor: pointer; }
+.sw-friend-response { display: flex; gap: 5px; }
+.sw-friend-response button:last-child { background: #d58ba8; }
+.sw-friend-small-button:disabled,.sw-friend-response button:disabled { opacity: .5; cursor: wait; }
+.sw-friends-search-label { font-size: 11px; font-weight: 800; }
+.sw-friends-search { width: 100%; padding: 9px 10px; border: 2px solid #d7a5ce; border-radius: 10px; background: #fff; color: #583566; outline-color: #9a6bad; font: 700 12px Nunito,sans-serif; }
+.sw-friends-empty { margin: 12px 4px; text-align: center; font-size: 12px; color: #855d8b; }
+.sw-friends-error,.sw-friends-success { margin: 0; padding: 7px; border-radius: 8px; font-size: 11px; overflow-wrap: anywhere; }
+.sw-friends-error { background: #ffe1e1; color: #9a3555; }
+.sw-friends-success { background: #e8f7e9; color: #396b47; }
+.sw-friends-refresh { align-self: flex-end; padding: 4px 7px; border: 0; background: transparent; color: #785187; font: 800 10px Nunito,sans-serif; text-decoration: underline; cursor: pointer; }
+@media(max-width:700px) { .sw-friends-panel { right: -40px; width: min(285px, 77vw); max-height: min(330px, 49vh); padding: 9px; border-width: 3px; border-radius: 14px; gap: 7px; } .sw-friends-heading h2 { font-size: 15px; } .sw-friends-tabs button { font-size: 9px; padding: 6px 2px; } .sw-friend-item { gap: 5px; padding: 5px; } .sw-friend-item img { width: 27px; height: 27px; } .sw-friend-item strong { font-size: 10px; } .sw-friend-small-button,.sw-friend-response button { padding: 5px; font-size: 10px; } }
+@media(max-width:370px) { .sw-friends-panel { right: -36px; width: min(260px, 76vw); } }

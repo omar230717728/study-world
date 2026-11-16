@@ -505,3 +505,51 @@
     transition: none;
   }
 }
+/* Add this at the VERY END of your existing src/styles/character.css.
+   It only changes the order on phones; desktop styles remain untouched. */
+@media (max-width: 650px) {
+  .character-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  /* Allow the nickname box and selection board to be reordered
+     without duplicating the input or changing the desktop markup. */
+  .character-right {
+    display: contents;
+  }
+
+  .character-name-box {
+    order: 1;
+    width: 100%;
+    padding: 12px 14px;
+    gap: 6px;
+  }
+
+  .character-name-box input {
+    min-height: 42px;
+  }
+
+  .character-showcase {
+    order: 2;
+  }
+
+  .character-selection-board {
+    order: 3;
+  }
+
+  .character-preview-area {
+    min-height: 215px;
+  }
+
+  .character-big-avatar {
+    height: 215px;
+  }
+
+  .character-big-avatar img {
+    height: 205px;
+  }
+}
+

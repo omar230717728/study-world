@@ -22,13 +22,14 @@ import RoomChat from "../components/RoomChat";
 
 import "../styles/study-room.css";
 import "../styles/study-chat.css";
+import "../styles/study-coffee-toast.css";
 
 type Profile = {
   nickname: string;
   avatar_id: number;
 };
 
-type StudyStatus = "idle" | "studying" | "break";
+type StudyStatus = "idle" | "studying" | "paused" | "break";
 
 type RoomMember = {
   user_id: string;
@@ -83,6 +84,15 @@ export default function StudyRoomPage() {
 
   const [selectedSeat, setSelectedSeat] = useState<number | null>(null);
   const [showSeatActions, setShowSeatActions] = useState(false);
+  const [coffeeRecipient, setCoffeeRecipient] = useState<{ id: string; nickname: string } | null>(null);
+  const [coffeeBusy, setCoffeeBusy] = useState(false);
+  const [coffeeError, setCoffeeError] = useState("");
+  const [coffeeToast, setCoffeeToast] = useState<{
+    id: string;
+    kind: "sent" | "received";
+    title: string;
+    message: string;
+  } | null>(null);
 
   // CHAT & NOTIFICATIONS
   const [showChat, setShowChat] = useState(false);
@@ -96,6 +106,17 @@ export default function StudyRoomPage() {
   const [studyDuration, setStudyDuration] = useState(DEFAULT_TIME);
   const [secondsLeft, setSecondsLeft] = useState(DEFAULT_TIME);
   const [running, setRunning] = useState(false);
+  const [rewardBusy, setRewardBusy] = useState(false);
+  const rewardPending = useRef(false);
+  const sessionActive = useRef(false);
+  const heartbeatPending = useRef(false);
+  const [rewardSummary, setRewardSummary] = useState<{
+    coins: number;
+    xp: number;
+    seconds: number;
+  } | null>(null);
+  const finishingRef = useRef(false);
+  const countdownDeadline = useRef<number | null>(null);
 
   // CUSTOM TIMER MODAL
   const [showTimerModal, setShowTimerModal] = useState(false);
@@ -357,6 +378,50 @@ export default function StudyRoomPage() {
     setShowChat(false);
   }
 
+  // Listen for incoming coffee gifts while this page is open.
+  useEffect(() => {
+    if (!userId) return;
+
+    const channel = supabase
+      .channel(`coffee-gifts-${userId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "student_notifications",
+          filter: `user_id=eq.${userId}`,
+        },
+        (payload) => {
+          const notification = payload.new as {
+            id: string;
+            user_id: string;
+            type: string;
+            message: string;
+          };
+          if (notification.user_id !== userId || notification.type !== "coffee") return;
+          setCoffeeToast({
+            id: notification.id,
+            kind: "received",
+            title: "You received a coffee! ☕",
+            message: notification.message,
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [userId]);
+
+  // Dismiss the toast automatically after 5 seconds.
+  useEffect(() => {
+    if (!coffeeToast) return;
+    const timeout = window.setTimeout(() => setCoffeeToast(null), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [coffeeToast]);
+
   // --------------------------------------------------
   // SYNC OWN SEAT
   // --------------------------------------------------
@@ -376,7 +441,8 @@ export default function StudyRoomPage() {
     );
 
     setSelectedSeat(mine?.seat_number ?? null);
-    setStatus(mine?.status ?? "idle");
+    // Avoid overwriting the locally pending state while a reward RPC runs.
+    if (!rewardPending.current) setStatus(mine?.status ?? "idle");
 
     if (!mine) {
       setRunning(false);
@@ -431,27 +497,160 @@ export default function StudyRoomPage() {
   }
 
   // --------------------------------------------------
-  // COUNTDOWN TIMER
+  // COUNTDOWN TIMER — wall clock based to avoid interval drift.
   // --------------------------------------------------
 
   useEffect(() => {
-    if (!running) return;
-
+    if (!running) {
+      countdownDeadline.current = null;
+      return;
+    }
+    countdownDeadline.current = Date.now() + secondsLeft * 1000;
     const interval = window.setInterval(() => {
-      setSecondsLeft((previous) => {
-        if (previous <= 1) {
-          setRunning(false);
-          return 0;
-        }
-
-        return previous - 1;
-      });
-    }, 1000);
-
-    return () => {
-      window.clearInterval(interval);
-    };
+      if (countdownDeadline.current === null) return;
+      const remaining = Math.max(0, Math.ceil((countdownDeadline.current - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+      if (remaining === 0) setRunning(false);
+    }, 250);
+    return () => window.clearInterval(interval);
+  // Recalculate deadline only when running changes; resetting while running
+  // explicitly stops the timer first.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);
+
+  // --------------------------------------------------
+  // --------------------------------------------------
+  // SERVER STUDY SESSIONS & HEARTBEAT
+  // --------------------------------------------------
+
+  function rewardErrorMessage(err: unknown) {
+    return err instanceof Error ? err.message : "Could not sync study time.";
+  }
+
+  async function callStudyRpc(name: string, args?: { p_room_id: number }) {
+    const { data, error: rpcError } = await supabase.rpc(name, args);
+    if (rpcError) throw rpcError;
+    return data;
+  }
+
+  // A stale session may remain after closing a tab. Recover it on return.
+  useEffect(() => {
+    if (!userId || roomId === null) return;
+    let cancelled = false;
+
+    async function restoreSession() {
+      try {
+        const { data, error: lookupError } = await supabase
+          .from("study_sessions")
+          .select("id")
+          .eq("user_id", userId)
+          .is("ended_at", null)
+          .maybeSingle();
+        if (lookupError) throw lookupError;
+        if (cancelled) return;
+        sessionActive.current = Boolean(data);
+        if (data) await callStudyRpc("recover_study_session");
+      } catch (err) {
+        if (!cancelled) setRoomError(rewardErrorMessage(err));
+      }
+    }
+
+    void restoreSession();
+    return () => { cancelled = true; };
+  }, [userId, roomId]);
+
+  // Keep sending heartbeats only while the study timer is running.
+  useEffect(() => {
+    if (!running || status !== "studying" || !sessionActive.current) return;
+    let disposed = false;
+
+    const heartbeat = async () => {
+      if (heartbeatPending.current || rewardPending.current) return;
+      heartbeatPending.current = true;
+      try {
+        const accepted = await callStudyRpc("study_heartbeat");
+        if (!disposed && accepted !== true) {
+          setRunning(false);
+          void updateStatus("paused");
+          setRoomError("Study connection expired. Press Continue to resume.");
+        }
+      } catch (err) {
+        if (!disposed) {
+          setRunning(false);
+          void updateStatus("paused");
+          setRoomError(rewardErrorMessage(err));
+        }
+      } finally {
+        heartbeatPending.current = false;
+      }
+    };
+
+    const interval = window.setInterval(() => { void heartbeat(); }, 15000);
+    return () => { disposed = true; window.clearInterval(interval); };
+  }, [running, status]);
+
+  function parseReward(result: unknown) {
+    const row = Array.isArray(result) ? result[0] : result;
+    const value = (row && typeof row === "object")
+      ? row as Record<string, unknown> : {};
+    return {
+      coins: Number(value.earned_coins ?? 0),
+      xp: Number(value.earned_xp ?? 0),
+      seconds: Number(value.studied_seconds ?? 0),
+    };
+  }
+
+  async function finishSession(showPopup = true) {
+    if (finishingRef.current || rewardPending.current) return;
+    finishingRef.current = true;
+    rewardPending.current = true;
+    setRewardBusy(true);
+    setRunning(false);
+    setRoomError("");
+    try {
+      let summary = { coins: 0, xp: 0, seconds: 0 };
+      if (sessionActive.current) {
+        const result = await callStudyRpc("stop_study_session");
+        sessionActive.current = false;
+        summary = parseReward(result);
+      }
+      const updated = await updateStatus("idle");
+      if (!updated) throw new Error("Session saved, but could not update your seat status.");
+      setSecondsLeft(studyDuration);
+      setShowSeatActions(false);
+      if (showPopup) setRewardSummary(summary);
+    } catch (err) {
+      setRoomError(rewardErrorMessage(err));
+    } finally {
+      rewardPending.current = false;
+      finishingRef.current = false;
+      setRewardBusy(false);
+    }
+  }
+
+  // A completed study countdown must FINISH the session, not merely pause it.
+  useEffect(() => {
+    if (secondsLeft === 0 && !running && status === "studying" && sessionActive.current) {
+      void finishSession();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [secondsLeft, running, status]);
+
+  async function runRewardAction(action: () => Promise<void>) {
+    if (rewardPending.current || mutationPending.current) return;
+    rewardPending.current = true;
+    setRewardBusy(true);
+    setRoomError("");
+    try {
+      await action();
+    } catch (err) {
+      setRunning(false);
+      setRoomError(rewardErrorMessage(err));
+    } finally {
+      rewardPending.current = false;
+      setRewardBusy(false);
+    }
+  }
 
   // --------------------------------------------------
   // CUSTOM STUDY TIME
@@ -516,6 +715,16 @@ export default function StudyRoomPage() {
     );
 
     if (occupant && occupant.user_id !== userId) {
+      if (selectedSeat !== null) {
+        setCoffeeRecipient({
+          id: occupant.user_id,
+          nickname: occupant.profile?.nickname ?? "Student",
+        });
+        setCoffeeToast(null);
+        setCoffeeError("");
+      } else {
+        setRoomError("Take a seat before sending coffee.");
+      }
       return;
     }
 
@@ -574,23 +783,62 @@ export default function StudyRoomPage() {
   }
 
   // --------------------------------------------------
+  // SEND COFFEE — the database handles the coin deduction.
+  // --------------------------------------------------
+
+  async function sendCoffee() {
+    if (!coffeeRecipient || coffeeBusy || !userId || selectedSeat === null) return;
+    const recipient = coffeeRecipient;
+    setCoffeeBusy(true);
+    setRoomError("");
+    setCoffeeToast(null);
+    setCoffeeError("");
+    try {
+      const { error: giftError } = await supabase.rpc("send_coffee_gift", {
+        p_receiver_id: recipient.id,
+      });
+      if (giftError) throw giftError;
+      setCoffeeRecipient(null);
+      setCoffeeToast({
+        id: crypto.randomUUID(),
+        kind: "sent",
+        title: "Coffee sent successfully!",
+        message: `You sent a coffee to ${recipient.nickname} for 2 Coins ☕`,
+      });
+    } catch (err) {
+      console.error("Coffee gift error:", err);
+      const message = err && typeof err === "object" && "message" in err
+        ? String(err.message)
+        : "Could not send coffee.";
+      setCoffeeError(message);
+    } finally {
+      setCoffeeBusy(false);
+    }
+  }
+
+  // --------------------------------------------------
   // START STUDYING
   // --------------------------------------------------
 
   function startStudying() {
-    if (
-      selectedSeat === null ||
-      mutationPending.current
-    ) {
-      return;
-    }
-
-    setSecondsLeft(studyDuration);
-    setRunning(true);
-    setShowSeatActions(false);
-
-    void updateStatus("studying").then((ok) => {
-      if (!ok) setRunning(false);
+    if (selectedSeat === null || roomId === null) return;
+    void runRewardAction(async () => {
+      // Reuse a recovered session rather than creating a duplicate.
+      if (sessionActive.current) {
+        await callStudyRpc("resume_study_session");
+      } else {
+        await callStudyRpc("start_study_session", { p_room_id: roomId });
+        sessionActive.current = true;
+      }
+      const ok = await updateStatus("studying");
+      if (!ok) {
+        await callStudyRpc("pause_study_session");
+        return;
+      }
+      setSecondsLeft(studyDuration);
+      setRunning(true);
+      setShowSeatActions(false);
+      setRewardSummary(null);
     });
   }
 
@@ -599,14 +847,13 @@ export default function StudyRoomPage() {
   // --------------------------------------------------
 
   function takeBreak() {
-    if (mutationPending.current) return;
-
-    setSecondsLeft(BREAK_TIME);
-    setRunning(true);
-    setShowSeatActions(false);
-
-    void updateStatus("break").then((ok) => {
-      if (!ok) setRunning(false);
+    void runRewardAction(async () => {
+      if (sessionActive.current) await callStudyRpc("pause_study_session");
+      const ok = await updateStatus("break");
+      if (!ok) return;
+      setRunning(true);
+      setSecondsLeft(BREAK_TIME);
+      setShowSeatActions(false);
     });
   }
 
@@ -615,14 +862,22 @@ export default function StudyRoomPage() {
   // --------------------------------------------------
 
   function resumeStudying() {
-    if (mutationPending.current) return;
-
-    setSecondsLeft(studyDuration);
-    setRunning(true);
-    setShowSeatActions(false);
-
-    void updateStatus("studying").then((ok) => {
-      if (!ok) setRunning(false);
+    if (roomId === null) return;
+    void runRewardAction(async () => {
+      if (sessionActive.current) {
+        await callStudyRpc("resume_study_session");
+      } else {
+        await callStudyRpc("start_study_session", { p_room_id: roomId });
+        sessionActive.current = true;
+      }
+      const ok = await updateStatus("studying");
+      if (!ok) {
+        await callStudyRpc("pause_study_session");
+        return;
+      }
+      setSecondsLeft(studyDuration);
+      setRunning(true);
+      setShowSeatActions(false);
     });
   }
 
@@ -631,64 +886,55 @@ export default function StudyRoomPage() {
   // --------------------------------------------------
 
   function resetTimer() {
-    setRunning(false);
-
-    setSecondsLeft(
-      status === "break"
-        ? BREAK_TIME
-        : studyDuration
-    );
+    void runRewardAction(async () => {
+      if (status === "studying" && sessionActive.current) {
+        await callStudyRpc("pause_study_session");
+        await updateStatus("paused");
+      }
+      setRunning(false);
+      setSecondsLeft(status === "break" ? BREAK_TIME : studyDuration);
+    });
   }
 
   // --------------------------------------------------
-  // LEAVE SEAT
+  // LEAVE SEAT: SAVE REWARDS BEFORE DELETING MEMBERSHIP
   // --------------------------------------------------
 
   async function leaveSeat() {
-    if (
-      !userId ||
-      roomId === null ||
-      mutationPending.current
-    ) {
-      return;
-    }
-
+    if (!userId || roomId === null || mutationPending.current) return;
+    if (rewardPending.current) return;
+    rewardPending.current = true;
+    setRewardBusy(true);
     mutationPending.current = true;
     setSeatBusy(true);
-
-    const previousSeat = selectedSeat;
-    const previousStatus = status;
-    const previousSeconds = secondsLeft;
-    const wasRunning = running;
-
-    setRunning(false);
-    setStatus("idle");
-    setSecondsLeft(studyDuration);
-    setSelectedSeat(null);
-    setShowSeatActions(false);
-    closeChat();
+    setRoomError("");
 
     try {
+      if (sessionActive.current) {
+        const result = await callStudyRpc("stop_study_session");
+        sessionActive.current = false;
+        setRewardSummary(parseReward(result));
+      }
+
       const { error: leaveError } = await supabase
         .from("study_room_members")
         .delete()
         .eq("user_id", userId)
         .eq("room_id", roomId);
-
       if (leaveError) throw leaveError;
-    } catch (err) {
-      setSelectedSeat(previousSeat);
-      setStatus(previousStatus);
-      setSecondsLeft(previousSeconds);
-      setRunning(wasRunning);
 
-      setRoomError(
-        err instanceof Error
-          ? err.message
-          : "Could not leave seat."
-      );
+      setRunning(false);
+      setStatus("idle");
+      setSecondsLeft(studyDuration);
+      setSelectedSeat(null);
+      setShowSeatActions(false);
+      closeChat();
+    } catch (err) {
+      setRoomError(rewardErrorMessage(err));
     } finally {
       mutationPending.current = false;
+      rewardPending.current = false;
+      setRewardBusy(false);
       setSeatBusy(false);
       void refreshMembers();
     }
@@ -699,27 +945,41 @@ export default function StudyRoomPage() {
   // --------------------------------------------------
 
   function handleTimerButton() {
-    if (selectedSeat === null) return;
-
-    if (status === "idle") {
-      startStudying();
+    if (selectedSeat === null || rewardPending.current) return;
+    if (status === "idle") { startStudying(); return; }
+    if (status === "break") {
+      if (running && secondsLeft > 0) setRunning(false);
+      else if (secondsLeft === 0) resumeStudying();
+      else setRunning(true);
       return;
     }
-
-    if (secondsLeft === 0) {
-      if (status === "break") {
-        resumeStudying();
-      } else {
-        setSecondsLeft(studyDuration);
+    if (status === "studying" && running) {
+      void runRewardAction(async () => {
+        await callStudyRpc("pause_study_session");
+        setRunning(false);
+        await updateStatus("paused");
+      });
+      return;
+    }
+    if (status === "paused" || (status === "studying" && !running)) {
+      void runRewardAction(async () => {
+        if (sessionActive.current) await callStudyRpc("resume_study_session");
+        else if (roomId !== null) {
+          await callStudyRpc("start_study_session", { p_room_id: roomId });
+          sessionActive.current = true;
+        }
+        const ok = await updateStatus("studying");
+        if (!ok) {
+          await callStudyRpc("pause_study_session");
+          return;
+        }
+        if (secondsLeft === 0) setSecondsLeft(studyDuration);
         setRunning(true);
-      }
-
-      return;
+      });
     }
-
-    setRunning((previous) => !previous);
   }
 
+  // --------------------------------------------------
   // --------------------------------------------------
   // TIMER VALIDATION
   // --------------------------------------------------
@@ -844,7 +1104,7 @@ export default function StudyRoomPage() {
             <button
               type="button"
               className="sr-timer-control"
-              disabled={selectedSeat === null}
+              disabled={selectedSeat === null || rewardBusy}
               onClick={handleTimerButton}
               aria-label={
                 running
@@ -862,7 +1122,7 @@ export default function StudyRoomPage() {
             <button
               type="button"
               className="sr-reset"
-              disabled={selectedSeat === null}
+              disabled={selectedSeat === null || rewardBusy}
               onClick={resetTimer}
               aria-label="Reset timer"
             >
@@ -981,21 +1241,18 @@ export default function StudyRoomPage() {
                       chooseSeat(seatNumber)
                     }
                     disabled={
-                      (status !== "idle" && !isMine) ||
-                      (!!occupant && !isMine) ||
-                      (seatBusy && !isMine)
+                      seatBusy ||
+                      (!occupant && status !== "idle")
                     }
                     aria-label={
                       isMine
                         ? "Open your seat options"
                         : occupant
-                          ? "Seat occupied"
+                          ? `Send coffee to ${occupantProfile?.nickname ?? "student"}`
                           : `Take seat ${seatNumber}`
                     }
                     aria-expanded={
-                      isMine
-                        ? showSeatActions
-                        : undefined
+                      isMine ? showSeatActions : undefined
                     }
                   >
                     <span className="sr-seat-art">
@@ -1027,7 +1284,9 @@ export default function StudyRoomPage() {
                             >
                               {occupantStatus === "studying"
                                 ? "● Studying"
-                                : "☕ Break"}
+                                : occupantStatus === "paused"
+                                  ? "Ⅱ Paused"
+                                  : "☕ Break"}
                             </span>
                           )}
                         </>
@@ -1045,6 +1304,7 @@ export default function StudyRoomPage() {
                         type="button"
                         className="sr-leave-action"
                         onClick={leaveSeat}
+                        disabled={rewardBusy}
                       >
                         <LogOut size={15} />
                         Leave Seat
@@ -1058,7 +1318,7 @@ export default function StudyRoomPage() {
 
           {/* STUDY CONTROLS */}
 
-          {!showTimerModal && (
+          {!showTimerModal && !rewardSummary && !coffeeRecipient && (
             <div className="sr-bottom-panel">
               {selectedSeat === null ? (
                 <p className="sr-hint">
@@ -1071,13 +1331,14 @@ export default function StudyRoomPage() {
                       type="button"
                       className="sr-primary"
                       onClick={startStudying}
+                      disabled={rewardBusy}
                     >
                       <Play size={18} />
                       Start Studying
                     </button>
                   )}
 
-                  {status === "studying" && (
+                  {(status === "studying" || status === "paused") && (
                     <>
                       <button
                         type="button"
@@ -1090,20 +1351,26 @@ export default function StudyRoomPage() {
                           <Play size={17} />
                         )}
 
-                        {running
-                          ? "Pause"
-                          : secondsLeft === 0
-                            ? "New Session"
-                            : "Continue"}
+                        {running ? "Pause" : "Continue"}
                       </button>
 
                       <button
                         type="button"
                         className="sr-secondary"
                         onClick={takeBreak}
+                        disabled={rewardBusy}
                       >
                         <Coffee size={17} />
                         Take a Break
+                      </button>
+                      <button
+                        type="button"
+                        className="sr-secondary"
+                        onClick={() => void finishSession()}
+                        disabled={rewardBusy}
+                      >
+                        <Check size={17} />
+                        Finish Session
                       </button>
                     </>
                   )}
@@ -1113,6 +1380,7 @@ export default function StudyRoomPage() {
                       type="button"
                       className="sr-primary"
                       onClick={resumeStudying}
+                      disabled={rewardBusy}
                     >
                       <Play size={17} />
                       Resume Studying
@@ -1123,6 +1391,81 @@ export default function StudyRoomPage() {
             </div>
           )}
         </div>
+
+        {coffeeToast && (
+          <div
+            key={coffeeToast.id}
+            className={`sr-coffee-toast sr-coffee-toast--${coffeeToast.kind}`}
+            role="status"
+            aria-live="polite"
+          >
+            <span className="sr-coffee-toast-icon" aria-hidden="true">
+              {coffeeToast.kind === "sent" ? <Check size={21} /> : <Coffee size={21} />}
+            </span>
+            <div className="sr-coffee-toast-content">
+              <strong>{coffeeToast.title}</strong>
+              <span>{coffeeToast.message}</span>
+            </div>
+            <button
+              type="button"
+              className="sr-coffee-toast-close"
+              onClick={() => setCoffeeToast(null)}
+              aria-label="Dismiss notification"
+            >
+              <X size={17} />
+            </button>
+          </div>
+        )}
+
+        {coffeeRecipient && (
+          <div className="sr-modal-overlay" onClick={() => { if (!coffeeBusy) setCoffeeRecipient(null); }}>
+            <div className="sr-timer-modal" role="dialog" aria-modal="true"
+              aria-labelledby="sr-coffee-title" onClick={(event) => event.stopPropagation()}>
+              <div className="sr-modal-heading">
+                <Coffee size={24} />
+                <h2 id="sr-coffee-title">Send a Coffee ☕</h2>
+              </div>
+              <p className="sr-modal-description">
+                Send a coffee to <strong>{coffeeRecipient.nickname}</strong> for 2 Coins?
+              </p>
+              <p className="sr-coffee-note"><Coffee size={16} aria-hidden="true" /> <span>A little coffee gift to cheer them on! No Coins are added to their balance.</span></p>
+              {coffeeError && (
+                <p role="alert" className="sr-coffee-error">
+                  {coffeeError}
+                </p>
+              )}
+              <button type="button" className="sr-save-timer" onClick={() => void sendCoffee()} disabled={coffeeBusy}>
+                <Coffee size={19} /> {coffeeBusy ? "Sending..." : "Send Coffee · 2 Coins"}
+              </button>
+              <button type="button" className="sr-coffee-cancel" onClick={() => setCoffeeRecipient(null)} disabled={coffeeBusy}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        {rewardSummary && (
+          <div className="sr-modal-overlay" onClick={() => setRewardSummary(null)}>
+            <div className="sr-timer-modal" role="dialog" aria-modal="true"
+              aria-labelledby="sr-reward-title" onClick={(event) => event.stopPropagation()}>
+              <div className="sr-modal-heading">
+                <Sparkles size={24} />
+                <h2 id="sr-reward-title">Study Session Completed!</h2>
+              </div>
+              <p className="sr-modal-description">Great work! Your study progress has been saved.</p>
+              <div className="sr-time-preview">
+                <span>YOUR REWARDS</span>
+                <strong>🪙 +{rewardSummary.coins} Coins</strong>
+                <strong>⭐ +{rewardSummary.xp} XP</strong>
+                <span>Studied: {formatTime(Math.max(0, Math.floor(rewardSummary.seconds)))}</span>
+              </div>
+              <button type="button" className="sr-save-timer"
+                onClick={() => setRewardSummary(null)}>
+                <Check size={19} /> Awesome!
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* ROOM ERROR */}
 

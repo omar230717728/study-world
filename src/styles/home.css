@@ -33,7 +33,9 @@
     0 16px 40px #1e112c66;
 }
 
-/* TOP BAR */
+/* ==========================================
+   TOP BAR
+   ========================================== */
 
 .sw-hud {
   position: absolute;
@@ -154,7 +156,9 @@
   white-space: nowrap;
 }
 
-/* TOP RIGHT CONTROLS */
+/* ==========================================
+   TOP RIGHT CONTROLS
+   ========================================== */
 
 .sw-actions {
   display: flex;
@@ -218,7 +222,9 @@
   outline-offset: 4px;
 }
 
-/* CHARACTER */
+/* ==========================================
+   CHARACTER
+   ========================================== */
 
 .sw-character {
   position: absolute;
@@ -243,7 +249,9 @@
   );
 }
 
-/* GAME MENU */
+/* ==========================================
+   GAME MENU
+   ========================================== */
 
 .sw-game-button {
   position: absolute;
@@ -289,15 +297,14 @@
 
 .sw-study {
   left: 6%;
-  top: 60%;
+  bottom: 5%;
 }
 
 .sw-map {
   right: 6%;
-  top: 60%;
+  bottom: 5%;
+  
 }
-
-/* FOCUS BELOW CHARACTER */
 
 .sw-focus {
   left: 50%;
@@ -313,7 +320,9 @@
   transform: translateX(-50%) translateY(2px);
 }
 
-/* LOADING + ERRORS */
+/* ==========================================
+   LOADING + ERRORS
+   ========================================== */
 
 .sw-status {
   color: #ffe6f3;
@@ -335,146 +344,271 @@
   cursor: pointer;
 }
 
-/* MOBILE */
+/* ==========================================
+   MOBILE — REFINED LAYOUT
+   ========================================== */
 
 @media (max-width: 700px) {
+
   .sw-home-screen {
-    padding: 8px;
+    padding: 10px;
   }
 
   .sw-scene {
     width: 100%;
     aspect-ratio: 3 / 4;
-    border-radius: 12px;
+    border-width: 3px;
+    border-radius: 14px;
     background-position: center;
   }
 
+  /* TOP BAR — SINGLE ROW */
+
   .sw-hud {
-    top: 2%;
-    left: 2%;
-    right: 2%;
-    gap: 4px;
+    top: 3%;
+    left: 3%;
+    right: 3%;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 5px;
   }
 
+  /* COMPACT PLAYER CARD */
+
   .sw-player {
-    width: auto;
-    min-height: 45px;
-    padding: 3px 5px 3px 42px;
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+    min-height: 20px;
+    padding: 4px 4px 4px 50px;
     border-width: 2px;
-    border-radius: 7px;
+    border-radius: 8px;
   }
 
   .sw-player-ring {
     left: -5px;
-    top: -6px;
-    width: 46px;
-    height: 46px;
+    top: -5px;
+    width: 50px;
+    height: 50px;
     border-width: 3px;
   }
 
   .sw-player-portrait {
-    width: 33px;
-    height: 33px;
+    width: 36px;
+    height: 36px;
   }
 
   .sw-player-stats {
     gap: 3px;
+    width: 100%;
   }
 
   .sw-player-name {
-    max-width: 75px;
-    font-size: 10px;
+    max-width: 100%;
+    font-size: 13px;
   }
 
   .sw-player-progress {
-    gap: 3px;
+    width: 100%;
+    gap: 5px;
+    flex-wrap: nowrap;
   }
 
-  .sw-level {
-    font-size: 9px;
-  }
-
-  .sw-xp-track {
-    width: clamp(30px, 9vw, 52px);
-    height: 11px;
-    border-width: 2px;
-  }
-
+  .sw-level,
   .sw-xp-count {
     font-size: 9px;
   }
 
+  .sw-xp-track {
+    flex: 1;
+    width: auto;
+    min-width: 20px;
+    max-width: none;
+    height: 12px;
+    border-width: 2px;
+  }
+
+  /* COINS + NOTIFICATIONS + SETTINGS */
+
   .sw-actions {
+    flex: 0 0 auto;
     gap: 4px;
   }
 
   .sw-coin-counter,
   .sw-icon-button {
-    height: 32px;
+    height: 33px;
     border-width: 2px;
     border-radius: 7px;
   }
 
   .sw-coin-counter {
-    min-width: 54px;
+    min-width: 52px;
+    padding: 0 4px;
     gap: 3px;
-    padding: 0 5px;
-    font-size: 11px;
+    font-size: 10px;
   }
 
   .sw-icon-button {
-    width: 32px;
+    width: 33px;
   }
 
   .sw-coin-counter svg,
   .sw-icon-button svg {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
   }
 
+  /* CHARACTER */
+
   .sw-character {
-    width: 34%;
-    max-width: 165px;
-    bottom: 19%;
+    left: 50%;
+    bottom: 23%;
+    width: 52%;
+    max-width: 190px;
+    transform: translateX(-50%);
   }
 
   .sw-character img {
-    max-height: 190px;
+    width: 100%;
+    height: auto;
+    max-height: 230px;
+    object-fit: contain;
   }
 
+  /* THREE BUTTONS ON THE SAME ROW */
+
   .sw-game-button {
-    width: 39%;
+    top: auto;
+    bottom: 10%;
+    width: 31%;
+    aspect-ratio: 3.1 / 1;
   }
 
   .sw-game-button span {
-    font-size: clamp(10px, 2.8vw, 13px);
+    left: 58%;
+    width: 70%;
+    font-size: clamp(8px, 2.5vw, 15px);
+    line-height: 1;
   }
 
   .sw-study {
-    left: 3%;
-    top: 70%;
-  }
-
-  .sw-map {
-    right: 3%;
-    top: 70%;
+    left: 1%;
+    right: auto;
   }
 
   .sw-focus {
     left: 50%;
-    bottom: 6%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+
+  .sw-map {
+    left: auto;
+    right: 1%;
+  }
+
+  .sw-focus:hover {
+    transform: translateX(-50%) translateY(-4px);
+  }
+
+  .sw-focus:active {
+    transform: translateX(-50%) translateY(2px);
   }
 }
 
+/* ==========================================
+   SMALL PHONES
+   ========================================== */
+
 @media (max-width: 370px) {
+
+  .sw-hud {
+    gap: 3px;
+  }
+
+  .sw-player {
+    padding-left: 38px;
+    min-height: 20px;
+  }
+
+  .sw-player-ring {
+    width: 42px;
+    height: 42px;
+  }
+
+  .sw-player-portrait {
+    width: 30px;
+    height: 30px;
+  }
+
+  .sw-player-name {
+    font-size: 10px;
+  }
+
+  .sw-level,
+  .sw-xp-count {
+    font-size: 7px;
+  }
+
+  .sw-actions {
+    gap: 3px;
+  }
+
   .sw-coin-counter {
-    display: none;
+    min-width: 46px;
+    font-size: 9px;
+  }
+
+  .sw-icon-button {
+    width: 29px;
+  }
+
+  .sw-coin-counter,
+  .sw-icon-button {
+    height: 29px;
+  }
+
+  .sw-character {
+    width: 42%;
+    bottom: 24%;
+  }
+
+  .sw-game-button {
+    width: 31%;
+  }
+
+  .sw-game-button span {
+    font-size: 8px;
   }
 }
+
+/* ==========================================
+   ACCESSIBILITY
+   ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .sw-game-button,
   .sw-xp-fill {
     transition: none;
+  }
+}
+
+/* FIX CHARACTER DISPLAY ON MOBILE */
+
+@media (max-width: 700px) {
+  .sw-character {
+    width: 70%;
+    max-width: 190px;
+    bottom: 20%;
+  }
+
+  .sw-character img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+    image-rendering: pixelated;
   }
 }
