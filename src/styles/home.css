@@ -1,0 +1,480 @@
+
+/* ==========================================
+   STUDY WORLD — HOME PAGE
+   ========================================== */
+
+.sw-home-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(
+    ellipse at center,
+    #654775 0%,
+    #2b1c3a 90%
+  );
+  font-family: "Nunito", sans-serif;
+}
+
+.sw-scene {
+  position: relative;
+  width: min(100%, 1200px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+  border: 4px solid #674474;
+  border-radius: 18px;
+  background:
+    url("/assets/backgrounds/home-bg.png")
+    center / cover no-repeat;
+  box-shadow:
+    0 0 0 3px #b58abd,
+    0 16px 40px #1e112c66;
+}
+
+/* TOP BAR */
+
+.sw-hud {
+  position: absolute;
+  z-index: 10;
+  top: 2.5%;
+  left: 2.5%;
+  right: 2.5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* PLAYER CARD */
+
+.sw-player {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 315px;
+  min-height: 66px;
+  padding: 8px 14px 8px 76px;
+  border: 4px solid #633b70;
+  border-radius: 12px;
+  background: #ffe8e5;
+  color: #50315e;
+  box-shadow:
+    inset 0 3px #fff8f3,
+    0 5px 0 #392144;
+  cursor: pointer;
+}
+
+.sw-player-ring {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  width: 77px;
+  height: 77px;
+  display: grid;
+  place-items: center;
+  border: 5px solid #f7d7ed;
+  border-radius: 50%;
+  background: #6c437b;
+  box-shadow:
+    inset 0 0 0 3px #90639c,
+    0 0 0 3px #432650;
+}
+
+.sw-player-portrait {
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #a37aab;
+}
+
+.sw-player-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.sw-player-stats {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 900;
+}
+
+.sw-player-name {
+  max-width: 205px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  line-height: 1.1;
+}
+
+.sw-player-progress {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sw-level {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.sw-xp-track {
+  display: block;
+  width: 105px;
+  height: 16px;
+  overflow: hidden;
+  border: 3px solid #583262;
+  border-radius: 10px;
+  background: #4d2b5c;
+}
+
+.sw-xp-fill {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(
+    115deg,
+    #ffd56d 0 9px,
+    #ffb74d 9px 16px
+  );
+  transition: width 0.3s ease;
+}
+
+.sw-xp-count {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* TOP RIGHT CONTROLS */
+
+.sw-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sw-coin-counter,
+.sw-icon-button {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #472b56;
+  border-radius: 11px;
+  background: linear-gradient(
+    180deg,
+    #9568a5 0%,
+    #6b447d 100%
+  );
+  color: #fff4ed;
+  box-shadow:
+    inset 0 3px #c29bcc,
+    0 4px 0 #35213f;
+}
+
+.sw-coin-counter {
+  min-width: 94px;
+  gap: 9px;
+  padding: 0 12px;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.sw-icon-button {
+  width: 46px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.sw-coin-counter svg,
+.sw-icon-button svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 2.5;
+}
+
+.sw-icon-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.sw-icon-button:not(:disabled):hover {
+  filter: brightness(1.12);
+}
+
+.sw-player:focus-visible,
+.sw-icon-button:focus-visible,
+.sw-game-button:focus-visible {
+  outline: 3px solid #ffd67d;
+  outline-offset: 4px;
+}
+
+/* CHARACTER */
+
+.sw-character {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 16%;
+  width: 20%;
+  max-width: 240px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.sw-character img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 290px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(
+    0 5px 2px rgba(35, 17, 42, 0.45)
+  );
+}
+
+/* GAME MENU */
+
+.sw-game-button {
+  position: absolute;
+  z-index: 5;
+  width: 22%;
+  aspect-ratio: 3.1 / 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.sw-game-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+}
+
+.sw-game-button span {
+  position: absolute;
+  top: 50%;
+  left: 57%;
+  width: 68%;
+  transform: translate(-50%, -50%);
+  color: #563366;
+  font-size: clamp(12px, 1.35vw, 17px);
+  font-weight: 900;
+  white-space: nowrap;
+  text-align: center;
+  text-shadow: 0 1px #fff7f1;
+}
+
+.sw-game-button:hover {
+  transform: translateY(-4px) scale(1.025);
+}
+
+.sw-game-button:active {
+  transform: translateY(2px);
+}
+
+.sw-study {
+  left: 6%;
+  top: 60%;
+}
+
+.sw-map {
+  right: 6%;
+  top: 60%;
+}
+
+/* FOCUS BELOW CHARACTER */
+
+.sw-focus {
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
+}
+
+.sw-focus:hover {
+  transform: translateX(-50%) translateY(-4px);
+}
+
+.sw-focus:active {
+  transform: translateX(-50%) translateY(2px);
+}
+
+/* LOADING + ERRORS */
+
+.sw-status {
+  color: #ffe6f3;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.sw-error {
+  padding: 25px;
+  border-radius: 12px;
+  background: #ffe6f3;
+  color: #55355e;
+  text-align: center;
+}
+
+.sw-error button {
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .sw-home-screen {
+    padding: 8px;
+  }
+
+  .sw-scene {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: 12px;
+    background-position: center;
+  }
+
+  .sw-hud {
+    top: 2%;
+    left: 2%;
+    right: 2%;
+    gap: 4px;
+  }
+
+  .sw-player {
+    width: auto;
+    min-height: 45px;
+    padding: 3px 5px 3px 42px;
+    border-width: 2px;
+    border-radius: 7px;
+  }
+
+  .sw-player-ring {
+    left: -5px;
+    top: -6px;
+    width: 46px;
+    height: 46px;
+    border-width: 3px;
+  }
+
+  .sw-player-portrait {
+    width: 33px;
+    height: 33px;
+  }
+
+  .sw-player-stats {
+    gap: 3px;
+  }
+
+  .sw-player-name {
+    max-width: 75px;
+    font-size: 10px;
+  }
+
+  .sw-player-progress {
+    gap: 3px;
+  }
+
+  .sw-level {
+    font-size: 9px;
+  }
+
+  .sw-xp-track {
+    width: clamp(30px, 9vw, 52px);
+    height: 11px;
+    border-width: 2px;
+  }
+
+  .sw-xp-count {
+    font-size: 9px;
+  }
+
+  .sw-actions {
+    gap: 4px;
+  }
+
+  .sw-coin-counter,
+  .sw-icon-button {
+    height: 32px;
+    border-width: 2px;
+    border-radius: 7px;
+  }
+
+  .sw-coin-counter {
+    min-width: 54px;
+    gap: 3px;
+    padding: 0 5px;
+    font-size: 11px;
+  }
+
+  .sw-icon-button {
+    width: 32px;
+  }
+
+  .sw-coin-counter svg,
+  .sw-icon-button svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .sw-character {
+    width: 34%;
+    max-width: 165px;
+    bottom: 19%;
+  }
+
+  .sw-character img {
+    max-height: 190px;
+  }
+
+  .sw-game-button {
+    width: 39%;
+  }
+
+  .sw-game-button span {
+    font-size: clamp(10px, 2.8vw, 13px);
+  }
+
+  .sw-study {
+    left: 3%;
+    top: 70%;
+  }
+
+  .sw-map {
+    right: 3%;
+    top: 70%;
+  }
+
+  .sw-focus {
+    left: 50%;
+    bottom: 6%;
+  }
+}
+
+@media (max-width: 370px) {
+  .sw-coin-counter {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-game-button,
+  .sw-xp-fill {
+    transition: none;
+  }
+}

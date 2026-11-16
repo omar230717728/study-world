@@ -1,0 +1,208 @@
+
+/* STUDY WORLD — WELCOME */
+
+.welcome-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    linear-gradient(
+      rgba(43, 25, 53, 0.12),
+      rgba(43, 25, 53, 0.25)
+    ),
+    url("/assets/backgrounds/welcome-bg.png")
+      center / cover no-repeat;
+
+  font-family: "Nunito", sans-serif;
+}
+
+/* Game-inspired translucent panel */
+
+.welcome-content {
+  position: relative;
+  width: min(100%, 510px);
+  padding: 42px 34px 30px;
+  text-align: center;
+  color: #5c4062;
+
+  background: rgba(255, 240, 246, 0.76);
+
+  border: 4px solid #a9719f;
+  border-radius: 18px;
+
+  outline: 3px solid rgba(255, 220, 237, 0.9);
+  outline-offset: -11px;
+
+  box-shadow:
+    0 8px 0 #68466b,
+    0 20px 50px rgba(39, 19, 47, 0.3);
+
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+/* Decorative corners */
+
+.welcome-corner {
+  position: absolute;
+  font-size: 23px;
+  color: #a9719f;
+  line-height: 1;
+}
+
+.top-left {
+  top: 12px;
+  left: 15px;
+}
+
+.top-right {
+  top: 12px;
+  right: 15px;
+}
+
+.bottom-left {
+  bottom: 12px;
+  left: 15px;
+}
+
+.bottom-right {
+  bottom: 12px;
+  right: 15px;
+}
+
+/* Heading */
+
+.welcome-eyebrow {
+  color: #91638b;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.welcome-title {
+  margin: 15px 0;
+  font-size: clamp(46px, 7vw, 72px);
+  line-height: 1.1;
+  font-weight: 900;
+  letter-spacing: -2px;
+
+  color: #5c4062;
+  text-shadow: 3px 4px 0 #e7bbd8;
+}
+
+.welcome-title span {
+  color: #a66b9d;
+}
+
+.welcome-description {
+  max-width: 360px;
+  margin: 0 auto;
+  color: #705b73;
+  font-size: 15px;
+  line-height: 1.7;
+  font-weight: 800;
+}
+
+/* Actions */
+
+.welcome-actions {
+  max-width: 310px;
+  margin: 30px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.welcome-start,
+.welcome-secondary {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.welcome-start {
+  background: #b87ea9;
+  color: #fff;
+  border: 3px solid #f7d7e9;
+  box-shadow: 0 5px 0 #80577f;
+  transition: transform 0.18s, background 0.18s;
+}
+
+.welcome-start:hover {
+  background: #c58db7;
+  transform: translateY(-2px);
+}
+
+.welcome-secondary {
+  background: rgba(255, 250, 252, 0.8);
+  color: #755477;
+  border: 2px solid #c99dbe;
+}
+
+.welcome-secondary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.welcome-register {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #705b73;
+}
+
+.welcome-register span {
+  color: #966a92;
+  font-weight: 900;
+}
+
+.welcome-decoration {
+  margin-top: 24px;
+  color: #ae7ba5;
+  font-size: 20px;
+  letter-spacing: 12px;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .welcome-screen {
+    padding: 18px;
+    background-position: 40% center;
+  }
+
+  .welcome-content {
+    padding: 40px 22px 28px;
+    border-width: 3px;
+  }
+
+  .welcome-title {
+    font-size: clamp(42px, 11vw, 58px);
+  }
+
+  .welcome-description {
+    font-size: 14px;
+  }
+
+  .welcome-corner {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-start {
+    transition: none;
+  }
+}
