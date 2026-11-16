@@ -63,7 +63,11 @@ export default function LibraryPage() {
         setMe(player);
 
         channel = supabase.channel("study-library", {
-          config: { presence: { key: user.id } },
+          config: {
+            presence: {
+              key: user.id,
+            },
+          },
         });
 
         const currentChannel = channel;
@@ -105,16 +109,30 @@ export default function LibraryPage() {
 
             if (status === "SUBSCRIBED") {
               setConnected(true);
+              setError("");
 
-              const { error: trackError } =
-                await currentChannel.track({
+              try {
+                const trackResult = await currentChannel.track({
                   user_id: player.id,
                   nickname: player.nickname,
                   avatar_id: player.avatar_id,
                 });
 
-              if (trackError && active) {
-                setError(trackError.message);
+                if (!active) return;
+
+                if (trackResult !== "ok") {
+                  setError(
+                    "Could not share your presence. Please try again."
+                  );
+                }
+              } catch (trackError) {
+                if (!active) return;
+
+                setError(
+                  trackError instanceof Error
+                    ? trackError.message
+                    : "Could not update your online status."
+                );
               }
             }
 
@@ -147,14 +165,19 @@ export default function LibraryPage() {
 
     return () => {
       active = false;
-      if (channel) void supabase.removeChannel(channel);
+
+      if (channel) {
+        void supabase.removeChannel(channel);
+      }
     };
   }, [navigate]);
 
   if (loading) {
     return (
       <main className="study-world-page">
-        <p className="library-loading">✦ Entering Study World...</p>
+        <p className="library-loading">
+          ✦ Entering Study World...
+        </p>
       </main>
     );
   }
@@ -181,6 +204,7 @@ export default function LibraryPage() {
         <header className="game-topbar">
           <div className="game-brand">
             <span className="game-brand-icon">📖</span>
+
             <div>
               <strong>Study World</strong>
               <small>Your cozy study adventure</small>
@@ -188,8 +212,14 @@ export default function LibraryPage() {
           </div>
 
           <div className="game-top-stats">
-            <span className="game-stat">⭐ Lv. {me.level}</span>
-            <span className="game-stat">🪙 {me.xp} XP</span>
+            <span className="game-stat">
+              ⭐ Lv. {me.level}
+            </span>
+
+            <span className="game-stat">
+              🪙 {me.xp} XP
+            </span>
+
             <span className="game-stat online">
               ● {connected ? onlinePlayers.length : "—"} Online
             </span>
@@ -245,6 +275,7 @@ export default function LibraryPage() {
                     src={`/assets/avatars/avatar-${player.avatar_id}.png`}
                     alt=""
                   />
+
                   <span>
                     {player.nickname}
                     {player.id === me.id ? " ★" : ""}
@@ -260,18 +291,21 @@ export default function LibraryPage() {
               >
                 📚 Study Room
               </button>
+
               <button
                 type="button"
                 onClick={() => navigate("/profile")}
               >
                 🏠 My Room
               </button>
+
               <button
                 type="button"
                 onClick={() => navigate("/map")}
               >
                 🌍 World Map
               </button>
+
               <span className="scene-friends">
                 👥 {others.length} Friends Here
               </span>
@@ -280,7 +314,10 @@ export default function LibraryPage() {
 
           <div className="game-room-footer">
             <div>
-              <strong>✦ Welcome back, {me.nickname}!</strong>
+              <strong>
+                ✦ Welcome back, {me.nickname}!
+              </strong>
+
               <p>
                 {others.length === 0
                   ? "A quiet library today. Invite a friend to study!"
@@ -298,22 +335,32 @@ export default function LibraryPage() {
           </div>
         </section>
 
-        <nav className="game-bottom-nav" aria-label="Main navigation">
+        <nav
+          className="game-bottom-nav"
+          aria-label="Main navigation"
+        >
           <button onClick={() => navigate("/library")}>
             📚 <span>Study Room</span>
           </button>
+
           <button onClick={() => navigate("/map")}>
             🗺️ <span>World Map</span>
           </button>
+
           <button onClick={() => navigate("/focus")}>
             ⏱️ <span>Focus</span>
           </button>
+
           <button onClick={() => navigate("/profile")}>
             👤 <span>Profile</span>
           </button>
         </nav>
 
-        {error && <p className="game-error" role="alert">{error}</p>}
+        {error && (
+          <p className="game-error" role="alert">
+            {error}
+          </p>
+        )}
       </div>
     </main>
   );
