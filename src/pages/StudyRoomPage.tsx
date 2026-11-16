@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   Play,
@@ -65,6 +65,10 @@ function formatTime(totalSeconds: number) {
 
 export default function StudyRoomPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedRoomId = searchParams.get("roomId");
+  const isPrivateLink = requestedRoomId !== null;
+  const [isPrivateRoom, setIsPrivateRoom] = useState(false);
 
   // PROFILE & ROOM
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -77,6 +81,8 @@ export default function StudyRoomPage() {
 
   const mutationPending = useRef(false);
   const refreshSequence = useRef(0);
+  // Keep the chosen seat stable until the server confirms the move.
+  const pendingSeatConfirmation = useRef<number | null>(null);
 
   const [roomError, setRoomError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -191,23 +197,59 @@ export default function StudyRoomPage() {
     let active = true;
 
     async function findRoom() {
+      setRoomId(null);
+      setRoomError("");
+      setMembers([]);
+      setSelectedSeat(null);
+      setIsPrivateRoom(false);
+
+      // Private invitations/host navigation always contain an explicit room ID.
+      if (isPrivateLink) {
+        const id = Number(requestedRoomId);
+        if (!/^\d+$/.test(requestedRoomId ?? "") || !Number.isSafeInteger(id) || id < 1) {
+          if (active) setRoomError("Invalid private room link.");
+          return;
+        }
+        const { data: room, error: lookupError } = await supabase
+          .from("study_rooms")
+          .select("id, is_private, ended_at")
+          .eq("id", id)
+          .maybeSingle();
+        if (!active) return;
+        if (lookupError) { setRoomError(lookupError.message); return; }
+        if (!room || !room.is_private || room.ended_at) {
+          setRoomError("This private room is unavailable or has ended.");
+          return;
+        }
+        // Host and accepted invitees are joined by the private-room RPCs.
+        const { data: seat, error: seatError } = await supabase
+          .from("study_room_members")
+          .select("seat_number")
+          .eq("room_id", id)
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (!active) return;
+        if (seatError) { setRoomError(seatError.message); return; }
+        if (!seat) {
+          setRoomError("You are not a member of this room. Join through your invitation first.");
+          return;
+        }
+        setIsPrivateRoom(true);
+        setRoomId(id);
+        return;
+      }
+
+      // The public Study Room button must never accidentally open a private room.
       const { data, error: roomLookupError } = await supabase
         .from("study_rooms")
         .select("id")
+        .eq("is_private", false)
         .order("id", { ascending: true })
         .limit(1);
-
       if (!active) return;
-
-      if (roomLookupError) {
-        setRoomError(roomLookupError.message);
-      } else if (!data?.length) {
-        setRoomError(
-          "No study room found. Create a room in Supabase first."
-        );
-      } else {
-        setRoomId(data[0].id);
-      }
+      if (roomLookupError) setRoomError(roomLookupError.message);
+      else if (!data?.length) setRoomError("No public study room found.");
+      else setRoomId(data[0].id);
     }
 
     void findRoom();
@@ -215,7 +257,7 @@ export default function StudyRoomPage() {
     return () => {
       active = false;
     };
-  }, [userId]);
+  }, [userId, requestedRoomId, isPrivateLink]);
 
   // --------------------------------------------------
   // LOAD SEATS & STUDENT PROFILES
@@ -440,6 +482,13 @@ export default function StudyRoomPage() {
       (member) => member.user_id === userId
     );
 
+    // A realtime refresh may still contain the previous seat while a move is
+    // being saved. Never snap the avatar back to that stale position.
+    if (pendingSeatConfirmation.current !== null) {
+      if (mine?.seat_number !== pendingSeatConfirmation.current) return;
+      pendingSeatConfirmation.current = null;
+    }
+
     setSelectedSeat(mine?.seat_number ?? null);
     // Avoid overwriting the locally pending state while a reward RPC runs.
     if (!rewardPending.current) setStatus(mine?.status ?? "idle");
@@ -542,12 +591,17 @@ export default function StudyRoomPage() {
       try {
         const { data, error: lookupError } = await supabase
           .from("study_sessions")
-          .select("id")
+          .select("id, room_id")
           .eq("user_id", userId)
           .is("ended_at", null)
           .maybeSingle();
         if (lookupError) throw lookupError;
         if (cancelled) return;
+        if (data && data.room_id !== roomId) {
+          setRoomError("You have an active session in another room. Finish it before studying here.");
+          sessionActive.current = false;
+          return;
+        }
         sessionActive.current = Boolean(data);
         if (data) await callStudyRpc("recover_study_session");
       } catch (err) {
@@ -734,8 +788,15 @@ export default function StudyRoomPage() {
     }
 
     if (status !== "idle") return;
+    // Private seats are assigned by the server when the host creates the room
+    // or an invited friend joins; never INSERT a private membership directly.
+    if (isPrivateRoom && selectedSeat === null) {
+      setRoomError("Join this private room from its invitation first.");
+      return;
+    }
 
     const previousSeat = selectedSeat;
+    pendingSeatConfirmation.current = seatNumber;
 
     mutationPending.current = true;
     setSeatBusy(true);
@@ -768,6 +829,7 @@ export default function StudyRoomPage() {
         if (insertError) throw insertError;
       }
     } catch (err) {
+      pendingSeatConfirmation.current = null;
       setSelectedSeat(previousSeat);
 
       setRoomError(
@@ -1061,7 +1123,7 @@ export default function StudyRoomPage() {
             onClick={() => navigate("/home")}
           >
             <ArrowLeft size={18} />
-            <span>Study Room</span>
+            <span>{isPrivateRoom ? "Study Together" : "Study Room"}</span>
           </button>
 
           {/* TIMER */}
