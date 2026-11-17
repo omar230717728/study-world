@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { X } from "lucide-react";
 import "../styles/character.css";
+import "../styles/character-toast.css";
 
 const avatars = Array.from({ length: 8 }, (_, index) => ({
   id: index + 1,
@@ -15,6 +17,12 @@ export default function CharacterPage() {
   const [loading, setLoading] = useState(false);
   const [checkingProfile, setCheckingProfile] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!error) return;
+    const timeout = window.setTimeout(() => setError(""), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [error]);
 
   useEffect(() => {
     let active = true;
@@ -61,7 +69,6 @@ export default function CharacterPage() {
         .from("profiles")
         .upsert({ id: user.id, nickname: cleanName, avatar_id: selectedAvatar }, { onConflict: "id" });
       if (saveError) {
-        // PostgreSQL unique_violation: nickname is already reserved.
         if (saveError.code === "23505") {
           throw new Error("This nickname is already taken! Try another one. 💗");
         }
@@ -81,6 +88,15 @@ export default function CharacterPage() {
 
   return (
     <main className="character-screen">
+      {error && (
+        <div className="character-toast" role="alert" aria-live="assertive">
+          <span className="character-toast-symbol" aria-hidden="true">✦</span>
+          <span className="character-toast-message">{error}</span>
+          <button type="button" className="character-toast-close" aria-label="Dismiss message" onClick={() => setError("")}>
+            <X size={17} />
+          </button>
+        </div>
+      )}
       <section className="character-game-panel">
         <div className="character-decor decor-left">✦ ✧ ✦</div>
         <div className="character-decor decor-right">★ ✧</div>
@@ -129,7 +145,6 @@ export default function CharacterPage() {
             </div>
           </div>
         </div>
-        {error && <p className="character-error" role="alert">{error}</p>}
         <footer className="character-footer">✦ Your adventure begins here ✦</footer>
       </section>
     </main>

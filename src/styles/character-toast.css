@@ -1,0 +1,48 @@
+/* Character error toast — mobile-friendly, independent of panel layout */
+.character-toast {
+  position: fixed;
+  z-index: 9999;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(430px, calc(100vw - 28px));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 12px 13px 16px;
+  background: #fff7fc;
+  color: #75446e;
+  border: 2px solid #e8a8ca;
+  border-radius: 16px;
+  box-shadow: 0 5px 0 #d8a4c3, 0 12px 25px rgba(100, 58, 94, .18);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  animation: character-toast-enter .2s ease-out;
+}
+.character-toast-symbol { flex: 0 0 auto; color: #cc70aa; font-size: 21px; }
+.character-toast-message { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.character-toast-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: #f5d9e9;
+  color: #75446e;
+  cursor: pointer;
+}
+@keyframes character-toast-enter {
+  from { opacity: 0; transform: translate(-50%, -12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (max-width: 480px) {
+  .character-toast { top: max(12px, env(safe-area-inset-top)); font-size: 13px; padding: 11px 10px 11px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .character-toast { animation: none; }
+}
