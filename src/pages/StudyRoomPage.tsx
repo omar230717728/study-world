@@ -259,17 +259,51 @@ export default function StudyRoomPage() {
         return;
       }
 
-      // The public Study Room button must never accidentally open a private room.
-      const { data, error: roomLookupError } = await supabase
-        .from("study_rooms")
-        .select("id")
-        .eq("is_private", false)
-        .order("id", { ascending: true })
-        .limit(1);
+      // Let the database atomically choose an available public room and seat.
+      // This also handles simultaneous joins without double-booking a seat.
+      const { data: allocation, error: joinError } = await supabase.rpc(
+        "join_study_room"
+      );
       if (!active) return;
-      if (roomLookupError) setRoomError(roomLookupError.message);
-      else if (!data?.length) setRoomError("No public study room found.");
-      else setRoomId(data[0].id);
+      if (joinError) {
+        setRoomError(joinError.message);
+        return;
+      }
+
+      const assigned = Array.isArray(allocation) ? allocation[0] : allocation;
+      const assignedRoomId = Number(assigned?.room_id);
+      const assignedSeat = Number(assigned?.seat_number);
+      if (!Number.isSafeInteger(assignedRoomId) || assignedRoomId < 1 ||
+          !SEATS.includes(assignedSeat)) {
+        setRoomError("Could not find an available study seat. Please try again.");
+        return;
+      }
+
+      // join_study_room returns an existing membership even when it belongs to
+      // a private room. Do not accidentally show that room as a public room.
+      const { data: assignedRoom, error: roomCheckError } = await supabase
+        .from("study_rooms")
+        .select("is_private, ended_at")
+        .eq("id", assignedRoomId)
+        .maybeSingle();
+      if (!active) return;
+      if (roomCheckError) {
+        setRoomError(roomCheckError.message);
+        return;
+      }
+      if (!assignedRoom || assignedRoom.ended_at) {
+        setRoomError("This study room is no longer available. Please try again.");
+        return;
+      }
+      if (assignedRoom.is_private) {
+        setRoomError("You're already in a private Study Together room. Leave it before joining a public room.");
+        return;
+      }
+
+      setRoomId(assignedRoomId);
+      // Membership is already reserved on the server. The seats refresh below
+      // will load the actual seat and sync selectedSeat safely.
+
     }
 
     void findRoom();
@@ -381,7 +415,7 @@ export default function StudyRoomPage() {
 
   // --------------------------------------------------
   // ROOM PRESENCE — independent from the study timer.
-  // Paused/break/idle students must also prove they are still online.
+  // Protect against a network request hanging forever and stopping heartbeats.
   // --------------------------------------------------
 
   const hasRoomMembership = Boolean(
@@ -395,23 +429,31 @@ export default function StudyRoomPage() {
 
     let disposed = false;
     let pending = false;
+    let activeController: AbortController | null = null;
+    let requestTimeout: number | null = null;
 
     const sendPresence = async () => {
-      if (disposed || pending || document.visibilityState !== "visible") return;
+      if (disposed || pending || !navigator.onLine) return;
       pending = true;
+      const controller = new AbortController();
+      activeController = controller;
+      requestTimeout = window.setTimeout(() => controller.abort(), 10_000);
+
       try {
-        const { data, error: presenceError } = await supabase.rpc(
-          "study_room_presence_heartbeat",
-          { p_room_id: roomId }
-        );
+        const { data, error: presenceError } = await supabase
+          .rpc("study_room_presence_heartbeat", { p_room_id: roomId })
+          .abortSignal(controller.signal);
         if (presenceError) throw presenceError;
-        // A deleted membership must not be silently recreated by a heartbeat.
-        if (data === false && !disposed) void refreshMembers();
+        if (data === false && !disposed) {
+          // Only the server can confirm that a seat was actually removed.
+          void refreshMembers();
+        }
       } catch (err) {
-        // Temporary network loss is expected on mobile. The database timeout
-        // is authoritative; avoid disturbing the study UI on every failure.
-        console.warn("Room presence heartbeat failed:", err);
+        if (!disposed) console.warn("Room presence heartbeat failed:", err);
       } finally {
+        if (requestTimeout !== null) window.clearTimeout(requestTimeout);
+        requestTimeout = null;
+        if (activeController === controller) activeController = null;
         pending = false;
       }
     };
@@ -422,7 +464,7 @@ export default function StudyRoomPage() {
     const onOnline = () => { void sendPresence(); };
 
     void sendPresence();
-    const interval = window.setInterval(() => { void sendPresence(); }, 20_000);
+    const interval = window.setInterval(() => { void sendPresence(); }, 15_000);
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("online", onOnline);
 
@@ -431,6 +473,8 @@ export default function StudyRoomPage() {
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("online", onOnline);
+      if (requestTimeout !== null) window.clearTimeout(requestTimeout);
+      activeController?.abort();
     };
   }, [userId, roomId, hasRoomMembership, refreshMembers]);
 
