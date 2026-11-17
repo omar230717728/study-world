@@ -15,6 +15,7 @@ import {
   Check,
   Sparkles,
   MessageCircle,
+  UserPlus,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabase";
@@ -23,6 +24,7 @@ import RoomChat from "../components/RoomChat";
 import "../styles/study-room.css";
 import "../styles/study-chat.css";
 import "../styles/study-coffee-toast.css";
+import "../styles/study-room-invites.css";
 
 type Profile = {
   nickname: string;
@@ -38,6 +40,16 @@ type RoomMember = {
   status: StudyStatus;
   profile?: Profile;
 };
+
+type InviteFriend = {
+  id: string;
+  other_user_id: string;
+  nickname: string;
+  avatar_id: number;
+  status: "pending" | "accepted" | "rejected";
+};
+
+type RoomInvite = { invited_user_id: string; status: string };
 
 type NewChatMessage = {
   room_id: number;
@@ -69,6 +81,13 @@ export default function StudyRoomPage() {
   const requestedRoomId = searchParams.get("roomId");
   const isPrivateLink = requestedRoomId !== null;
   const [isPrivateRoom, setIsPrivateRoom] = useState(false);
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [inviteFriends, setInviteFriends] = useState<InviteFriend[]>([]);
+  const [roomInvites, setRoomInvites] = useState<RoomInvite[]>([]);
+  const [inviteLoading, setInviteLoading] = useState(false);
+  const [inviteBusy, setInviteBusy] = useState<string | null>(null);
+  const [inviteError, setInviteError] = useState("");
+  const [inviteNotice, setInviteNotice] = useState("");
 
   // PROFILE & ROOM
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -78,6 +97,7 @@ export default function StudyRoomPage() {
   // MULTIPLAYER SEATS
   const [members, setMembers] = useState<RoomMember[]>([]);
   const [seatBusy, setSeatBusy] = useState(false);
+  const [leavingRoom, setLeavingRoom] = useState(false);
 
   const mutationPending = useRef(false);
   const refreshSequence = useRef(0);
@@ -358,6 +378,106 @@ export default function StudyRoomPage() {
       void supabase.removeChannel(channel);
     };
   }, [roomId, refreshMembers]);
+
+  // --------------------------------------------------
+  // ROOM PRESENCE — independent from the study timer.
+  // Paused/break/idle students must also prove they are still online.
+  // --------------------------------------------------
+
+  const hasRoomMembership = Boolean(
+    userId && roomId !== null && (
+      selectedSeat !== null || members.some((member) => member.user_id === userId)
+    )
+  );
+
+  useEffect(() => {
+    if (!userId || roomId === null || !hasRoomMembership) return;
+
+    let disposed = false;
+    let pending = false;
+
+    const sendPresence = async () => {
+      if (disposed || pending || document.visibilityState !== "visible") return;
+      pending = true;
+      try {
+        const { data, error: presenceError } = await supabase.rpc(
+          "study_room_presence_heartbeat",
+          { p_room_id: roomId }
+        );
+        if (presenceError) throw presenceError;
+        // A deleted membership must not be silently recreated by a heartbeat.
+        if (data === false && !disposed) void refreshMembers();
+      } catch (err) {
+        // Temporary network loss is expected on mobile. The database timeout
+        // is authoritative; avoid disturbing the study UI on every failure.
+        console.warn("Room presence heartbeat failed:", err);
+      } finally {
+        pending = false;
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void sendPresence();
+    };
+    const onOnline = () => { void sendPresence(); };
+
+    void sendPresence();
+    const interval = window.setInterval(() => { void sendPresence(); }, 20_000);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("online", onOnline);
+
+    return () => {
+      disposed = true;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("online", onOnline);
+    };
+  }, [userId, roomId, hasRoomMembership, refreshMembers]);
+
+  // PRIVATE ROOM INVITATIONS — server validates room access and friendship.
+  const loadRoomInvites = useCallback(async () => {
+    if (!roomId || !isPrivateRoom) return;
+    setInviteLoading(true);
+    setInviteError("");
+    const [friendsResult, invitesResult] = await Promise.all([
+      supabase.rpc("get_my_friendships"),
+      supabase.from("study_room_invitations")
+        .select("invited_user_id, status").eq("room_id", roomId),
+    ]);
+    if (friendsResult.error || invitesResult.error) {
+      setInviteError(friendsResult.error?.message ?? invitesResult.error?.message ?? "Could not load friends.");
+    } else {
+      setInviteFriends(((friendsResult.data ?? []) as InviteFriend[])
+        .filter(friend => friend.status === "accepted" && friend.other_user_id !== userId));
+      setRoomInvites((invitesResult.data ?? []) as RoomInvite[]);
+    }
+    setInviteLoading(false);
+  }, [roomId, isPrivateRoom, userId]);
+
+  function openInviteModal() {
+    setInviteNotice("");
+    setInviteError("");
+    setShowInviteModal(true);
+    void loadRoomInvites();
+  }
+
+  async function inviteFriend(friendId: string) {
+    if (!roomId || inviteBusy) return;
+    setInviteBusy(friendId);
+    setInviteError("");
+    setInviteNotice("");
+    const { error: sendError } = await supabase.rpc("invite_friend_to_private_study_room", {
+      p_room_id: roomId,
+      p_friend_id: friendId,
+    });
+    if (sendError) {
+      setInviteError(sendError.message);
+    } else {
+      setInviteNotice("Invitation sent! 💌");
+      await loadRoomInvites();
+    }
+    setInviteBusy(null);
+  }
 
   // --------------------------------------------------
   // CHAT NOTIFICATIONS
@@ -962,9 +1082,9 @@ export default function StudyRoomPage() {
   // LEAVE SEAT: SAVE REWARDS BEFORE DELETING MEMBERSHIP
   // --------------------------------------------------
 
-  async function leaveSeat() {
-    if (!userId || roomId === null || mutationPending.current) return;
-    if (rewardPending.current) return;
+  async function leaveSeat(showRewards = true): Promise<boolean> {
+    if (!userId || roomId === null || mutationPending.current) return false;
+    if (rewardPending.current) return false;
     rewardPending.current = true;
     setRewardBusy(true);
     mutationPending.current = true;
@@ -975,15 +1095,25 @@ export default function StudyRoomPage() {
       if (sessionActive.current) {
         const result = await callStudyRpc("stop_study_session");
         sessionActive.current = false;
-        setRewardSummary(parseReward(result));
+        if (showRewards) setRewardSummary(parseReward(result));
       }
 
-      const { error: leaveError } = await supabase
-        .from("study_room_members")
-        .delete()
-        .eq("user_id", userId)
-        .eq("room_id", roomId);
+      // Use the database-owned leave operation instead of a direct DELETE,
+      // which can silently affect zero rows under row-level security.
+      const { error: leaveError } = await supabase.rpc("leave_study_room");
       if (leaveError) throw leaveError;
+
+      // Never claim the seat is free unless the database confirms it.
+      const { data: remaining, error: verifyError } = await supabase
+        .from("study_room_members")
+        .select("user_id")
+        .eq("user_id", userId)
+        .eq("room_id", roomId)
+        .maybeSingle();
+      if (verifyError) throw verifyError;
+      if (remaining) {
+        throw new Error("Your seat is still reserved. Please try again.");
+      }
 
       setRunning(false);
       setStatus("idle");
@@ -991,14 +1121,44 @@ export default function StudyRoomPage() {
       setSelectedSeat(null);
       setShowSeatActions(false);
       closeChat();
+      return true;
     } catch (err) {
       setRoomError(rewardErrorMessage(err));
+      return false;
     } finally {
       mutationPending.current = false;
       rewardPending.current = false;
       setRewardBusy(false);
       setSeatBusy(false);
       void refreshMembers();
+    }
+  }
+
+  // Back must release the seat and save any active study rewards first.
+  async function handleBackToHome() {
+    if (leavingRoom || rewardPending.current || mutationPending.current) return;
+    setLeavingRoom(true);
+    try {
+      // Users can view the room without occupying a seat.
+      // For a private room, membership is already assigned by the server.
+      if (userId && roomId !== null) {
+        const { data: membership, error: membershipError } = await supabase
+          .from("study_room_members")
+          .select("user_id")
+          .eq("user_id", userId)
+          .eq("room_id", roomId)
+          .maybeSingle();
+        if (membershipError) throw membershipError;
+        if (membership) {
+          const left = await leaveSeat(false);
+          if (!left) return;
+        }
+      }
+      navigate("/home");
+    } catch (err) {
+      setRoomError(rewardErrorMessage(err));
+    } finally {
+      setLeavingRoom(false);
     }
   }
 
@@ -1120,10 +1280,11 @@ export default function StudyRoomPage() {
           <button
             type="button"
             className="sr-back"
-            onClick={() => navigate("/home")}
+            onClick={() => void handleBackToHome()}
+            disabled={leavingRoom || rewardBusy || seatBusy}
           >
             <ArrowLeft size={18} />
-            <span>{isPrivateRoom ? "Study Together" : "Study Room"}</span>
+            <span>{leavingRoom ? "Leaving..." : isPrivateRoom ? "Study Together" : "Study Room"}</span>
           </button>
 
           {/* TIMER */}
@@ -1191,6 +1352,13 @@ export default function StudyRoomPage() {
               <RotateCcw size={17} />
             </button>
           </div>
+
+          {isPrivateRoom && (
+            <button type="button" className="sr-invite-button" onClick={openInviteModal}
+              aria-label="Invite friends to private room">
+              <UserPlus size={17} /> <span>Invite Friends</span>
+            </button>
+          )}
 
           {/* ONLINE STUDENTS */}
 
@@ -1365,7 +1533,7 @@ export default function StudyRoomPage() {
                       <button
                         type="button"
                         className="sr-leave-action"
-                        onClick={leaveSeat}
+                        onClick={() => void leaveSeat()}
                         disabled={rewardBusy}
                       >
                         <LogOut size={15} />
@@ -1476,6 +1644,47 @@ export default function StudyRoomPage() {
             >
               <X size={17} />
             </button>
+          </div>
+        )}
+
+        {showInviteModal && isPrivateRoom && (
+          <div className="sr-modal-overlay" onClick={() => { if (!inviteBusy) setShowInviteModal(false); }}>
+            <div className="sr-timer-modal sr-invite-modal" role="dialog" aria-modal="true"
+              aria-labelledby="sr-invite-title" onClick={event => event.stopPropagation()}>
+              <button type="button" className="sr-modal-close" aria-label="Close invitations"
+                onClick={() => setShowInviteModal(false)} disabled={inviteBusy !== null}>
+                <X size={19} />
+              </button>
+              <div className="sr-modal-heading"><UserPlus size={22} />
+                <h2 id="sr-invite-title">Invite Friends 💌</h2>
+              </div>
+              <p className="sr-modal-description">
+                Invite more friends anytime! Invitations do not reserve seats.
+                Only 3 students can join at once.
+              </p>
+              {inviteError && <p className="sr-invite-error" role="alert">{inviteError}</p>}
+              {inviteNotice && <p className="sr-invite-success" role="status">{inviteNotice}</p>}
+              <div className="sr-invite-list">
+                {inviteLoading ? <p>Loading friends...</p> : inviteFriends.length === 0
+                  ? <p>No friends yet. Add friends from Home first 💗</p>
+                  : inviteFriends.map(friend => {
+                    const invitation = roomInvites.find(invite => invite.invited_user_id === friend.other_user_id);
+                    const isHere = members.some(member => member.user_id === friend.other_user_id);
+                    const alreadyInvited = invitation?.status === "pending" || invitation?.status === "accepted";
+                    return <div className="sr-invite-friend" key={friend.other_user_id}>
+                      <img src={`/assets/avatars/portrait-${friend.avatar_id}.png`} alt="" />
+                      <strong>{friend.nickname}</strong>
+                      <button type="button" disabled={inviteBusy !== null || isHere || alreadyInvited}
+                        onClick={() => void inviteFriend(friend.other_user_id)}>
+                        {isHere ? "In Room" : alreadyInvited ? "Invited ✓" :
+                          inviteBusy === friend.other_user_id ? "Sending..." : "Invite"}
+                      </button>
+                    </div>;
+                  })}
+              </div>
+              <button type="button" className="sr-coffee-cancel" onClick={() => setShowInviteModal(false)}
+                disabled={inviteBusy !== null}>Done</button>
+            </div>
           </div>
         )}
 

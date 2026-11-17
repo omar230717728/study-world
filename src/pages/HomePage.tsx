@@ -235,6 +235,19 @@ export default function HomePage() {
     setTogetherBusy(true);
     setTogetherError("");
     try {
+      // Check capacity before leaving an existing room. The server still
+      // performs the final authoritative check when joining.
+      if (action.kind === "join") {
+        const { count, error: capacityError } = await supabase
+          .from("study_room_members")
+          .select("user_id", { count: "exact", head: true })
+          .eq("room_id", action.roomId);
+        if (capacityError) throw capacityError;
+        if (count !== null && count >= 3) {
+          throw new Error("🥺 This room is full! All 3 seats are taken. Please try again later.");
+        }
+      }
+
       if (leaveCurrent) {
         const { data: session, error: sessionError } = await supabase.from("study_sessions")
           .select("id").eq("user_id", userId).is("ended_at", null).maybeSingle();
@@ -253,7 +266,7 @@ export default function HomePage() {
         nextRoomId = Number(data);
       } else {
         const { error } = await supabase.rpc("join_private_study_room", { p_room_id: action.roomId });
-        if (error) throw error;
+        if (error) throw new Error(/room is full/i.test(error.message) ? "🥺 This room is full! All 3 seats are taken. Please try again later." : error.message);
         nextRoomId = action.roomId;
       }
       if (!Number.isSafeInteger(nextRoomId) || nextRoomId < 1) throw new Error("Invalid room ID returned.");
