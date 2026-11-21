@@ -32,9 +32,10 @@ type SearchStudent = { student_id: string; nickname: string; avatar_id: number }
 type FriendTab = "friends" | "requests" | "search";
 
 const menuItems = [
-  { label: "Study Room", image: "study-room-button.png", route: "/library", position: "study" },
+  { label: "Rooms", image: "study-room-button.png", route: "/rooms", position: "study" },
+  { label: "Project Rooms", image: "study-room-button.png", route: "/projects", position: "project" },
+  { label: "Study Together", image: "start-focus-button.png", position: "together" },
   { label: "World Map", image: "world-map-button.png", route: "/map", position: "map" },
-  { label: "Study Together", image: "start-focus-button.png", route: "/focus", position: "focus" },
 ];
 
 export default function HomePage() {
@@ -49,6 +50,7 @@ export default function HomePage() {
   const [notificationError, setNotificationError] = useState("");
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [markingRead, setMarkingRead] = useState(false);
+  const [inviteActionId, setInviteActionId] = useState<string | null>(null);
   const notificationsRef = useRef<HTMLDivElement | null>(null);
   const friendsRef = useRef<HTMLDivElement | null>(null);
   const [showFriends, setShowFriends] = useState(false);
@@ -103,6 +105,7 @@ export default function HomePage() {
       .from("student_notifications")
       .select("id, user_id, type, message, is_read, created_at")
       .eq("user_id", userId)
+      .eq("is_read", false)
       .order("created_at", { ascending: false })
       .limit(50);
     if (fetchError) setNotificationError(fetchError.message);
@@ -195,15 +198,6 @@ export default function HomePage() {
     setFriendBusy(null);
   }
 
-  function openStudyTogether() {
-    setShowFriends(false);
-    setShowNotifications(false);
-    setSelectedStudyFriends([]);
-    setTogetherError("");
-    setShowStudyTogether(true);
-    void loadFriends();
-  }
-
   // Never leave an occupied room without explicit confirmation.
   async function requestTogetherAction(action: { kind: "create"; friends: string[] } | { kind: "join"; roomId: number }) {
     if (!userId || togetherBusy) return;
@@ -214,8 +208,8 @@ export default function HomePage() {
         supabase.from("study_room_members").select("room_id").eq("user_id", userId).maybeSingle(),
         supabase.from("study_sessions").select("id").eq("user_id", userId).is("ended_at", null).maybeSingle(),
       ]);
-      if (memberError) throw memberError;
-      if (sessionError) throw sessionError;
+      if (memberError) throw new Error(`Could not check room membership: ${memberError.message}`);
+      if (sessionError) throw new Error(`Could not check your active study timer: ${sessionError.message}`);
       if (membership || activeSession) {
         setPendingTogetherAction(action);
         setShowStudyTogether(false);
@@ -224,7 +218,13 @@ export default function HomePage() {
         await executeTogetherAction(action, false);
       }
     } catch (err) {
-      setTogetherError(err instanceof Error ? err.message : "Could not check your current room.");
+      const message = err instanceof Error
+        ? err.message
+        : typeof err === "object" && err !== null && "message" in err && typeof err.message === "string"
+          ? err.message
+          : "Could not check your current room. Please try again.";
+      console.error("Study Together room check failed:", err);
+      setTogetherError(message);
     } finally {
       setTogetherBusy(false);
     }
@@ -252,8 +252,10 @@ export default function HomePage() {
         const { data: session, error: sessionError } = await supabase.from("study_sessions")
           .select("id").eq("user_id", userId).is("ended_at", null).maybeSingle();
         if (sessionError) throw sessionError;
-        if (session) {
-          const { error: stopError } = await supabase.rpc("stop_study_session");
+      if (session) {
+          const { error: stopError } = await supabase.rpc("finish_study_session_for_progress", {
+            p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+          });
           if (stopError) throw stopError;
         }
         const { error: leaveError } = await supabase.rpc("leave_study_room");
@@ -296,9 +298,83 @@ export default function HomePage() {
     return Number.isSafeInteger(id) && id > 0 ? id : null;
   }
 
+  function getStudySpaceInviteId(message: string): string | null {
+    return message.match(/\[class-room-invite:([0-9a-f-]{36})\]/i)?.[1] ?? null;
+  }
+
+  function getProjectRoomInviteId(message: string): string | null {
+    return message.match(/\[project-room-invite:([0-9a-f-]{36})\]/i)?.[1] ?? null;
+  }
+
+  function getNotificationDisplayMessage(message: string) {
+    return message
+      .replace(/\s*\[class-room-invite:[0-9a-f-]{36}\]/i, "")
+      .replace(/\s*\[project-room-invite:[0-9a-f-]{36}\]/i, "")
+      .replace(/\s*\(Room #\d+\)/i, "")
+      .trim();
+  }
+
+  async function respondToStudySpaceInvite(notification: StudentNotification, inviteId: string, accept: boolean) {
+    if (inviteActionId) return;
+    setInviteActionId(inviteId);
+    setNotificationError("");
+    const { data, error: inviteError } = accept
+      ? await supabase.rpc("accept_study_space_invite", { p_invite_id: inviteId })
+      : await supabase.rpc("decline_study_space_invite", { p_invite_id: inviteId });
+    if (inviteError) {
+      setNotificationError(inviteError.message);
+      setShowNotifications(true);
+      setInviteActionId(null);
+      return;
+    }
+    const relatedNotificationIds = notifications
+      .filter(item => getStudySpaceInviteId(item.message) === inviteId)
+      .map(item => item.id);
+    await markRead(relatedNotificationIds.length ? relatedNotificationIds : [notification.id]);
+    if (accept) {
+      const roomId = Number(data);
+      if (!Number.isSafeInteger(roomId) || roomId < 1) {
+        setNotificationError("The invitation was accepted, but its room could not be opened. Refresh your rooms.");
+        setShowNotifications(true);
+        setInviteActionId(null);
+        return;
+      }
+      navigate(`/rooms/${roomId}`);
+    }
+    setInviteActionId(null);
+  }
+
+  async function respondToProjectRoomInvite(notification: StudentNotification, inviteId: string, accept: boolean) {
+    if (inviteActionId) return;
+    setInviteActionId(inviteId);
+    setNotificationError("");
+    const { data: projectId, error: inviteError } = await supabase.rpc("respond_to_project_room_invite", {
+      p_invite_id: inviteId, p_accept: accept,
+    });
+    if (inviteError) {
+      setNotificationError(inviteError.message);
+      setShowNotifications(true);
+      setInviteActionId(null);
+      return;
+    }
+    const relatedIds = notifications.filter(item => getProjectRoomInviteId(item.message) === inviteId).map(item => item.id);
+    await markRead(relatedIds.length ? relatedIds : [notification.id]);
+    if (accept && typeof projectId === "string") navigate(`/projects/${projectId}`);
+    setInviteActionId(null);
+  }
+
   function openFriends(tab: FriendTab = "friends") {
     setFriendTab(tab); setShowNotifications(false); setShowFriends(true);
     setFriendsError(""); setFriendsNotice("");
+  }
+
+  function openStudyTogether() {
+    setShowFriends(false);
+    setShowNotifications(false);
+    setSelectedStudyFriends([]);
+    setTogetherError("");
+    setShowStudyTogether(true);
+    void loadFriends();
   }
 
   useEffect(() => {
@@ -326,7 +402,7 @@ export default function HomePage() {
       .update({ is_read: true }).eq("user_id", userId).in("id", ids);
     if (updateError) setNotificationError(updateError.message);
     else {
-      setNotifications(previous => previous.map(n => ids.includes(n.id) ? { ...n, is_read: true } : n));
+      setNotifications(previous => previous.filter(n => !ids.includes(n.id)));
       setNotificationError("");
     }
     setMarkingRead(false);
@@ -356,7 +432,7 @@ export default function HomePage() {
     <main className="sw-home-screen">
       <section className="sw-scene" aria-label="Study World home">
         <header className="sw-hud">
-          <button type="button" className="sw-player" onClick={() => navigate("/profile")} aria-label="Open profile">
+          <button type="button" className="sw-player" onClick={() => navigate("/progress")} aria-label="Open learning progress">
             <span className="sw-player-ring"><span className="sw-player-portrait">
               <img src={portrait} alt="" className="sw-portrait-image" />
             </span></span>
@@ -398,28 +474,71 @@ export default function HomePage() {
                   <div className="sw-notifications-list">
                     {notificationsLoading ? <p className="sw-notifications-empty">Loading notifications...</p> :
                       notifications.length === 0 ? <p className="sw-notifications-empty">No notifications yet. ☕</p> :
-                      notifications.map(notification => (
-                        <button key={notification.id} type="button"
-                          className={`sw-notification-item ${notification.is_read ? "" : "sw-notification-unread"}`}
-                          onClick={() => {
-                             void markRead(notification.is_read ? [] : [notification.id]);
-                             if (notification.type === "study_invite") {
-                                const invitedRoomId = getInvitedRoomId(notification.message);
-                                if (invitedRoomId) void requestTogetherAction({ kind: "join", roomId: invitedRoomId });
-                              }
-                              else if (notification.type === "friend_request") openFriends("requests");
-                             else if (notification.type === "friend_accepted") openFriends("friends");
-                           }}>
-                          <span className="sw-notification-symbol">{notification.type.startsWith("friend_")
-                             ? <Users size={22} aria-hidden="true" /> : <Coffee size={22} aria-hidden="true" />}</span>
-                          <span className="sw-notification-copy">
-                            <strong>{notification.type === "coffee" ? "Coffee Gift ☕" : notification.type === "friend_request" ? "Friend Request 💌" : notification.type === "friend_accepted" ? "New Friend 💗" : notification.type === "study_invite" ? "Study Together Invite 💜 · Join Room" : "Notification"}</strong>
-                            <span>{notification.message}</span>
-                            <small>{new Date(notification.created_at).toLocaleString()}</small>
-                          </span>
-                          {!notification.is_read && <span className="sw-notification-dot" aria-label="Unread" />}
-                        </button>
-                      ))}
+                      notifications.map(notification => {
+                        const classRoomInviteId = notification.type === "study_invite"
+                          ? getStudySpaceInviteId(notification.message) : null;
+                        const projectInviteId = notification.type === "project_invite"
+                          ? getProjectRoomInviteId(notification.message) : null;
+                        const title = notification.type === "coffee" ? "Coffee Gift ☕"
+                          : notification.type === "friend_request" ? "Friend Request 💌"
+                            : notification.type === "friend_accepted" ? "New Friend 💗"
+                              : notification.type === "study_invite"
+                                ? classRoomInviteId ? "Room invitation 📚" : "Study Together invitation 💜"
+                                : notification.type === "project_invite" ? "Project Room invitation 📋"
+                                : "Notification";
+                        const content = (
+                          <>
+                            <span className="sw-notification-symbol">{notification.type.startsWith("friend_")
+                              ? <Users size={22} aria-hidden="true" /> : notification.type === "study_invite" || notification.type === "project_invite" ? <Mail size={22} aria-hidden="true" /> : <Coffee size={22} aria-hidden="true" />}</span>
+                            <span className="sw-notification-copy">
+                              <strong>{title}</strong>
+                              <span>{getNotificationDisplayMessage(notification.message)}</span>
+                              <small>{new Date(notification.created_at).toLocaleString()}</small>
+                            </span>
+                            <span className="sw-notification-dot" aria-label="Unread" />
+                          </>
+                        );
+                        return (
+                          <div key={notification.id}
+                            className={`sw-notification-item sw-notification-unread${classRoomInviteId || projectInviteId ? " sw-notification-has-actions" : ""}`}>
+                            {classRoomInviteId || projectInviteId ? (
+                              <div className="sw-notification-main">{content}</div>
+                            ) : (
+                              <button type="button" className="sw-notification-main"
+                                onClick={() => {
+                                  void markRead([notification.id]);
+                                  if (notification.type === "study_invite") {
+                                    const invitedRoomId = getInvitedRoomId(notification.message);
+                                    if (invitedRoomId) void requestTogetherAction({ kind: "join", roomId: invitedRoomId });
+                                  } else if (notification.type === "friend_request") openFriends("requests");
+                                  else if (notification.type === "friend_accepted") openFriends("friends");
+                                }}>
+                                {content}
+                              </button>
+                            )}
+                            {(classRoomInviteId || projectInviteId) && (
+                              <div className="sw-notification-actions">
+                                <button type="button" className="sw-notification-accept"
+                                  aria-label="Accept room invitation" title="Accept invitation"
+                                  disabled={inviteActionId === (classRoomInviteId ?? projectInviteId) || markingRead}
+                                  onClick={() => classRoomInviteId
+                                    ? void respondToStudySpaceInvite(notification, classRoomInviteId, true)
+                                    : projectInviteId && void respondToProjectRoomInvite(notification, projectInviteId, true)}>
+                                  <Check size={16} aria-hidden="true" /><span>Accept</span>
+                                </button>
+                                <button type="button" className="sw-notification-decline"
+                                  aria-label="Decline room invitation" title="Decline invitation"
+                                  disabled={inviteActionId === (classRoomInviteId ?? projectInviteId) || markingRead}
+                                  onClick={() => classRoomInviteId
+                                    ? void respondToStudySpaceInvite(notification, classRoomInviteId, false)
+                                    : projectInviteId && void respondToProjectRoomInvite(notification, projectInviteId, false)}>
+                                  <X size={16} aria-hidden="true" /><span>Decline</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                   </div>
                 </div>
               )}
@@ -493,8 +612,8 @@ export default function HomePage() {
                 </div>
               )}
             </div>
-            <button type="button" className="sw-icon-button" aria-label="Open profile settings"
-              onClick={() => navigate("/profile")}><Settings aria-hidden="true" /></button>
+            <button type="button" className="sw-icon-button" aria-label="Open settings"
+              onClick={() => navigate("/settings")}><Settings aria-hidden="true" /></button>
           </div>
         </header>
         <div className="sw-character"><img src={largeAvatar} alt={`${profile.nickname}'s character`}
@@ -502,7 +621,11 @@ export default function HomePage() {
         <nav className="sw-menu" aria-label="Main menu">
           {menuItems.map(item => (
             <button key={item.position} type="button" className={`sw-game-button sw-${item.position}`}
-              onClick={() => item.position === "focus" ? openStudyTogether() : navigate(item.route)}>
+              onClick={() => {
+                if (item.position === "together") {
+                  openStudyTogether();
+                } else if (item.route) navigate(item.route);
+              }}>
               <img src={`/assets/ui/${item.image}`} alt="" /><span>{item.label}</span>
             </button>
           ))}

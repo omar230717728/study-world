@@ -296,28 +296,23 @@
 }
 
 .sw-study {
-  left: 6%;
+  left: 2%;
+  bottom: 5%;
+}
+
+.sw-project {
+  left: 26%;
+  bottom: 5%;
+}
+
+.sw-together {
+  right: 26%;
   bottom: 5%;
 }
 
 .sw-map {
-  right: 6%;
+  right: 2%;
   bottom: 5%;
-  
-}
-
-.sw-focus {
-  left: 50%;
-  bottom: 5%;
-  transform: translateX(-50%);
-}
-
-.sw-focus:hover {
-  transform: translateX(-50%) translateY(-4px);
-}
-
-.sw-focus:active {
-  transform: translateX(-50%) translateY(2px);
 }
 
 /* ==========================================
@@ -476,12 +471,11 @@
     object-fit: contain;
   }
 
-  /* THREE BUTTONS ON THE SAME ROW */
+  /* Main destinations remain visible as a two-by-two set on narrow screens. */
 
   .sw-game-button {
     top: auto;
-    bottom: 10%;
-    width: 31%;
+    width: 47%;
     aspect-ratio: 3.1 / 1;
   }
 
@@ -493,27 +487,25 @@
   }
 
   .sw-study {
-    left: 1%;
-    right: auto;
+    left: 2%;
+    bottom: 12%;
   }
 
-  .sw-focus {
-    left: 50%;
+  .sw-project {
+    right: 2%;
+    left: auto;
+    bottom: 12%;
+  }
+
+  .sw-together {
     right: auto;
-    transform: translateX(-50%);
+    left: 2%;
+    bottom: 3%;
   }
 
   .sw-map {
-    left: auto;
-    right: 1%;
-  }
-
-  .sw-focus:hover {
-    transform: translateX(-50%) translateY(-4px);
-  }
-
-  .sw-focus:active {
-    transform: translateX(-50%) translateY(2px);
+    right: 2%;
+    bottom: 3%;
   }
 }
 

@@ -740,7 +740,7 @@ export default function StudyRoomPage() {
     return err instanceof Error ? err.message : "Could not sync study time.";
   }
 
-  async function callStudyRpc(name: string, args?: { p_room_id: number }) {
+  async function callStudyRpc(name: string, args?: { p_room_id?: number; p_timezone?: string }) {
     const { data, error: rpcError } = await supabase.rpc(name, args);
     if (rpcError) throw rpcError;
     return data;
@@ -828,7 +828,9 @@ export default function StudyRoomPage() {
     try {
       let summary = { coins: 0, xp: 0, seconds: 0 };
       if (sessionActive.current) {
-        const result = await callStudyRpc("stop_study_session");
+        const result = await callStudyRpc("finish_study_session_for_progress", {
+          p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+        });
         sessionActive.current = false;
         summary = parseReward(result);
       }
@@ -1137,7 +1139,9 @@ export default function StudyRoomPage() {
 
     try {
       if (sessionActive.current) {
-        const result = await callStudyRpc("stop_study_session");
+        const result = await callStudyRpc("finish_study_session_for_progress", {
+          p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+        });
         sessionActive.current = false;
         if (showRewards) setRewardSummary(parseReward(result));
       }
@@ -1452,7 +1456,7 @@ export default function StudyRoomPage() {
             roomId={roomId}
             userId={userId}
             myProfile={profile}
-            canSend={selectedSeat !== null}
+            canSend={selectedSeat !== null && status === "studying" && running}
             onClose={closeChat}
           />
         )}

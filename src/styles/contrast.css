@@ -1,0 +1,118 @@
+/* Shared purple edge contrast for interactive Study World surfaces. */
+
+/* Progress dashboard */
+.sw-progress-stats article,
+.sw-progress-week,
+.sw-progress-friends {
+  border-color: #81538f;
+  box-shadow: 0 4px 0 #563262;
+}
+.sw-progress-stat-icon {
+  border: 2px solid #80528f;
+  background: #e9dcf1;
+  color: #59346d;
+}
+.sw-progress-stats small,
+.sw-progress-stats p,
+.sw-progress-section-heading > div > p,
+.sw-progress-friends-empty { color: #705879; }
+.sw-progress-friends li { border: 2px solid #bd9ac8; }
+.sw-progress-rank,
+.sw-progress-friend-level { color: #68477a; }
+.sw-progress-friends-empty { border-color: #9c73aa; }
+.sw-progress-week-total { border-top-color: #b78cc2; }
+.sw-progress-back:focus-visible,
+.sw-progress-refresh:focus-visible { outline: 3px solid #ffd56d; outline-offset: 3px; }
+
+/* Shared classroom resources, summaries, and quiz controls */
+.sw-space-sources,
+.sw-space-tools { border-color: #e0b9ea; }
+.sw-space-empty-note,
+.sw-space-resource-item,
+.sw-space-summary-link,
+.sw-space-tool-card { border-color: #d7ace3; }
+.sw-space-resource-actions button {
+  border: 2px solid #6e4380;
+  color: #4e2b61;
+}
+.sw-space-quiz-modal,
+.sw-space-summary-modal,
+.sw-space-confirm-modal {
+  border-color: #80518f;
+  box-shadow: 0 8px 0 #281632, inset 0 0 0 2px #d9c0e1;
+}
+.sw-space-quiz-settings,
+.sw-space-quiz-result { border-color: #8b609b; }
+.sw-space-quiz-setting-options button,
+.sw-space-quiz-source,
+.sw-space-quiz-options button,
+.sw-space-quiz-review-item { border-color: #8c609d; }
+.sw-space-quiz-setting-options button small,
+.sw-space-quiz-setting > small,
+.sw-space-quiz-intro,
+.sw-space-quiz-source small { color: #624b6d; }
+.sw-space-quiz-source i,
+.sw-space-quiz-options button > span {
+  border: 2px solid #80518f;
+  color: #4e2b61;
+}
+.sw-space-quiz-item { border-bottom: 2px solid #b78cc2; }
+.sw-space-quiz-item .sw-space-quiz-difficulty { border-color: #80518f; }
+.sw-space-quiz-xp-award { color: #5d3b70 !important; font-size: 12px !important; font-weight: 1000; }
+.sw-space-quiz-level-up { flex: 0 0 100%; color: #6b4382; font-size: 13px; }
+.sw-space-quiz-options button:focus-visible,
+.sw-space-quiz-setting-options button:focus-visible,
+.sw-space-quiz-source:focus-visible,
+.sw-space-quiz-generate button:focus-visible,
+.sw-space-quiz-item button:focus-visible {
+  outline: 3px solid #ffd56d;
+  outline-offset: 2px;
+}
+
+/* Room directory and creation form */
+.sw-room-book { border-color: #81538f; box-shadow: 0 5px 0 #563262; }
+.sw-room-book:hover { box-shadow: 0 8px 0 #563262; }
+.sw-room-book-art { border: 3px solid #8b609b; background: #ead9f1; }
+.sw-room-book-meta,
+.sw-room-book-open,
+.sw-rooms-empty p,
+.sw-rooms-status { color: #705879; }
+.sw-rooms-back { border: 3px solid #81538f; color: #563866; box-shadow: 0 4px 0 #563262; }
+.sw-room-create-form { border-color: #81538f; box-shadow: 0 5px 0 #563262; }
+.sw-room-create-close { border: 2px solid #81538f; }
+.sw-room-create-form input:focus-visible,
+.sw-room-book:focus-visible,
+.sw-rooms-back:focus-visible,
+.sw-rooms-create:focus-visible { outline: 3px solid #7b4a91; outline-offset: 3px; }
+
+/* Home-screen friends and notifications panels */
+.sw-friends-tabs button,
+.sw-friend-item { border-width: 2px; border-color: #a777b1; }
+.sw-friend-item img { border: 2px solid #80528f; }
+.sw-friend-small-button,
+.sw-friend-response button { border: 2px solid #633b70; }
+.sw-friends-search { border-color: #80528f; }
+.sw-friends-tabs button:focus-visible,
+.sw-friend-small-button:focus-visible,
+.sw-friend-response button:focus-visible,
+.sw-friends-search:focus-visible { outline: 3px solid #76508c; outline-offset: 2px; }
+.sw-notifications-mark-all { border: 2px solid #80528f; color: #5d3b70; }
+.sw-notification-item { border-color: #a777b1; }
+.sw-notification-unread { border-color: #80528f; }
+.sw-notification-symbol { color: #724181; }
+.sw-notification-main:focus-visible,
+.sw-notifications-mark-all:focus-visible { outline: 3px solid #76508c; outline-offset: 2px; }
+
+/* Original study-room controls already use dark purple borders; clarify keyboard focus. */
+.sr-back:focus-visible,
+.sr-controls button:focus-visible,
+.sr-seat-button:focus-visible,
+.sr-modal-close:focus-visible { outline: 3px solid #ffd56d; outline-offset: 3px; }
+
+/* Character selection has an existing dark frame; outline each selectable portrait. */
+.character-arrow:focus-visible,
+.avatar-option:focus-visible,
+.character-confirm:focus-visible { outline: 3px solid #ffd56d; outline-offset: 3px; }
+.avatar-option { border-color: #80528f; }
+.character-name-box { border-color: #81538f; }
+.character-name-box input { border-color: #80528f; }

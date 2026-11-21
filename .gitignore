@@ -26,3 +26,4 @@ dist-ssr
 
 # Supabase environment variables
 .env.local
+/server/.env

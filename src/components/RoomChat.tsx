@@ -54,7 +54,6 @@ export default function RoomChat({
       .from("study_room_messages")
       .select("id, room_id, user_id, message, created_at")
       .eq("room_id", roomId)
-      .gte("created_at", joinedAt)
       .order("created_at", { ascending: false })
       .limit(100);
 
@@ -232,11 +231,12 @@ export default function RoomChat({
       </div>
 
       {error && <p className="sw-chat-error" role="alert">{error}</p>}
+      {!canSend && <p className="sw-chat-error" role="status">Join a seat and start your study timer to chat.</p>}
 
       <form className="sw-chat-compose" onSubmit={sendMessage}>
         <input
           aria-label="Write a chat message"
-          placeholder={canSend ? "Write a message..." : "Take a seat to chat"}
+          placeholder={canSend ? "Write a message..." : "Start your study timer to chat"}
           value={draft}
           maxLength={500}
           onChange={(e) => setDraft(e.target.value)}

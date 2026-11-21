@@ -33,11 +33,21 @@
 .sw-notifications-mark-all:disabled { opacity: .6; cursor: wait; }
 .sw-notifications-list { overflow-y: auto; min-height: 50px; display: flex; flex-direction: column; gap: 7px; }
 .sw-notification-item {
-  width: 100%; display: flex; align-items: flex-start; gap: 10px; text-align: left;
+  width: 100%; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 10px; text-align: left;
   border: 2px solid #edc8db; border-radius: 13px; background: #fffaf7;
   padding: 11px 9px; color: #57315f; font: inherit; cursor: pointer;
 }
+.sw-notification-main { width: 100%; min-width: 0; display: flex; align-items: flex-start; gap: 10px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sw-notification-main:focus-visible { outline: 2px solid #734580; outline-offset: 3px; border-radius: 8px; }
+.sw-notification-has-actions .sw-notification-main { cursor: default; }
+.sw-notification-actions { width: 100%; display: flex; justify-content: flex-end; gap: 8px; padding-left: 40px; }
+.sw-notification-actions button { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 10px; border: 2px solid #734580; border-radius: 9px; color: #542b64; font: 900 11px "Nunito", sans-serif; cursor: pointer; }
+.sw-notification-accept { background: #e4f4e8; border-color: #7daa88 !important; color: #235b34 !important; }
+.sw-notification-decline { background: #ffe8ed; border-color: #c57d91 !important; color: #812c43 !important; }
+.sw-notification-actions button:disabled { opacity: .55; cursor: wait; }
+.sw-notification-actions button:focus-visible { outline: 2px solid #542b64; outline-offset: 2px; }
 .sw-notification-item:hover { background: #fff0f6; }
+.sw-notification-has-actions:hover { background: #fffaf7; }
 .sw-notification-unread { background: #ffe8f2; border-color: #dca2c7; }
 .sw-notification-symbol { flex: 0 0 31px; color: #aa6786; }
 .sw-notification-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
@@ -66,4 +76,6 @@
   .sw-notification-symbol { flex-basis: 24px; }
   .sw-notification-copy strong, .sw-notification-copy span { font-size: 11px; }
   .sw-notification-copy small { font-size: 9px; }
+  .sw-notification-actions { padding-left: 31px; }
+  .sw-notification-actions button { min-height: 32px; padding: 4px 8px; font-size: 10px; }
 }
