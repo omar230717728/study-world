@@ -17,6 +17,7 @@ import StudySpacePage from "./pages/StudySpacePage";
 import ProgressPage from "./pages/ProgressPage";
 import SettingsPage from "./pages/SettingsPage";
 import ProjectsPage from "./pages/ProjectsPage";
+import MapPage from "./pages/MapPage";
 import "./styles/contrast.css";
 
 function Placeholder({ title }: { title: string }) {
@@ -101,7 +102,7 @@ export default function App() {
 
         <Route
           path="/map"
-          element={<Placeholder title="World Map" />}
+          element={<MapPage />}
         />
 
         <Route
