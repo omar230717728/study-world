@@ -995,57 +995,58 @@
 /* Light neon Study World panel: lavender surfaces, electric accents, and dark
    plum text keep the glow bright without making labels hard to read. */
 .sw-space-panel-toggle {
-  border-color: #65f4ff;
-  background: linear-gradient(135deg, #ecbdff, #c979f2);
-  color: #351342;
-  box-shadow: 0 4px 0 #6b3284, 0 0 14px #dc47ff8c;
+  border-color: #3aa8b8;
+  background: linear-gradient(135deg, #9b4ec4, #6e2f96);
+  color: #fff8ff;
+  box-shadow: 0 4px 0 #3a184f, 0 0 10px #6e2f9680;
 }
-.sw-space-panel-toggle:hover { background: linear-gradient(135deg, #f5d8ff, #d997ff); }
+.sw-space-panel-toggle:hover { background: linear-gradient(135deg, #b05fd8, #7f38a8); }
 .sw-space-drawer {
-  border-color: #d64cff;
-  background: #fbf4ff;
-  box-shadow: 0 0 0 1px #62f4ff, 0 0 24px #bd37ff88, 0 12px 36px #32134266;
+  border-color: #6b2f8a;
+  background: #ebe0f2;
+  box-shadow: 0 0 0 1px #4a7f88, 0 0 18px #4a206680, 0 12px 36px #1e0f2c66;
 }
 .sw-space-drawer-heading {
-  border-bottom-color: #a836d4;
-  background: linear-gradient(120deg, #f1d3ff, #e7c3ff 75%);
-  box-shadow: inset 0 -1px #5df4ff99;
+  border-bottom-color: #5a2478;
+  background: linear-gradient(120deg, #c9a0db, #a873c4 75%);
+  box-shadow: inset 0 -1px #3a7a84aa;
 }
-.sw-space-drawer-heading .sw-rooms-eyebrow { color: #5a2681; }
-.sw-space-drawer-heading strong { color: #351342; }
+.sw-space-drawer-heading .sw-rooms-eyebrow { color: #2a1038; font-weight: 1000; }
+.sw-space-drawer-heading strong { color: #1a0c24; }
 .sw-space-drawer-heading > button {
-  border-color: #68efff;
-  background: #e9c5ff;
-  color: #421956;
-  box-shadow: 0 0 10px #b839ff78;
+  border-color: #2f6a74;
+  background: #8e4fb0;
+  color: #fff8ff;
+  box-shadow: 0 0 8px #5a247866;
 }
-.sw-space-drawer-heading > button:hover { background: #dca1ff; }
+.sw-space-drawer-heading > button:hover { background: #7a3d9a; }
 .sw-space-drawer-tabs {
-  border-bottom-color: #a835d5;
-  background: #f0ddfb;
+  border-bottom-color: #5a2478;
+  background: #d4bce2;
 }
 .sw-space-drawer-tabs button {
-  border-color: #a44ac4;
-  background: #fffaff;
-  color: #49205f;
+  border-color: #6b3a84;
+  background: #f0e6f6;
+  color: #2a1238;
+  font-weight: 1000;
 }
-.sw-space-drawer-tabs button:hover { border-color: #d34bff; background: #f4dcff; }
+.sw-space-drawer-tabs button:hover { border-color: #7a2fa0; background: #e2c8f0; }
 .sw-space-drawer-tabs button[aria-pressed="true"] {
-  border-color: #28c9dc;
-  background: linear-gradient(145deg, #f0c7ff, #d99aff);
-  color: #351342;
-  box-shadow: inset 0 0 0 1px #ed8fff, 0 0 12px #d641ff88;
+  border-color: #1e7a88;
+  background: linear-gradient(145deg, #9b55c4, #6e2f96);
+  color: #fff8ff;
+  box-shadow: inset 0 0 0 1px #c98ae0, 0 0 10px #6e2f9680;
 }
 .sw-space-drawer-tabs button small {
-  border-color: #cb65ff;
-  background: #5cefff;
-  color: #20102e;
+  border-color: #3a184f;
+  background: #2a7a88;
+  color: #fff;
   font-weight: 1000;
 }
 .sw-space-drawer-tabs button[aria-pressed="true"] small {
-  border-color: #fff;
-  background: #fff;
-  color: #351342;
+  border-color: #1a0c24;
+  background: #fff8ff;
+  color: #2a1238;
 }
 .sw-space-drawer-content {
   display: block;
@@ -1054,87 +1055,88 @@
   overflow-x: hidden;
   overflow-y: auto;
   padding: 15px;
-  background: #fffaff;
-  color: #351342;
-  scrollbar-color: #bd43f1 #efdafa;
+  background: #e8dced;
+  color: #1a0c24;
+  scrollbar-color: #6e2f96 #cbb6d8;
   scrollbar-width: thin;
 }
 .sw-space-drawer-content::-webkit-scrollbar { width: 9px; }
-.sw-space-drawer-content::-webkit-scrollbar-track { border-radius: 99px; background: #efdafa; }
-.sw-space-drawer-content::-webkit-scrollbar-thumb { border: 2px solid #efdafa; border-radius: 99px; background: linear-gradient(#62ddeb, #bd43f1); }
+.sw-space-drawer-content::-webkit-scrollbar-track { border-radius: 99px; background: #cbb6d8; }
+.sw-space-drawer-content::-webkit-scrollbar-thumb { border: 2px solid #cbb6d8; border-radius: 99px; background: linear-gradient(#2a7a88, #6e2f96); }
 .sw-space-drawer .sw-space-sources h2,
 .sw-space-drawer .sw-space-tools h2,
 .sw-space-members-panel h2,
-.sw-space-output-pinned h2 { color: #351342; }
+.sw-space-output-pinned h2 { color: #1a0c24; }
 .sw-space-drawer .sw-space-sources h2 svg,
 .sw-space-drawer .sw-space-tools h2 svg,
 .sw-space-members-panel h2 svg,
-.sw-space-output-pinned h2 svg { color: #65ddeb; filter: drop-shadow(0 0 5px #40dff5aa); }
+.sw-space-output-pinned h2 svg { color: #1e7a88; filter: none; }
 .sw-space-drawer .sw-space-empty-note {
-  border-color: #bd55e8;
-  background: #f7eaff;
-  color: #4e315b;
-  box-shadow: inset 0 0 18px #9f35cc24;
+  border-color: #7a3d9a;
+  background: #dcc8e8;
+  color: #2a1238;
+  box-shadow: inset 0 0 14px #5a247824;
 }
-.sw-space-drawer .sw-space-empty-note strong { color: #351342; }
+.sw-space-drawer .sw-space-empty-note strong { color: #1a0c24; }
 .sw-space-drawer .sw-space-empty-note span,
 .sw-space-drawer .sw-space-resource-empty,
 .sw-space-drawer .sw-space-ai-note,
 .sw-space-drawer .sw-space-resource-hint,
-.sw-space-drawer .sw-space-next-note { color: #624b6d; }
+.sw-space-drawer .sw-space-next-note { color: #3a2448; font-weight: 800; }
 .sw-space-drawer .sw-space-locked-note {
-  border-color: #ffcf57;
-  background: #493318;
-  color: #fff1c4;
+  border-color: #a87820;
+  background: #3a2a12;
+  color: #ffe7a8;
 }
 .sw-space-drawer .sw-space-upload-button {
-  border-color: #73f5ff;
-  background: linear-gradient(135deg, #e4a5ff, #c260ee);
-  color: #351342;
-  box-shadow: 0 3px 0 #7d3b95, 0 0 13px #c43cff65;
+  border-color: #2f6a74;
+  background: linear-gradient(135deg, #8e4fb0, #5a2a7a);
+  color: #fff8ff;
+  box-shadow: 0 3px 0 #2a1038, 0 0 10px #5a2a7a55;
 }
 .sw-space-drawer .sw-space-upload-button:hover:not(:disabled) {
-  border-color: #fff;
-  background: linear-gradient(135deg, #f0c4ff, #d78dff);
+  border-color: #1e7a88;
+  background: linear-gradient(135deg, #a05fc4, #6e2f96);
   filter: none;
 }
 .sw-space-drawer .sw-space-resource-item {
-  border-color: #b978d3;
-  background: #f5e8fc;
-  color: #351342;
-  box-shadow: 0 0 8px #a432d92e;
+  border-color: #6b3a84;
+  background: #d8c4e6;
+  color: #1a0c24;
+  box-shadow: 0 0 6px #3a184f22;
 }
 .sw-space-drawer .sw-space-resource-item-selected {
-  border-color: #2ccfe2;
-  background: #e8d2fa;
-  box-shadow: inset 0 0 0 1px #65f4ff, 0 0 12px #45e6ff55;
+  border-color: #1e7a88;
+  background: #cbb0de;
+  box-shadow: inset 0 0 0 1px #2a7a88, 0 0 10px #2a7a8844;
 }
-.sw-space-drawer .sw-space-resource-select > svg { color: #68f5ff; }
-.sw-space-drawer .sw-space-resource-info strong { color: #351342; }
-.sw-space-drawer .sw-space-resource-info small { color: #674d73; }
+.sw-space-drawer .sw-space-resource-select > svg { color: #1e7a88; }
+.sw-space-drawer .sw-space-resource-info strong { color: #1a0c24; }
+.sw-space-drawer .sw-space-resource-info small { color: #3a2448; font-weight: 800; }
 .sw-space-drawer .sw-space-resource-actions button {
-  border-color: #73eefa;
-  background: #e5c0fb;
-  color: #351342;
+  border-color: #2f6a74;
+  background: #9b55c4;
+  color: #fff8ff;
 }
-.sw-space-drawer .sw-space-resource-actions button:hover { background: #d8a0f2; }
+.sw-space-drawer .sw-space-resource-actions button:hover { background: #7a3d9a; }
 .sw-space-drawer .sw-space-tool-card {
-  border-color: #cf4cff;
-  background: linear-gradient(145deg, #f3d9ff, #e7c6fa);
-  color: #351342;
-  box-shadow: inset 0 1px #fff, 0 3px 0 #b678d0, 0 0 10px #b633e944;
+  border-color: #6b2f8a;
+  background: linear-gradient(145deg, #cbb0de, #b088c8);
+  color: #1a0c24;
+  box-shadow: inset 0 1px #e8d4f4, 0 3px 0 #4a2066, 0 0 8px #4a206644;
 }
-.sw-space-drawer .sw-space-tool-card span { color: #351342; }
-.sw-space-drawer .sw-space-tool-card small { color: #60466c; }
+.sw-space-drawer .sw-space-tool-card span { color: #1a0c24; }
+.sw-space-drawer .sw-space-tool-card small { color: #2a1238; font-weight: 800; }
 .sw-space-drawer .sw-space-tool-card:not(:disabled):hover {
-  border-color: #28c9dc;
-  background: linear-gradient(145deg, #f9eaff, #ead2ff);
-  box-shadow: inset 0 1px #fff, 0 3px 0 #b678d0, 0 0 14px #58eaff66;
+  border-color: #1e7a88;
+  background: linear-gradient(145deg, #d8c0e8, #c09ad4);
+  box-shadow: inset 0 1px #efe0f8, 0 3px 0 #4a2066, 0 0 12px #2a7a8855;
 }
-.sw-space-drawer .sw-space-tool-card-locked { border-color: #b77bc7; }
+.sw-space-drawer .sw-space-tool-card-locked { border-color: #6b3a84; }
 .sw-space-drawer .sw-space-summary-list-title {
-  border-top-color: #a943d2;
-  color: #79f5ff;
+  border-top-color: #5a2478;
+  color: #1e7a88;
+  font-weight: 1000;
 }
 .sw-space-drawer .sw-space-summary-list {
   max-height: none;
@@ -1142,33 +1144,33 @@
   overscroll-behavior: auto;
 }
 .sw-space-drawer .sw-space-summary-link {
-  border-color: #b978d3;
-  background: #f5e8fc;
-  color: #351342;
+  border-color: #6b3a84;
+  background: #d8c4e6;
+  color: #1a0c24;
 }
 .sw-space-drawer .sw-space-summary-link:hover {
-  border-color: #2ccfe2;
-  background: #ead8fa;
-  box-shadow: 0 0 10px #47eaff55;
+  border-color: #1e7a88;
+  background: #cbb0de;
+  box-shadow: 0 0 8px #2a7a8844;
 }
-.sw-space-drawer .sw-space-summary-link > svg { color: #70f4ff; }
-.sw-space-drawer .sw-space-summary-link small { color: #674d73; }
+.sw-space-drawer .sw-space-summary-link > svg { color: #1e7a88; }
+.sw-space-drawer .sw-space-summary-link small { color: #3a2448; font-weight: 800; }
 .sw-space-drawer .sw-space-chat-embedded .sw-space-chat-panel {
-  border-color: #bd55e8;
-  background: #fffaff;
-  box-shadow: 0 0 12px #b83cf344;
+  border-color: #6b2f8a;
+  background: #e8dced;
+  box-shadow: 0 0 10px #3a184f33;
 }
 .sw-space-chat-embedded .sw-space-chat-heading {
-  border-bottom-color: #d9b0eb;
-  background: #f0ddfb;
+  border-bottom-color: #6b3a84;
+  background: #d4bce2;
 }
-.sw-space-chat-embedded .sw-space-chat-heading strong { color: #351342; }
+.sw-space-chat-embedded .sw-space-chat-heading strong { color: #1a0c24; }
 .sw-space-chat-embedded .sw-space-chat-heading small,
-.sw-space-chat-embedded .sw-space-chat-author time { color: #705a7c; }
+.sw-space-chat-embedded .sw-space-chat-author time { color: #3a2448; font-weight: 800; }
 .sw-space-chat-embedded .sw-space-chat-heading button {
-  border-color: #51d9e8;
-  background: #e6c8f7;
-  color: #351342;
+  border-color: #2f6a74;
+  background: #8e4fb0;
+  color: #fff8ff;
 }
 .sw-space-chat-embedded .sw-space-chat-messages { background: #fffaff; }
 .sw-space-chat-embedded .sw-space-chat-empty { color: #705a7c; }

@@ -91,24 +91,26 @@ html[data-contrast="high"] .sw-settings-segment button.is-active {
   gap: 10px;
   margin: 0 0 12px;
   padding: 12px 14px;
-  border: 2px solid #8a5a20;
+  border: 2px solid #6a4210;
   border-radius: 14px;
-  background: #fff4d8;
-  color: #5a3a12;
-  box-shadow: 0 3px 0 #5a3a12;
+  background: #f0d48a;
+  color: #2e1c08;
+  box-shadow: 0 3px 0 #3a280c;
 }
 
 .sw-focus-mode-banner strong {
   display: block;
   margin-bottom: 2px;
   font-size: 14px;
+  color: #1f1406;
 }
 
 .sw-focus-mode-banner p {
   margin: 0;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.35;
+  color: #2e1c08;
 }
 
 .sw-focus-mode-banner-icon {
@@ -118,18 +120,18 @@ html[data-contrast="high"] .sw-settings-segment button.is-active {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #ffe7a8;
-  color: #7a4d14;
+  background: #d4a84a;
+  color: #2e1c08;
 }
 
 .sw-focus-mode-banner-dismiss {
   margin-left: auto;
   min-height: 36px;
   padding: 6px 10px;
-  border: 2px solid #8a5a20;
+  border: 2px solid #6a4210;
   border-radius: 10px;
-  background: #fff;
-  color: #5a3a12;
+  background: #fff4d8;
+  color: #2e1c08;
   font: inherit;
   font-weight: 900;
   cursor: pointer;
