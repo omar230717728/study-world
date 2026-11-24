@@ -50,7 +50,7 @@ Apply every SQL file in `supabase/migrations/` to the team's Supabase project on
 2. **Authentication → URL Configuration:** add `http://localhost:5173/auth/callback` (and your hosted URL callback if any) to Redirect URLs.
 3. **Optional Google:** enable the Google provider and set Client ID / Secret from Google Cloud. Redirect URL must include `/auth/callback`.
 
-The migrations create the app tables and permissions, private PDF storage, room and friend features, project rooms, progress tracking, room AI-key storage, and room deletion cleanup. Migration `202611210008_finish_shared_room_focus_session.sql` is required for the room finish dialog to report saved focus time and XP. Migration `202611210009_room_gemini_keys.sql` sets room owners and encrypted-key storage. Migration `202611210010_delete_class_rooms.sql` enables owner-only room deletion and safe cleanup of room PDFs.
+The migrations create the app tables and permissions, private PDF storage, room and friend features, project rooms, progress tracking, room AI-key storage, and room deletion cleanup. Migration `202611210008_finish_shared_room_focus_session.sql` is required for the room finish dialog to report saved focus time and XP. Migration `202611210009_room_gemini_keys.sql` sets room owners and encrypted-key storage. Migration `202611210010_delete_class_rooms.sql` enables owner-only room deletion and safe cleanup of room PDFs. Migration `202611240001_get_study_room_members.sql` is required so Study Together shows other students’ avatars (not empty desks).
 
 ### 4. Configure the AI server
 

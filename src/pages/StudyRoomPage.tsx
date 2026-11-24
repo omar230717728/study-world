@@ -20,6 +20,7 @@ import {
 
 import { supabase } from "../lib/supabase";
 import RoomChat from "../components/RoomChat";
+import RoomVoice from "../components/RoomVoice";
 import { FocusModeBanner } from "../components/FocusModeBanner";
 import { AppBreadcrumb } from "../components/AppBreadcrumb";
 import { ModalFocusRoot } from "../components/ModalFocusRoot";
@@ -42,7 +43,7 @@ type StudyStatus = "idle" | "studying" | "paused" | "break";
 type RoomMember = {
   user_id: string;
   room_id: number;
-  seat_number: number;
+  seat_number: number | null;
   status: StudyStatus;
   profile?: Profile;
 };
@@ -109,8 +110,18 @@ export default function StudyRoomPage() {
 
   const mutationPending = useRef(false);
   const refreshSequence = useRef(0);
+  const pendingMemberRefresh = useRef(false);
   // Keep the chosen seat stable until the server confirms the move.
   const pendingSeatConfirmation = useRef<number | null>(null);
+  const refreshMembersRef = useRef<() => Promise<void>>(async () => {});
+
+  function finishMemberMutation() {
+    mutationPending.current = false;
+    if (pendingMemberRefresh.current) {
+      pendingMemberRefresh.current = false;
+    }
+    void refreshMembersRef.current();
+  }
 
   const [roomError, setRoomError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -328,17 +339,21 @@ export default function StudyRoomPage() {
   const refreshMembers = useCallback(async () => {
     if (roomId === null) return;
 
+    // Never drop peer updates while a local seat mutation is in flight —
+    // queue another refresh instead (avatars used to stay empty/"not together").
+    if (mutationPending.current) {
+      pendingMemberRefresh.current = true;
+      return;
+    }
+
     const requestNumber = ++refreshSequence.current;
 
-    const { data, error: membersError } = await supabase
-      .from("study_room_members")
-      .select("user_id, room_id, seat_number, status")
-      .eq("room_id", roomId);
+    const { data, error: membersError } = await supabase.rpc(
+      "get_study_room_members",
+      { p_room_id: roomId }
+    );
 
-    if (
-      requestNumber !== refreshSequence.current ||
-      mutationPending.current
-    ) {
+    if (requestNumber !== refreshSequence.current) {
       return;
     }
 
@@ -347,53 +362,37 @@ export default function StudyRoomPage() {
       return;
     }
 
-    const rows = (data ?? []) as RoomMember[];
-    const ids = rows.map((row) => row.user_id);
+    type MemberRow = {
+      user_id: string;
+      room_id: number;
+      seat_number: number | null;
+      status: StudyStatus;
+      nickname: string;
+      avatar_id: number;
+    };
 
-    let profilesById = new Map<string, Profile>();
-
-    if (ids.length) {
-      const { data: profiles, error: profilesError } = await supabase
-        .from("profiles")
-        .select("id, nickname, avatar_id")
-        .in("id", ids);
-
-      if (profilesError) {
-        setRoomError(profilesError.message);
-        return;
-      }
-
-      profilesById = new Map(
-        (profiles ?? []).map((p) => [
-          p.id,
-          {
-            nickname: p.nickname,
-            avatar_id: p.avatar_id,
-          },
-        ])
-      );
-    }
-
-    if (
-      requestNumber !== refreshSequence.current ||
-      mutationPending.current
-    ) {
-      return;
-    }
+    const rows = (data ?? []) as MemberRow[];
 
     setMembers(
       rows.map((row) => ({
-        ...row,
-        profile: profilesById.get(row.user_id),
+        user_id: row.user_id,
+        room_id: row.room_id,
+        seat_number: row.seat_number,
+        status: row.status,
+        profile: {
+          nickname: row.nickname,
+          avatar_id: row.avatar_id,
+        },
       }))
     );
 
     setRoomError("");
   }, [roomId]);
 
+  refreshMembersRef.current = refreshMembers;
+
   // --------------------------------------------------
   // REALTIME SEATS
-  // IMPORTANT: NO ROOM FILTER HERE
   // --------------------------------------------------
 
   useEffect(() => {
@@ -409,6 +408,7 @@ export default function StudyRoomPage() {
           event: "*",
           schema: "public",
           table: "study_room_members",
+          filter: `room_id=eq.${roomId}`,
         },
         () => {
           void refreshMembers();
@@ -712,8 +712,7 @@ export default function StudyRoomPage() {
 
       return false;
     } finally {
-      mutationPending.current = false;
-      void refreshMembers();
+      finishMemberMutation();
     }
   }
 
@@ -1015,9 +1014,8 @@ export default function StudyRoomPage() {
           : "Could not take this seat."
       );
     } finally {
-      mutationPending.current = false;
       setSeatBusy(false);
-      void refreshMembers();
+      finishMemberMutation();
     }
   }
 
@@ -1188,11 +1186,10 @@ export default function StudyRoomPage() {
       setRoomError(rewardErrorMessage(err));
       return false;
     } finally {
-      mutationPending.current = false;
       rewardPending.current = false;
       setRewardBusy(false);
       setSeatBusy(false);
-      void refreshMembers();
+      finishMemberMutation();
     }
   }
 
@@ -1436,6 +1433,10 @@ export default function StudyRoomPage() {
             <Users size={16} />
             <span>{members.length}/3</span>
           </div>
+
+          {roomId !== null && userId && selectedSeat !== null && (
+            <RoomVoice roomId={roomId} userId={userId} enabled />
+          )}
         </header>
 
         {/* CHAT BUTTON WITH RED NOTIFICATION DOT */}

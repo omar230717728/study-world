@@ -66,30 +66,18 @@ export default function RoomChat({
     }
 
     const rows = (data ?? []).slice().reverse() as Message[];
-    const ids = [...new Set(rows.map((m) => m.user_id))];
     let names = new Map<string, Profile>();
 
-    if (ids.length) {
-      const { data: profiles, error: profileError } = await supabase
-        .from("profiles")
-        .select("id, nickname, avatar_id")
-        .in("id", ids);
-
-      if (request !== loadId.current) return;
-
-      if (profileError) {
-        setError(profileError.message);
-        setLoading(false);
-        return;
-      }
-
-      names = new Map(
-        (profiles ?? []).map((p) => [
-          p.id,
-          { nickname: p.nickname, avatar_id: p.avatar_id },
-        ])
-      );
-    }
+    // profiles RLS is self-only — load nicknames via security-definer RPC
+    const { data: memberRows } = await supabase.rpc("get_study_room_members", {
+      p_room_id: roomId,
+    });
+    if (request !== loadId.current) return;
+    names = new Map(
+      ((memberRows ?? []) as Array<{ user_id: string; nickname: string; avatar_id: number }>).map(
+        (row) => [row.user_id, { nickname: row.nickname, avatar_id: row.avatar_id }]
+      )
+    );
 
     if (request !== loadId.current) return;
 
