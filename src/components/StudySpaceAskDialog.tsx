@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Check, FileText, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { Check, FileText, MessageCircle, Mic, MicOff, Send, Sparkles, X } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { useFocusTrap } from "../hooks/useFocusTrap";
+import { usePreferences } from "./PreferencesProvider";
+import { useT } from "../i18n";
 
 type AskResource = { id: string; original_filename: string };
 type AskMessage = { role: "user" | "model"; content: string };
@@ -14,10 +17,29 @@ type Props = {
   onClose: () => void;
 };
 
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: { results: ArrayLike<{ 0: { transcript: string } }> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
 const MAX_SELECTED_PDFS = 5;
 const MAX_QUESTION_LENGTH = 1200;
 const AI_API_URL = import.meta.env.VITE_AI_API_URL
   || `${window.location.protocol}//${window.location.hostname}:5001`;
+
+function getSpeechRecognition(): (new () => SpeechRecognitionLike) | null {
+  const speechWindow = window as Window & {
+    SpeechRecognition?: new () => SpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  };
+  return speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition || null;
+}
 
 export default function StudySpaceAskDialog({
   spaceId,
@@ -27,6 +49,8 @@ export default function StudySpaceAskDialog({
   initialSummaryId = null,
   onClose,
 }: Props) {
+  const { preferences } = usePreferences();
+  const t = useT(preferences.language);
   const [selectedIds, setSelectedIds] = useState<string[]>(() =>
     initialResourceIds.filter(id => resources.some(resource => resource.id === id)).slice(0, MAX_SELECTED_PDFS)
   );
@@ -35,20 +59,24 @@ export default function StudySpaceAskDialog({
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [listening, setListening] = useState(false);
+  const [voiceNote, setVoiceNote] = useState("");
   const messageListRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
-  useEffect(() => {
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape" && !sending) onClose();
-    }
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [onClose, sending]);
+  useFocusTrap(true, dialogRef, () => {
+    if (!sending) onClose();
+  });
 
   useEffect(() => {
     const list = messageListRef.current;
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages]);
+
+  useEffect(() => () => {
+    recognitionRef.current?.stop();
+  }, []);
 
   function togglePdf(resourceId: string) {
     if (messages.length > 0) return;
@@ -64,6 +92,40 @@ export default function StudySpaceAskDialog({
     setActiveSummaryId(null);
     setDraft("");
     setError("");
+  }
+
+  function toggleVoice() {
+    const SpeechRecognitionCtor = getSpeechRecognition();
+    if (!SpeechRecognitionCtor) {
+      setVoiceNote(t("askVoiceUnsupported"));
+      return;
+    }
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      setVoiceNote("");
+      return;
+    }
+    const recognition = new SpeechRecognitionCtor();
+    recognition.lang = preferences.language === "tr" ? "tr-TR" : "en-US";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript?.trim();
+      if (transcript) setDraft((current) => (current ? `${current} ${transcript}` : transcript).slice(0, MAX_QUESTION_LENGTH));
+    };
+    recognition.onerror = () => {
+      setListening(false);
+      setVoiceNote(t("askVoiceUnsupported"));
+    };
+    recognition.onend = () => {
+      setListening(false);
+      setVoiceNote("");
+    };
+    recognitionRef.current = recognition;
+    setVoiceNote(t("askVoiceListening"));
+    setListening(true);
+    recognition.start();
   }
 
   async function askQuestion(event: FormEvent<HTMLFormElement>) {
@@ -108,7 +170,14 @@ export default function StudySpaceAskDialog({
     <div className="sw-space-modal-backdrop" role="presentation" onMouseDown={event => {
       if (event.target === event.currentTarget && !sending) onClose();
     }}>
-      <section className="sw-space-ask-modal" role="dialog" aria-modal="true" aria-labelledby="sw-space-ask-title">
+      <section
+        ref={dialogRef}
+        className="sw-space-ask-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sw-space-ask-title"
+        tabIndex={-1}
+      >
         <header className="sw-space-ask-heading">
           <div>
             <span className="sw-rooms-eyebrow">✦ YOUR ROOM STUDY PARTNER ✦</span>
@@ -159,6 +228,7 @@ export default function StudySpaceAskDialog({
         </div>
 
         {error && <p className="sw-space-ask-error" role="alert">{error}</p>}
+        {voiceNote && <p className="sw-space-ask-limit" role="status">{voiceNote}</p>}
         {!canAsk && <p className="sw-space-chat-locked-note">Start your focus timer before asking questions about room PDFs.</p>}
         {conversationFull && <p className="sw-space-ask-limit" role="status">This conversation has reached its limit. Choose “Change PDFs” to start a fresh one.</p>}
         <form className="sw-space-ask-compose" onSubmit={event => void askQuestion(event)}>
@@ -166,6 +236,16 @@ export default function StudySpaceAskDialog({
             placeholder={!canAsk ? "Start your focus timer to ask a question" : conversationFull ? "Start a fresh conversation to ask more" : selectedCount ? "Ask a question or request more detail…" : "Choose at least one PDF first"}
             value={draft} maxLength={MAX_QUESTION_LENGTH} rows={2}
             onChange={event => setDraft(event.target.value)} disabled={!canAsk || selectedCount === 0 || sending || conversationFull} />
+          <button
+            type="button"
+            className="sw-space-ask-voice"
+            aria-label={listening ? t("askVoiceStop") : t("askVoiceStart")}
+            title={listening ? t("askVoiceStop") : t("askVoiceStart")}
+            onClick={toggleVoice}
+            disabled={!canAsk || selectedCount === 0 || sending || conversationFull}
+          >
+            {listening ? <MicOff size={17} aria-hidden="true" /> : <Mic size={17} aria-hidden="true" />}
+          </button>
           <button type="submit" aria-label="Send question" disabled={!canSend}>
             <Send size={17} aria-hidden="true" /> <span>{sending ? "Thinking…" : "Ask"}</span>
           </button>

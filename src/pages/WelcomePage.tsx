@@ -2,58 +2,41 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, BookOpen, ClipboardCheck, Sparkles, UsersRound } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { usePreferences } from "../components/PreferencesProvider";
+import { useT } from "../i18n";
 import "../styles/game.css";
-
-const highlights = [
-  {
-    icon: BookOpen,
-    title: "Class rooms",
-    description: "Keep class PDFs, shared summaries, and quizzes together.",
-  },
-  {
-    icon: UsersRound,
-    title: "Study together",
-    description: "Invite friends, focus side by side, and take breaks when you need.",
-  },
-  {
-    icon: ClipboardCheck,
-    title: "Team projects",
-    description: "Turn group assignments into clear tasks and shared progress.",
-  },
-];
 
 export default function WelcomePage() {
   const navigate = useNavigate();
+  const { preferences, setPreferences } = usePreferences();
+  const t = useT(preferences.language);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const highlights = [
+    { icon: BookOpen, title: t("highlightClass"), description: t("highlightClassDesc") },
+    { icon: UsersRound, title: t("highlightTogether"), description: t("highlightTogetherDesc") },
+    { icon: ClipboardCheck, title: t("highlightProjects"), description: t("highlightProjectsDesc") },
+  ];
+
   async function handleGuestLogin() {
     if (loading) return;
-
     setLoading(true);
     setError("");
-
     try {
       const {
         data: { session },
         error: sessionError,
       } = await supabase.auth.getSession();
-
       if (sessionError) throw sessionError;
-
       if (!session) {
         const { error: authError } = await supabase.auth.signInAnonymously();
         if (authError) throw authError;
       }
-
       navigate("/character");
     } catch (err) {
       console.error("Guest login failed:", err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again.",
-      );
+      setError(err instanceof Error ? err.message : t("guestFailed"));
     } finally {
       setLoading(false);
     }
@@ -63,33 +46,54 @@ export default function WelcomePage() {
     <main className="welcome-screen">
       <div className="welcome-shell">
         <header className="welcome-nav">
-          <a className="welcome-brand" href="/" aria-label="Study World welcome page">
+          <a className="welcome-brand" href="/" aria-label={`${t("appName")} welcome page`}>
             <span className="welcome-brand-icon"><BookOpen size={22} aria-hidden="true" /></span>
-            <span>Study World<small>Your cozy study space</small></span>
+            <span>{t("appName")}<small>{t("cozyTagline")}</small></span>
           </a>
           <nav className="welcome-nav-actions" aria-label="Account">
-            <span className="welcome-nav-note">A little progress, together</span>
-            <button type="button" className="welcome-nav-signin" onClick={() => navigate("/login")}>Sign In</button>
+            <div className="welcome-lang" role="group" aria-label={t("language")}>
+              <button
+                type="button"
+                className={preferences.language === "en" ? "is-active" : undefined}
+                aria-pressed={preferences.language === "en"}
+                onClick={() => setPreferences({ language: "en" })}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                className={preferences.language === "tr" ? "is-active" : undefined}
+                aria-pressed={preferences.language === "tr"}
+                onClick={() => setPreferences({ language: "tr" })}
+              >
+                TR
+              </button>
+            </div>
+            <button type="button" className="welcome-nav-signin" onClick={() => navigate("/login")}>
+              {t("signIn")}
+            </button>
           </nav>
         </header>
 
         <section className="welcome-hero" aria-labelledby="welcome-title">
           <div className="welcome-copy">
-            <span className="welcome-eyebrow"><Sparkles size={15} aria-hidden="true" /> YOUR COZY STUDY WORLD</span>
-            <h1 className="welcome-title" id="welcome-title">Make room for <span>better study days.</span></h1>
-            <p className="welcome-description">
-              Bring your class materials, friends, and team projects into one welcoming place. Focus at your own pace and celebrate each step forward.
-            </p>
+            <span className="welcome-eyebrow"><Sparkles size={15} aria-hidden="true" /> {t("welcomeEyebrow")}</span>
+            <h1 className="welcome-title" id="welcome-title">
+              {t("welcomeTitleBefore")} <span>{t("welcomeTitleAccent")}</span>
+            </h1>
+            <p className="welcome-description">{t("welcomeDescription")}</p>
 
             <div className="welcome-actions">
               <button className="welcome-start" type="button" onClick={handleGuestLogin} disabled={loading}>
-                {loading ? "Entering Study World…" : <>Explore as a guest <ArrowRight size={18} aria-hidden="true" /></>}
+                {loading ? t("enteringWorld") : <>{t("exploreGuest")} <ArrowRight size={18} aria-hidden="true" /></>}
               </button>
-              <p className="welcome-register">New here? <a href="/signup">Create an account</a></p>
+              <p className="welcome-register">
+                {t("newHere")} <a href="/signup">{t("createAccount")}</a>
+              </p>
               {error && <p className="welcome-error" role="alert">{error}</p>}
             </div>
 
-            <div className="welcome-trust"><span aria-hidden="true">✦</span> Start exploring at your own pace</div>
+            <div className="welcome-trust"><span aria-hidden="true">✦</span> {t("trustNote")}</div>
           </div>
 
           <div className="welcome-scene" aria-label="A cozy pixel-art study room">
@@ -106,8 +110,8 @@ export default function WelcomePage() {
 
         <section className="welcome-highlights" aria-labelledby="welcome-highlights-title">
           <div className="welcome-section-heading">
-            <span>MADE FOR THE WAY YOU LEARN</span>
-            <h2 id="welcome-highlights-title">Everything you need to move forward</h2>
+            <span>{t("madeFor")}</span>
+            <h2 id="welcome-highlights-title">{t("everythingNeed")}</h2>
           </div>
           <div className="welcome-feature-grid">
             {highlights.map(({ icon: Icon, title, description }, index) => (
@@ -120,8 +124,30 @@ export default function WelcomePage() {
           </div>
         </section>
 
+        <section className="welcome-how" aria-labelledby="welcome-how-title">
+          <div className="welcome-section-heading">
+            <span>{t("howItWorksEyebrow")}</span>
+            <h2 id="welcome-how-title">{t("howItWorksTitle")}</h2>
+            <p className="welcome-how-intro">{t("howItWorksIntro")}</p>
+          </div>
+          <ol className="welcome-how-steps">
+            <li>
+              <strong>{t("howStep1Title")}</strong>
+              <span>{t("howStep1Body")}</span>
+            </li>
+            <li>
+              <strong>{t("howStep2Title")}</strong>
+              <span>{t("howStep2Body")}</span>
+            </li>
+            <li>
+              <strong>{t("howStep3Title")}</strong>
+              <span>{t("howStep3Body")}</span>
+            </li>
+          </ol>
+        </section>
+
         <footer className="welcome-footer">
-          <span>Study World</span><span>Find your focus. Find your people.</span>
+          <span>{t("appName")}</span><span>Find your focus. Find your people.</span>
         </footer>
       </div>
     </main>

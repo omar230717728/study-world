@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Bell, Settings, Coins, Coffee, CheckCheck, X, Users, UserPlus, Search, Check, Heart, Mail } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { UndoToast, type UndoToastState } from "../components/UndoToast";
+import { ModalFocusRoot } from "../components/ModalFocusRoot";
+import { usePreferences } from "../components/PreferencesProvider";
+import { useT } from "../i18n";
 import "../styles/home.css";
 import "../styles/home-notifications.css";
 import "../styles/home-friends.css";
@@ -31,15 +35,20 @@ type FriendRow = {
 type SearchStudent = { student_id: string; nickname: string; avatar_id: number };
 type FriendTab = "friends" | "requests" | "search";
 
-const menuItems = [
-  { label: "Rooms", image: "study-room-button.png", route: "/rooms", position: "study" },
-  { label: "Project Rooms", image: "study-room-button.png", route: "/projects", position: "project" },
-  { label: "Study Together", image: "start-focus-button.png", position: "together" },
-  { label: "World Map", image: "world-map-button.png", route: "/map", position: "map" },
+const menuItemDefs = [
+  { labelKey: "homeMenuRooms" as const, hintKey: "homeMenuRoomsHint" as const, image: "study-room-button.png", route: "/rooms", position: "study" },
+  { labelKey: "homeMenuProjects" as const, hintKey: "homeMenuProjectsHint" as const, image: "study-room-button.png", route: "/projects", position: "project" },
+  { labelKey: "homeMenuTogether" as const, hintKey: "homeMenuTogetherHint" as const, image: "start-focus-button.png", position: "together" },
+  { labelKey: "homeMenuMap" as const, hintKey: "homeMenuMapHint" as const, image: "world-map-button.png", route: "/map", position: "map" },
 ];
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { preferences } = usePreferences();
+  const t = useT(preferences.language);
+  const [showShortcutHelp, setShowShortcutHelp] = useState(false);
+  const [undoToast, setUndoToast] = useState<UndoToastState>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [rewards, setRewards] = useState<StudentRewards>({ coins: 0, xp: 0, level: 1 });
@@ -146,6 +155,17 @@ export default function HomePage() {
   }, [userId, loadFriends]);
 
   useEffect(() => {
+    if (searchParams.get("panel") === "friends") {
+      setShowNotifications(false);
+      setShowFriends(true);
+      setFriendTab("friends");
+      const next = new URLSearchParams(searchParams);
+      next.delete("panel");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
     if (!showFriends) return;
     void loadFriends();
     function onPointerDown(event: PointerEvent) {
@@ -161,6 +181,33 @@ export default function HomePage() {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [showFriends, loadFriends]);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      if (typing) return;
+      if (event.key === "?" || (event.shiftKey && event.key === "/")) {
+        event.preventDefault();
+        setShowShortcutHelp(true);
+      }
+      if (event.key === "Escape") setShowShortcutHelp(false);
+      if (event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
+        if (event.key === "1") { event.preventDefault(); navigate("/rooms"); }
+        if (event.key === "2") { event.preventDefault(); navigate("/projects"); }
+        if (event.key === "3") { event.preventDefault(); navigate("/map"); }
+        if (event.key === "4") { event.preventDefault(); navigate("/progress"); }
+        if (event.key === "5") { event.preventDefault(); navigate("/settings"); }
+        if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          setShowNotifications(false);
+          setShowFriends(true);
+        }
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [navigate]);
 
   useEffect(() => {
     if (!showFriends || friendTab !== "search" || searchTerm.trim().length < 2) {
@@ -398,21 +445,35 @@ export default function HomePage() {
   async function markRead(ids: string[]) {
     if (!userId || !ids.length || markingRead) return;
     setMarkingRead(true);
+    const previous = notifications.filter(n => ids.includes(n.id));
     const { error: updateError } = await supabase.from("student_notifications")
       .update({ is_read: true }).eq("user_id", userId).in("id", ids);
     if (updateError) setNotificationError(updateError.message);
     else {
-      setNotifications(previous => previous.filter(n => !ids.includes(n.id)));
+      setNotifications(current => current.filter(n => !ids.includes(n.id)));
       setNotificationError("");
+      setUndoToast({
+        message: t("homeMarkReadUndo"),
+        undoLabel: t("undo"),
+        onUndo: () => {
+          void (async () => {
+            await supabase.from("student_notifications").update({ is_read: false }).eq("user_id", userId).in("id", ids);
+            setNotifications(current => {
+              const restored = previous.filter(item => !current.some(existing => existing.id === item.id));
+              return [...restored, ...current].sort((a, b) => b.created_at.localeCompare(a.created_at));
+            });
+          })();
+        },
+      });
     }
     setMarkingRead(false);
   }
 
-  if (loading) return <main className="sw-home-screen"><p className="sw-status">✦ Entering Study World...</p></main>;
+  if (loading) return <main className="sw-home-screen"><p className="sw-status">✦ {t("homeEntering")}</p></main>;
   if (error || !profile) return (
     <main className="sw-home-screen"><div className="sw-error">
-      <p>{error || "Profile not found."}</p>
-      <button type="button" onClick={() => navigate("/")}>Back to Welcome</button>
+      <p>{error || t("homeProfileMissing")}</p>
+      <button type="button" onClick={() => navigate("/")}>{t("homeBackWelcome")}</button>
     </div></main>
   );
 
@@ -430,6 +491,31 @@ export default function HomePage() {
 
   return (
     <main className="sw-home-screen">
+      <UndoToast toast={undoToast} onDismiss={() => setUndoToast(null)} />
+      {showShortcutHelp && (
+        <div className="sw-shortcut-help-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowShortcutHelp(false); }}>
+          <ModalFocusRoot
+            active
+            className="sw-shortcut-help"
+            aria-labelledby="sw-shortcut-help-title"
+            onEscape={() => setShowShortcutHelp(false)}
+          >
+            <h2 id="sw-shortcut-help-title">{t("shortcutHelpTitle")}</h2>
+            <p>{t("shortcutHelpBody")}</p>
+            <ul>
+              <li><kbd>?</kbd> {t("shortcutHelpTitle")}</li>
+              <li><kbd>Esc</kbd> {t("close")}</li>
+              <li><kbd>Alt</kbd>+<kbd>1</kbd> {t("shortcutOpenRooms")}</li>
+              <li><kbd>Alt</kbd>+<kbd>2</kbd> {t("shortcutOpenProjects")}</li>
+              <li><kbd>Alt</kbd>+<kbd>3</kbd> {t("shortcutOpenMap")}</li>
+              <li><kbd>Alt</kbd>+<kbd>4</kbd> {t("shortcutOpenProgress")}</li>
+              <li><kbd>Alt</kbd>+<kbd>5</kbd> {t("shortcutOpenSettings")}</li>
+              <li><kbd>Alt</kbd>+<kbd>F</kbd> {t("friendsPanel")}</li>
+            </ul>
+            <button type="button" onClick={() => setShowShortcutHelp(false)}>{t("close")}</button>
+          </ModalFocusRoot>
+        </div>
+      )}
       <section className="sw-scene" aria-label="Study World home">
         <header className="sw-hud">
           <button type="button" className="sw-player" onClick={() => navigate("/progress")} aria-label="Open learning progress">
@@ -618,21 +704,34 @@ export default function HomePage() {
         </header>
         <div className="sw-character"><img src={largeAvatar} alt={`${profile.nickname}'s character`}
           onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = avatar; }} /></div>
+        <p className="sw-home-model-hint">{t("settingsModelDetail")}</p>
         <nav className="sw-menu" aria-label="Main menu">
-          {menuItems.map(item => (
-            <button key={item.position} type="button" className={`sw-game-button sw-${item.position}`}
+          {menuItemDefs.map(item => (
+            <button
+              key={item.position}
+              type="button"
+              className={`sw-game-button sw-${item.position}`}
+              title={t(item.hintKey)}
+              aria-label={`${t(item.labelKey)}. ${t(item.hintKey)}`}
               onClick={() => {
                 if (item.position === "together") {
                   openStudyTogether();
                 } else if (item.route) navigate(item.route);
-              }}>
-              <img src={`/assets/ui/${item.image}`} alt="" /><span>{item.label}</span>
+              }}
+            >
+              <img src={`/assets/ui/${item.image}`} alt="" /><span>{t(item.labelKey)}</span>
             </button>
           ))}
         </nav>
         {pendingTogetherAction && (
-          <div className="sw-together-overlay">
-            <section className="sw-together-dialog sw-together-confirm" role="alertdialog" aria-modal="true" aria-labelledby="sw-together-confirm-title">
+          <div className="sw-together-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !togetherBusy) setPendingTogetherAction(null); }}>
+            <ModalFocusRoot
+              active
+              className="sw-together-dialog sw-together-confirm"
+              role="alertdialog"
+              aria-labelledby="sw-together-confirm-title"
+              onEscape={() => { if (!togetherBusy) setPendingTogetherAction(null); }}
+            >
               <div className="sw-together-header"><h2 id="sw-together-confirm-title">✦ Switch Study Room? ✦</h2></div>
               <p className="sw-together-intro">You are already in a study room. Your study time and earned rewards will be saved before you leave. Continue?</p>
               {togetherError && <p role="alert" className="sw-together-hint">{togetherError}</p>}
@@ -644,12 +743,17 @@ export default function HomePage() {
                   {togetherBusy ? "Saving..." : "Save & Switch"}
                 </button>
               </div>
-            </section>
+            </ModalFocusRoot>
           </div>
         )}
         {showStudyTogether && (
           <div className="sw-together-overlay" onMouseDown={event => { if (event.target === event.currentTarget) setShowStudyTogether(false); }}>
-            <section className="sw-together-dialog" role="dialog" aria-modal="true" aria-labelledby="sw-together-title">
+            <ModalFocusRoot
+              active
+              className="sw-together-dialog"
+              aria-labelledby="sw-together-title"
+              onEscape={() => { if (!togetherBusy) setShowStudyTogether(false); }}
+            >
               <div className="sw-together-header">
                 <h2 id="sw-together-title">✦ Study Together ✦</h2>
                 <button type="button" className="sw-together-close" aria-label="Close" onClick={() => setShowStudyTogether(false)}><X size={20}/></button>
@@ -681,7 +785,7 @@ export default function HomePage() {
                 onClick={() => void requestTogetherAction({ kind: "create", friends: selectedStudyFriends })}>
                 {togetherBusy ? "Creating room..." : "Create Private Room & Invite"}
               </button>
-            </section>
+            </ModalFocusRoot>
           </div>
         )}
       </section>

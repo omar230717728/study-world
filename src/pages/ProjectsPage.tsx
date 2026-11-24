@@ -3,6 +3,10 @@ import type { FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Check, ClipboardList, Plus, Trash2, UserPlus, X } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { usePreferences } from "../components/PreferencesProvider";
+import { useT } from "../i18n";
+import { ModalFocusRoot } from "../components/ModalFocusRoot";
+import { AppBreadcrumb } from "../components/AppBreadcrumb";
 import "../styles/projects.css";
 
 type Project = { id: string; name: string; brief: string; due_date: string | null; created_by: string; created_at: string };
@@ -30,6 +34,8 @@ const WORKFLOW_STATUSES = new Set(TASK_STEPS.map(step => step.status));
 export default function ProjectsPage() {
   const navigate = useNavigate();
   const { projectId } = useParams();
+  const { preferences } = usePreferences();
+  const t = useT(preferences.language);
   const [userId, setUserId] = useState("");
   const [projects, setProjects] = useState<Project[]>([]);
   const [project, setProject] = useState<Project | null>(null);
@@ -48,6 +54,8 @@ export default function ProjectsPage() {
   const [inviteFriendId, setInviteFriendId] = useState("");
   const [assignmentChoices, setAssignmentChoices] = useState<Record<string, { userId: string; estimate: string }>>({});
   const [estimateEdits, setEstimateEdits] = useState<Record<string, string>>({});
+  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
+  const [deleteConfirmName, setDeleteConfirmName] = useState("");
   const [voteDrafts, setVoteDrafts] = useState<Record<string, string>>({});
   const [showCreate, setShowCreate] = useState(false);
   const [projectName, setProjectName] = useState("");
@@ -168,11 +176,16 @@ export default function ProjectsPage() {
     navigate(`/projects/${data}`);
   }
 
-  async function deleteProject(item: Project) {
-    const confirmed = window.confirm(`Delete “${item.name}” and all of its tasks, estimates, members, and invitations? This cannot be undone.`);
-    if (!confirmed || busy) return;
+  async function deleteProjectConfirmed() {
+    if (!projectToDelete || busy) return;
+    if (deleteConfirmName.trim() !== projectToDelete.name) return;
+    const item = projectToDelete;
     const deleted = await act("delete_project_room", { p_project_id: item.id }, `“${item.name}” was deleted.`);
-    if (deleted) setProjects(current => current.filter(projectItem => projectItem.id !== item.id));
+    if (deleted) {
+      setProjects(current => current.filter(projectItem => projectItem.id !== item.id));
+      setProjectToDelete(null);
+      setDeleteConfirmName("");
+    }
   }
 
   async function createTask(event: FormEvent<HTMLFormElement>) {
@@ -252,13 +265,14 @@ export default function ProjectsPage() {
     </article>;
   };
 
-  if (loading) return <main className="sw-project-screen"><section className="sw-project-board"><p className="sw-project-state">✦ Preparing your project space…</p></section></main>;
-  if (error && !projectId && projects.length === 0) return <main className="sw-project-screen"><section className="sw-project-board"><button className="sw-project-back" onClick={() => navigate("/home")}><ArrowLeft size={17}/> Home</button><p className="sw-project-error" role="alert">{error}</p></section></main>;
+  if (loading) return <main className="sw-project-screen"><section className="sw-project-board"><p className="sw-project-state">✦ {t("projectsLoading")}</p></section></main>;
+  if (error && !projectId && projects.length === 0) return <main className="sw-project-screen"><section className="sw-project-board"><button className="sw-project-back" onClick={() => navigate("/home")}><ArrowLeft size={17}/> {t("backHome")}</button><p className="sw-project-error" role="alert">{error}</p></section></main>;
 
   if (!projectId) return <main className="sw-project-screen"><section className="sw-project-board">
-    <header className="sw-project-header"><button className="sw-project-back" onClick={() => navigate("/home")}><ArrowLeft size={17}/> Home</button>
-      <div><span className="sw-project-eyebrow">✦ TEAM WORKSHOP ✦</span><h1>Project Rooms</h1><p>Break class projects into clear work and share ownership.</p></div>
-      <button className="sw-project-primary" onClick={() => { setError(""); setShowCreate(true); }}><Plus size={18}/> New Project</button></header>
+    <AppBreadcrumb items={[{ label: t("crumbHome"), to: "/home" }, { label: t("crumbProjects") }]} />
+    <header className="sw-project-header"><button className="sw-project-back" onClick={() => navigate("/home")}><ArrowLeft size={17}/> {t("backHome")}</button>
+      <div><span className="sw-project-eyebrow">✦ {t("projectsEyebrow")} ✦</span><h1>{t("projectsTitle")}</h1><p>{t("projectsIntro")}</p></div>
+      <button className="sw-project-primary" onClick={() => { setError(""); setShowCreate(true); }}><Plus size={18}/> {t("projectsNew")}</button></header>
     {error && <p className="sw-project-error" role="alert">{error}</p>}
     {showCreate && <form className="sw-project-create" onSubmit={createProject}>
       <div className="sw-project-form-title"><h2>Create a project room</h2><button type="button" aria-label="Close" onClick={() => setShowCreate(false)}><X size={18}/></button></div>
@@ -272,15 +286,40 @@ export default function ProjectsPage() {
         <button className="sw-project-card" onClick={() => navigate(`/projects/${item.id}`)}>
           <span className="sw-project-card-icon"><ClipboardList size={28}/></span><strong>{item.name}</strong><span>{item.brief || "Team assignment"}</span><small>{item.due_date ? `Due ${new Date(`${item.due_date}T00:00:00`).toLocaleDateString()}` : "No deadline set"}</small><b>Open project →</b>
         </button>
-        {item.created_by === userId && <button type="button" className="sw-project-delete" aria-label={`Delete ${item.name}`} title={`Delete ${item.name}`} disabled={busy} onClick={() => void deleteProject(item)}><Trash2 size={17}/><span>Delete</span></button>}
+        {item.created_by === userId && <button type="button" className="sw-project-delete" aria-label={`Delete ${item.name}`} title={`Delete ${item.name}`} disabled={busy} onClick={() => { setProjectToDelete(item); setDeleteConfirmName(""); }}><Trash2 size={17}/><span>Delete</span></button>}
       </article>)}</div>}
+    {projectToDelete && (
+      <div className="sw-project-delete-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) { setProjectToDelete(null); setDeleteConfirmName(""); } }}>
+        <ModalFocusRoot
+          active
+          className="sw-project-delete-dialog"
+          role="alertdialog"
+          aria-labelledby="sw-project-delete-title"
+          aria-describedby="sw-project-delete-desc"
+          onEscape={() => { setProjectToDelete(null); setDeleteConfirmName(""); }}
+        >
+          <h2 id="sw-project-delete-title">{t("deleteProjectTitle")}</h2>
+          <p id="sw-project-delete-desc">{t("deleteProjectBody")}</p>
+          <label>{t("typeToConfirm")}: “{projectToDelete.name}”
+            <input value={deleteConfirmName} onChange={(e) => setDeleteConfirmName(e.target.value)} autoComplete="off" />
+          </label>
+          <div className="sw-project-delete-actions">
+            <button type="button" className="sw-project-secondary" onClick={() => { setProjectToDelete(null); setDeleteConfirmName(""); }}>{t("cancel")}</button>
+            <button type="button" className="sw-project-delete" disabled={busy || deleteConfirmName.trim() !== projectToDelete.name} onClick={() => void deleteProjectConfirmed()}>
+              {busy ? t("loading") : t("deleteProjectConfirm")}
+            </button>
+          </div>
+        </ModalFocusRoot>
+      </div>
+    )}
   </section></main>;
 
   if (!project) return <main className="sw-project-screen"><section className="sw-project-board"><button className="sw-project-back" onClick={() => navigate("/projects")}><ArrowLeft size={17}/> All Projects</button><p className="sw-project-error" role="alert">{error || "Project not found or you do not have access."}</p></section></main>;
 
   const friendChoices = friends.filter(friend => !members.some(m => m.user_id === friend.other_user_id));
   return <main className="sw-project-screen"><section className="sw-project-board sw-project-detail">
-    <header className="sw-project-detail-header"><button className="sw-project-back" onClick={() => navigate("/projects")}><ArrowLeft size={17}/> Projects</button><div><span className="sw-project-eyebrow">✦ {lead ? "PROJECT OWNER" : "TEAM PROJECT"} ✦</span><h1>{project.name}</h1><p>{project.brief || "Plan the work together, then keep each task moving."}</p></div>
+    <AppBreadcrumb items={[{ label: t("crumbHome"), to: "/home" }, { label: t("crumbProjects"), to: "/projects" }, { label: project.name }]} />
+    <header className="sw-project-detail-header"><button className="sw-project-back" onClick={() => navigate("/projects")}><ArrowLeft size={17}/> {t("crumbProjects")}</button><div><span className="sw-project-eyebrow">✦ {lead ? "PROJECT OWNER" : "TEAM PROJECT"} ✦</span><h1>{project.name}</h1><p>{project.brief || "Plan the work together, then keep each task moving."}</p></div>
       <div className="sw-project-deadline">{project.due_date ? <>Deadline<strong>{new Date(`${project.due_date}T00:00:00`).toLocaleDateString()}</strong></> : "No deadline"}</div></header>
     {error && <p className="sw-project-error" role="alert">{error}</p>}{notice && <p className="sw-project-notice" role="status">{notice}</p>}
     <div className="sw-project-members"><div><h2>Team</h2><p>{members.length} {members.length === 1 ? "member" : "members"}</p></div>

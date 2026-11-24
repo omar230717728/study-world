@@ -1,0 +1,121 @@
+.sw-auth-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(16px, 3vw, 36px);
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(135deg, rgba(36, 19, 48, .48), rgba(52, 28, 65, .24)),
+    url("/assets/backgrounds/welcome-bg.png") center / cover fixed no-repeat;
+  font-family: "Nunito", sans-serif;
+  color: #4d2b5b;
+}
+
+.sw-auth-card {
+  width: min(100%, 440px);
+  padding: 28px 26px;
+  border: 3px solid #a66bb5;
+  border-radius: 22px;
+  background: rgba(255, 247, 252, .97);
+  box-shadow: 0 8px 0 #59336b, 0 22px 50px rgba(25, 11, 34, .35);
+}
+
+.sw-auth-card h1 {
+  margin: 0 0 6px;
+  font-size: clamp(26px, 4vw, 32px);
+  color: #50315e;
+}
+
+.sw-auth-card > p {
+  margin: 0 0 18px;
+  color: #735d7b;
+  font-weight: 700;
+}
+
+.sw-auth-form {
+  display: grid;
+  gap: 12px;
+}
+
+.sw-auth-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 800;
+  color: #563866;
+}
+
+.sw-auth-form input {
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 2px solid #bd9ac8;
+  border-radius: 12px;
+  background: #fff;
+  color: #4d2b5b;
+}
+
+.sw-auth-form input:focus-visible {
+  outline: 3px solid #ffd56d;
+  outline-offset: 2px;
+}
+
+.sw-auth-hint {
+  margin: -4px 0 0;
+  color: #7a6282;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sw-auth-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 2px solid #c46b7a;
+  border-radius: 12px;
+  background: #ffe8ec;
+  color: #7a2434;
+  font-weight: 800;
+}
+
+.sw-auth-submit {
+  min-height: 48px;
+  border: 3px solid #663878;
+  border-radius: 14px;
+  background: #f3b6d8;
+  color: #4d2a61;
+  font-weight: 1000;
+  box-shadow: 0 4px 0 #3c204b;
+  cursor: pointer;
+}
+
+.sw-auth-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.sw-auth-links {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  text-align: center;
+  font-weight: 800;
+}
+
+.sw-auth-links a,
+.sw-auth-links button {
+  color: #704181;
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.sw-auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: #644174;
+  font-weight: 900;
+  text-decoration: none;
+}

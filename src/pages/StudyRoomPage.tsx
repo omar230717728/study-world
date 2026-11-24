@@ -20,6 +20,12 @@ import {
 
 import { supabase } from "../lib/supabase";
 import RoomChat from "../components/RoomChat";
+import { FocusModeBanner } from "../components/FocusModeBanner";
+import { AppBreadcrumb } from "../components/AppBreadcrumb";
+import { ModalFocusRoot } from "../components/ModalFocusRoot";
+import { usePreferences } from "../components/PreferencesProvider";
+import { playStudyRewardSound } from "../lib/studySounds";
+import { useT } from "../i18n";
 
 import "../styles/study-room.css";
 import "../styles/study-chat.css";
@@ -78,6 +84,8 @@ function formatTime(totalSeconds: number) {
 export default function StudyRoomPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { preferences } = usePreferences();
+  const t = useT(preferences.language);
   const requestedRoomId = searchParams.get("roomId");
   const isPrivateLink = requestedRoomId !== null;
   const [isPrivateRoom, setIsPrivateRoom] = useState(false);
@@ -838,7 +846,10 @@ export default function StudyRoomPage() {
       if (!updated) throw new Error("Session saved, but could not update your seat status.");
       setSecondsLeft(studyDuration);
       setShowSeatActions(false);
-      if (showPopup) setRewardSummary(summary);
+      if (showPopup) {
+        playStudyRewardSound();
+        setRewardSummary(summary);
+      }
     } catch (err) {
       setRoomError(rewardErrorMessage(err));
     } finally {
@@ -1143,7 +1154,10 @@ export default function StudyRoomPage() {
           p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
         });
         sessionActive.current = false;
-        if (showRewards) setRewardSummary(parseReward(result));
+        if (showRewards) {
+          playStudyRewardSound();
+          setRewardSummary(parseReward(result));
+        }
       }
 
       // Use the database-owned leave operation instead of a direct DELETE,
@@ -1299,13 +1313,13 @@ export default function StudyRoomPage() {
     return (
       <main className="sr-page">
         <div className="sr-error">
-          <p>{error || "Profile not found."}</p>
+          <p>{error || t("homeProfileMissing")}</p>
 
           <button
             type="button"
             onClick={() => navigate("/home")}
           >
-            Back to Home
+            {t("backToHome")}
           </button>
         </div>
       </main>
@@ -1318,9 +1332,17 @@ export default function StudyRoomPage() {
 
   return (
     <main className="sr-page">
+      <div className="sr-breadcrumb-wrap">
+        <AppBreadcrumb
+          items={[
+            { label: t("crumbHome"), to: "/home" },
+            { label: isPrivateRoom ? t("studyTogetherLabel") : t("studyRoomPublicLabel") },
+          ]}
+        />
+      </div>
       <section
         className="sr-scene"
-        aria-label="Cozy Study Room"
+        aria-label={isPrivateRoom ? t("studyTogetherLabel") : t("studyRoomPublicLabel")}
       >
         {/* HEADER */}
 
@@ -1332,7 +1354,7 @@ export default function StudyRoomPage() {
             disabled={leavingRoom || rewardBusy || seatBusy}
           >
             <ArrowLeft size={18} />
-            <span>{leavingRoom ? "Leaving..." : isPrivateRoom ? "Study Together" : "Study Room"}</span>
+            <span>{leavingRoom ? t("leaving") : isPrivateRoom ? t("studyTogetherLabel") : t("studyRoomPublicLabel")}</span>
           </button>
 
           {/* TIMER */}
@@ -1366,7 +1388,7 @@ export default function StudyRoomPage() {
                   />
 
                   <span className="sr-edit-time-hint">
-                    Set time
+                    {t("setTime")}
                   </span>
                 </>
               )}
@@ -1403,8 +1425,8 @@ export default function StudyRoomPage() {
 
           {isPrivateRoom && (
             <button type="button" className="sr-invite-button" onClick={openInviteModal}
-              aria-label="Invite friends to private room">
-              <UserPlus size={17} /> <span>Invite Friends</span>
+              aria-label={t("inviteFriends")}>
+              <UserPlus size={17} /> <span>{t("inviteFriends")}</span>
             </button>
           )}
 
@@ -1438,7 +1460,7 @@ export default function StudyRoomPage() {
           )}
 
           <span>
-            {showChat ? "Close" : "Chat"}
+            {showChat ? t("close") : t("tabChat")}
           </span>
 
           {!showChat && hasUnreadMessages && (
@@ -1452,13 +1474,20 @@ export default function StudyRoomPage() {
         {/* CHAT PANEL */}
 
         {showChat && roomId !== null && userId && (
-          <RoomChat
-            roomId={roomId}
-            userId={userId}
-            myProfile={profile}
-            canSend={selectedSeat !== null && status === "studying" && running}
-            onClose={closeChat}
-          />
+          <>
+            {!(selectedSeat !== null && status === "studying" && running) && (
+              <div className="sr-focus-banner-wrap">
+                <FocusModeBanner locked variant="chat" />
+              </div>
+            )}
+            <RoomChat
+              roomId={roomId}
+              userId={userId}
+              myProfile={profile}
+              canSend={selectedSeat !== null && status === "studying" && running}
+              onClose={closeChat}
+            />
+          </>
         )}
 
         {/* DESKS */}
@@ -1569,7 +1598,7 @@ export default function StudyRoomPage() {
                           )}
                         </>
                       ) : (
-                        "+ Take Seat"
+                        `+ ${t("takeSeat")}`
                       )}
                     </span>
                   </button>
@@ -1585,7 +1614,7 @@ export default function StudyRoomPage() {
                         disabled={rewardBusy}
                       >
                         <LogOut size={15} />
-                        Leave Seat
+                        {t("leaveSeat")}
                       </button>
                     </div>
                   )}
@@ -1600,7 +1629,7 @@ export default function StudyRoomPage() {
             <div className="sr-bottom-panel">
               {selectedSeat === null ? (
                 <p className="sr-hint">
-                  ✨ Pick your favorite desk and start studying!
+                  ✨ {t("pickDeskHint")}
                 </p>
               ) : (
                 <div className="sr-controls">
@@ -1697,8 +1726,12 @@ export default function StudyRoomPage() {
 
         {showInviteModal && isPrivateRoom && (
           <div className="sr-modal-overlay" onClick={() => { if (!inviteBusy) setShowInviteModal(false); }}>
-            <div className="sr-timer-modal sr-invite-modal" role="dialog" aria-modal="true"
-              aria-labelledby="sr-invite-title" onClick={event => event.stopPropagation()}>
+            <ModalFocusRoot
+              active
+              className="sr-timer-modal sr-invite-modal"
+              aria-labelledby="sr-invite-title"
+              onEscape={() => { if (!inviteBusy) setShowInviteModal(false); }}
+            >
               <button type="button" className="sr-modal-close" aria-label="Close invitations"
                 onClick={() => setShowInviteModal(false)} disabled={inviteBusy !== null}>
                 <X size={19} />
@@ -1732,14 +1765,18 @@ export default function StudyRoomPage() {
               </div>
               <button type="button" className="sr-coffee-cancel" onClick={() => setShowInviteModal(false)}
                 disabled={inviteBusy !== null}>Done</button>
-            </div>
+            </ModalFocusRoot>
           </div>
         )}
 
         {coffeeRecipient && (
           <div className="sr-modal-overlay" onClick={() => { if (!coffeeBusy) setCoffeeRecipient(null); }}>
-            <div className="sr-timer-modal" role="dialog" aria-modal="true"
-              aria-labelledby="sr-coffee-title" onClick={(event) => event.stopPropagation()}>
+            <ModalFocusRoot
+              active
+              className="sr-timer-modal"
+              aria-labelledby="sr-coffee-title"
+              onEscape={() => { if (!coffeeBusy) setCoffeeRecipient(null); }}
+            >
               <div className="sr-modal-heading">
                 <Coffee size={24} />
                 <h2 id="sr-coffee-title">Send a Coffee ☕</h2>
@@ -1757,16 +1794,20 @@ export default function StudyRoomPage() {
                 <Coffee size={19} /> {coffeeBusy ? "Sending..." : "Send Coffee · 2 Coins"}
               </button>
               <button type="button" className="sr-coffee-cancel" onClick={() => setCoffeeRecipient(null)} disabled={coffeeBusy}>
-                Cancel
+                {t("cancel")}
               </button>
-            </div>
+            </ModalFocusRoot>
           </div>
         )}
 
         {rewardSummary && (
           <div className="sr-modal-overlay" onClick={() => setRewardSummary(null)}>
-            <div className="sr-timer-modal" role="dialog" aria-modal="true"
-              aria-labelledby="sr-reward-title" onClick={(event) => event.stopPropagation()}>
+            <ModalFocusRoot
+              active
+              className="sr-timer-modal"
+              aria-labelledby="sr-reward-title"
+              onEscape={() => setRewardSummary(null)}
+            >
               <div className="sr-modal-heading">
                 <Sparkles size={24} />
                 <h2 id="sr-reward-title">Study Session Completed!</h2>
@@ -1782,7 +1823,7 @@ export default function StudyRoomPage() {
                 onClick={() => setRewardSummary(null)}>
                 <Check size={19} /> Awesome!
               </button>
-            </div>
+            </ModalFocusRoot>
           </div>
         )}
 
@@ -1816,14 +1857,11 @@ export default function StudyRoomPage() {
               setShowTimerModal(false)
             }
           >
-            <div
+            <ModalFocusRoot
+              active
               className="sr-timer-modal"
-              role="dialog"
-              aria-modal="true"
               aria-labelledby="sr-modal-title"
-              onClick={(event) =>
-                event.stopPropagation()
-              }
+              onEscape={() => setShowTimerModal(false)}
             >
               <button
                 type="button"
@@ -1831,7 +1869,7 @@ export default function StudyRoomPage() {
                 onClick={() =>
                   setShowTimerModal(false)
                 }
-                aria-label="Close"
+                aria-label={t("close")}
               >
                 <X size={19} />
               </button>
@@ -1914,7 +1952,7 @@ export default function StudyRoomPage() {
                 <Check size={19} />
                 Set Timer
               </button>
-            </div>
+            </ModalFocusRoot>
           </div>
         )}
       </section>

@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import {
   BrowserRouter,
@@ -7,8 +6,12 @@ import {
   Navigate,
 } from "react-router-dom";
 import { supabase } from "./lib/supabase";
+import { PreferencesProvider } from "./components/PreferencesProvider";
+import { applyPreferencesToDocument } from "./lib/preferences";
 
 import WelcomePage from "./pages/WelcomePage";
+import LoginPage from "./pages/LoginPage";
+import SignupPage from "./pages/SignupPage";
 import CharacterPage from "./pages/CharacterPage";
 import HomePage from "./pages/HomePage";
 import StudyRoomPage from "./pages/StudyRoomPage";
@@ -19,18 +22,11 @@ import SettingsPage from "./pages/SettingsPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import MapPage from "./pages/MapPage";
 import "./styles/contrast.css";
-
-function Placeholder({ title }: { title: string }) {
-  return (
-    <main style={{ padding: 40, textAlign: "center" }}>
-      <h1>{title}</h1>
-      <p>Coming soon to Study World ✦</p>
-    </main>
-  );
-}
+import "./styles/preferences.css";
 
 function VisitTracker() {
   useEffect(() => {
+    applyPreferencesToDocument();
     let active = true;
     const recordedUsers = new Set<string>();
     const recordVisit = (userId: string) => {
@@ -58,68 +54,29 @@ function VisitTracker() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <VisitTracker />
-      <Routes>
-        <Route path="/" element={<WelcomePage />} />
-
-        <Route
-          path="/login"
-          element={<Placeholder title="Sign In" />}
-        />
-
-        <Route
-          path="/signup"
-          element={<Placeholder title="Create Account" />}
-        />
-
-        <Route
-          path="/character"
-          element={<CharacterPage />}
-        />
-
-        <Route
-          path="/home"
-          element={<HomePage />}
-        />
-
-        <Route
-          path="/library"
-          element={<StudyRoomPage />}
-        />
-
-        <Route path="/rooms" element={<RoomsPage />} />
-        <Route path="/rooms/:spaceId" element={<StudySpacePage />} />
-        <Route path="/progress" element={<ProgressPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/projects" element={<ProjectsPage />} />
-        <Route path="/projects/:projectId" element={<ProjectsPage />} />
-
-        <Route
-          path="/focus"
-          element={<Placeholder title="Focus Session" />}
-        />
-
-        <Route
-          path="/map"
-          element={<MapPage />}
-        />
-
-        <Route
-          path="/friends"
-          element={<Placeholder title="Friends" />}
-        />
-
-        <Route
-          path="/profile"
-          element={<Placeholder title="My Profile" />}
-        />
-
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
-      </Routes>
-    </BrowserRouter>
+    <PreferencesProvider>
+      <BrowserRouter>
+        <VisitTracker />
+        <Routes>
+          <Route path="/" element={<WelcomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/character" element={<CharacterPage />} />
+          <Route path="/home" element={<HomePage />} />
+          <Route path="/library" element={<StudyRoomPage />} />
+          <Route path="/rooms" element={<RoomsPage />} />
+          <Route path="/rooms/:spaceId" element={<StudySpacePage />} />
+          <Route path="/progress" element={<ProgressPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:projectId" element={<ProjectsPage />} />
+          <Route path="/focus" element={<Navigate to="/library" replace />} />
+          <Route path="/map" element={<MapPage />} />
+          <Route path="/friends" element={<Navigate to="/home?panel=friends" replace />} />
+          <Route path="/profile" element={<Navigate to="/character" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </PreferencesProvider>
   );
 }

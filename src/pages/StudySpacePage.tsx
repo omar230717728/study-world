@@ -6,6 +6,13 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import StudySpaceChat from "../components/StudySpaceChat";
 import StudySpaceAskDialog from "../components/StudySpaceAskDialog";
+import { FocusModeBanner } from "../components/FocusModeBanner";
+import { AppBreadcrumb } from "../components/AppBreadcrumb";
+import { ModalFocusRoot } from "../components/ModalFocusRoot";
+import { usePreferences } from "../components/PreferencesProvider";
+import { loadPreferences } from "../lib/preferences";
+import { playStudyRewardSound } from "../lib/studySounds";
+import { useT } from "../i18n";
 import "../styles/rooms.css";
 import "../styles/study-space.css";
 
@@ -201,6 +208,8 @@ function renderSummaryMarkdown(content: string) {
 export default function StudySpacePage() {
   const navigate = useNavigate();
   const { spaceId } = useParams();
+  const { preferences } = usePreferences();
+  const t = useT(preferences.language);
   const [space, setSpace] = useState<Space | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [myProfile, setMyProfile] = useState<Omit<RoomPerson, "user_id" | "seat_number"> | null>(null);
@@ -212,7 +221,9 @@ export default function StudySpacePage() {
   const [publishedSeat, setPublishedSeat] = useState<number | null>(null);
   const [seatBusy, setSeatBusy] = useState(false);
   const [seatActionError, setSeatActionError] = useState("");
-  const [timerMinutes, setTimerMinutes] = useState(DEFAULT_STUDY_MINUTES);
+  const [timerMinutes, setTimerMinutes] = useState(() => loadPreferences().defaultTimerMinutes || DEFAULT_STUDY_MINUTES);
+  const [confirmRemoveAiKey, setConfirmRemoveAiKey] = useState(false);
+  const [focusBannerDismissed, setFocusBannerDismissed] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(DEFAULT_STUDY_MINUTES * 60);
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerMode, setTimerMode] = useState<"study" | "break">("study");
@@ -377,7 +388,7 @@ export default function StudySpacePage() {
   }
 
   async function removeRoomAiKey() {
-    if (!space || roomAiKeyBusy) return;
+    if (!space || roomAiKeyBusy || !confirmRemoveAiKey) return;
     setRoomAiKeyBusy(true);
     setRoomAiKeyError("");
     setRoomAiKeyStatus("");
@@ -392,6 +403,7 @@ export default function StudySpacePage() {
       setRoomAiKeyConfigured(false);
       setRoomAiKeyPromptDismissed(false);
       setRoomAiKeyDraft("");
+      setConfirmRemoveAiKey(false);
       setRoomAiKeyStatus("The room’s Gemini key was removed. AI study tools are now unavailable until a key is added.");
     } catch (error) {
       setRoomAiKeyError(roomAiConnectionError(error, "Could not remove the room AI key. Your saved key was not changed."));
@@ -1190,6 +1202,7 @@ export default function StudySpacePage() {
     setSecondsLeft(timerMinutes * 60);
     setFocusSessionActive(false);
     setFocusNotice("");
+    playStudyRewardSound();
     setShowFocusRewardDialog(true);
   }
 
@@ -1212,10 +1225,10 @@ export default function StudySpacePage() {
   const selectedResource = resources.find(resource => resource.id === selectedResourceId) ?? null;
   const pickedExistingSummary = summaries.find(summary => summary.resource_id === summarySourceResourceId) ?? null;
   const studyPanelTabs: { id: StudyPanelTab; label: string; icon: ReactNode; count: number }[] = [
-    { id: "materials", label: "Materials", icon: <BookOpen size={17} aria-hidden="true" />, count: resources.length },
-    { id: "outputs", label: "Outputs", icon: <Sparkles size={17} aria-hidden="true" />, count: summaries.length + quizzes.length },
-    { id: "chat", label: "Chat", icon: <MessageCircle size={17} aria-hidden="true" />, count: chatUnreadCount },
-    { id: "members", label: "Members", icon: <Users size={17} aria-hidden="true" />, count: people.length },
+    { id: "materials", label: t("tabMaterials"), icon: <BookOpen size={17} aria-hidden="true" />, count: resources.length },
+    { id: "outputs", label: t("tabOutputs"), icon: <Sparkles size={17} aria-hidden="true" />, count: summaries.length + quizzes.length },
+    { id: "chat", label: t("tabChat"), icon: <MessageCircle size={17} aria-hidden="true" />, count: chatUnreadCount },
+    { id: "members", label: t("tabMembers"), icon: <Users size={17} aria-hidden="true" />, count: people.length },
   ];
 
   return (
@@ -1223,20 +1236,27 @@ export default function StudySpacePage() {
       <section className="sw-space-frame">
         {loading ? <p className="sw-rooms-status" role="status">✦ Opening room…</p> : error ? (
           <div className="sw-space-error"><p role="alert">{error}</p>
-            <button type="button" className="sw-rooms-create" onClick={() => navigate("/rooms")}>Back to Rooms</button>
+            <button type="button" className="sw-rooms-create" onClick={() => navigate("/rooms")}>{t("roomsBack")}</button>
           </div>
         ) : space && (
           <>
+            <AppBreadcrumb
+              items={[
+                { label: t("crumbHome"), to: "/home" },
+                { label: t("crumbRooms"), to: "/rooms" },
+                { label: space.name },
+              ]}
+            />
             <div className={`sw-space-workbench${seatCount > 3 ? " sw-space-workbench-many-seats" : ""}`}>
               <header className="sw-space-hud">
                 <button type="button" className="sw-rooms-back" onClick={leaveRoom}>
-                  <ArrowLeft size={18} aria-hidden="true" /> All Rooms
+                  <ArrowLeft size={18} aria-hidden="true" /> {t("roomsBack")}
                 </button>
                 <div className="sw-space-timer" aria-label={`${timerMode === "break" ? "Break" : "Personal study"} timer, ${formatTime(secondsLeft)} remaining`}>
                   <Clock3 size={20} aria-hidden="true" />
                   <strong>{formatTime(secondsLeft)}</strong>
                   <button type="button" className="sw-space-timer-set" onClick={() => { setDraftMinutes(String(timerMinutes)); setShowTimerSettings(true); }} disabled={timerMode === "break"}>
-                    <Pencil size={13} aria-hidden="true" /> Set time
+                    <Pencil size={13} aria-hidden="true" /> {t("setTime")}
                   </button>
                   <button type="button" className="sw-space-timer-control" onClick={() => timerMode === "break" ? setTimerRunning(value => !value) : timerRunning ? void pauseStudying() : void startStudying()}
                     disabled={focusBusy || seatBusy || (timerMode === "study" && (selectedSeat === null || (!timerRunning && (secondsLeft === 0 || presenceStatus !== "connected"))))} aria-label={timerRunning ? "Pause timer" : timerMode === "break" ? "Resume break timer" : "Start study timer"}
@@ -1249,12 +1269,12 @@ export default function StudySpacePage() {
                 </div>
                 <div className="sw-space-online"><Users size={17} aria-hidden="true" /> {people.length} here</div>
                 <button type="button" className="sw-space-invite-trigger" onClick={() => void openInviteModal()}>
-                  <UserPlus size={16} aria-hidden="true" /> Invite friends
+                  <UserPlus size={16} aria-hidden="true" /> {t("inviteFriends")}
                 </button>
                 <button type="button" className="sw-space-panel-toggle" onClick={() => setStudyPanelOpen(open => !open)}
                   aria-expanded={studyPanelOpen} aria-controls="sw-space-room-panel">
                   <PanelRightOpen size={17} aria-hidden="true" />
-                  {studyPanelOpen ? "Close panel" : "Study panel"}
+                  {studyPanelOpen ? t("closePanel") : t("studyPanel")}
                   {!studyPanelOpen && chatUnreadCount > 0 && <span className="sw-space-chat-unread" aria-label={`${chatUnreadCount} unread messages`}>
                     {chatUnreadCount > 99 ? "99+" : chatUnreadCount}
                   </span>}
@@ -1339,6 +1359,9 @@ export default function StudySpacePage() {
                   <div><span className="sw-rooms-eyebrow">✦ ROOM WORKSPACE ✦</span><strong>{space.name}</strong></div>
                   <button type="button" onClick={() => setStudyPanelOpen(false)} aria-label="Close room panel"><X size={19} /></button>
                 </header>
+                {!timerRunning && !focusBannerDismissed && (
+                  <FocusModeBanner locked onDismiss={() => setFocusBannerDismissed(true)} />
+                )}
                 <nav className="sw-space-drawer-tabs" aria-label="Room workspace sections">
                   {studyPanelTabs.map(tab => (
                     <button type="button" key={tab.id} aria-pressed={studyPanelTab === tab.id}
@@ -1348,19 +1371,19 @@ export default function StudySpacePage() {
                   ))}
                 </nav>
                 <section className="sw-space-output-pinned" hidden={studyPanelTab !== "outputs"} aria-label="Study tools">
-                  <h2><Sparkles size={18} aria-hidden="true" /> Study Tools</h2>
+                  <h2><Sparkles size={18} aria-hidden="true" /> {t("studyTools")}</h2>
                   <div className="sw-space-output-actions">
                     <button type="button" className="sw-space-tool-card sw-space-summary-action"
                       onClick={openSummaryAction} disabled={summaryGenerating || summariesLoading}>
                       {summaryGenerating ? <Clock3 size={20} aria-hidden="true" /> : <FileText size={20} aria-hidden="true" />}
                       <span>{summaryGenerating ? "Creating summary…" : summariesLoading ? "Loading summaries…" : resources.length ? "Create or open shared summary" : "Choose a PDF for summary"}</span>
-                      <small>{!timerRunning ? "Start your focus timer first" : resourcesLoading ? "Loading class PDFs…" : resources.length ? "Choose one PDF each time" : "Add a PDF in Materials first"}</small>
+                      <small>{!timerRunning ? t("startFocusFirst") : resourcesLoading ? "Loading class PDFs…" : resources.length ? "Choose one PDF each time" : "Add a PDF in Materials first"}</small>
                     </button>
                     <button type="button" className={`sw-space-tool-card sw-space-summary-action sw-space-ask-trigger${timerRunning ? "" : " sw-space-tool-card-locked"}`}
                       onClick={() => openAskAnything()} disabled={!timerRunning}
-                      title={!timerRunning ? "Start your focus timer to ask about room PDFs" : undefined}>
-                      <MessageCircle size={20} aria-hidden="true" /><span>Ask anything</span>
-                      <small>{timerRunning ? "Ask questions across up to 5 room PDFs" : "Start your focus timer to unlock"}</small>
+                      title={!timerRunning ? t("startFocusFirst") : undefined}>
+                      <MessageCircle size={20} aria-hidden="true" /><span>{t("askAnything")}</span>
+                      <small>{timerRunning ? "Ask questions across up to 5 room PDFs" : t("startFocusFirst")}</small>
                     </button>
                     <p className="sw-space-ai-note">PDF text is sent to Gemini; the original stays in the room. {roomAiKeyConfigured ? "Room AI is ready." : "The room owner needs to add a Gemini key in Members."}</p>
                     {summaryError && <p className="sw-space-resource-error" role="alert">{summaryError}</p>}
@@ -1468,9 +1491,37 @@ export default function StudySpacePage() {
                         <button type="submit" disabled={roomAiKeyBusy || roomAiKeyDraft.trim().length < 20}>
                           {roomAiKeyBusy ? "Saving…" : roomAiKeyConfigured ? "Replace key" : "Save key"}
                         </button>
-                        {roomAiKeyConfigured && <button type="button" className="is-remove" onClick={() => void removeRoomAiKey()} disabled={roomAiKeyBusy}>Remove key</button>}
+                        {roomAiKeyConfigured && (
+                          <button
+                            type="button"
+                            className="is-remove"
+                            onClick={() => setConfirmRemoveAiKey(true)}
+                            disabled={roomAiKeyBusy}
+                          >
+                            Remove key
+                          </button>
+                        )}
                       </div>
                     </form>
+                    {confirmRemoveAiKey && (
+                      <ModalFocusRoot
+                        active
+                        className="sw-space-confirm-modal"
+                        role="alertdialog"
+                        aria-labelledby="sw-remove-ai-key-title"
+                        aria-describedby="sw-remove-ai-key-desc"
+                        onEscape={() => { if (!roomAiKeyBusy) setConfirmRemoveAiKey(false); }}
+                      >
+                        <h3 id="sw-remove-ai-key-title">{t("removeAiKeyConfirmTitle")}</h3>
+                        <p id="sw-remove-ai-key-desc">{t("removeAiKeyConfirmBody")}</p>
+                        <div className="sw-space-ai-key-actions">
+                          <button type="button" className="is-remove" onClick={() => void removeRoomAiKey()} disabled={roomAiKeyBusy}>
+                            {roomAiKeyBusy ? "Removing…" : t("removeAiKeyConfirm")}
+                          </button>
+                          <button type="button" onClick={() => setConfirmRemoveAiKey(false)} disabled={roomAiKeyBusy}>{t("cancel")}</button>
+                        </div>
+                      </ModalFocusRoot>
+                    )}
                     {roomAiKeyStatus && <p className="sw-space-ai-key-status" role="status">{roomAiKeyStatus}</p>}
                     {roomAiKeyError && <p className="sw-space-ai-key-error" role="alert">{roomAiKeyError}</p>}
                   </section>}
@@ -1485,7 +1536,11 @@ export default function StudySpacePage() {
                           <span className="sw-space-member-avatar"><img src={`/assets/study-room/avatar-${person.avatar_id}-sitting.png`} alt="" /></span>
                           <span className="sw-space-member-details"><strong>{person.nickname}{person.user_id === userId ? " (you)" : ""}</strong>
                             <small>{person.seat_number === null ? "In the room" : `Desk ${person.seat_number}`}</small></span>
-                          <span className="sw-space-member-online" aria-label="Online" title="Online" />
+                          {preferences.showOnlineStatus ? (
+                            <span className="sw-space-member-online" aria-label="Online" title="Online" />
+                          ) : (
+                            <span className="sw-space-member-online is-hidden" aria-label={t("onlineHidden")} title={t("onlineHidden")} />
+                          )}
                         </article>
                       ))}
                     </div>
@@ -1498,7 +1553,12 @@ export default function StudySpacePage() {
               <div className="sw-space-modal-backdrop" role="presentation" onMouseDown={event => {
                 if (event.target === event.currentTarget) setShowSummarySourcePicker(false);
               }}>
-                <section className="sw-space-summary-source-modal" role="dialog" aria-modal="true" aria-labelledby="sw-space-summary-source-title">
+                <ModalFocusRoot
+                  active
+                  className="sw-space-summary-source-modal"
+                  aria-labelledby="sw-space-summary-source-title"
+                  onEscape={() => setShowSummarySourcePicker(false)}
+                >
                   <header>
                     <div><span className="sw-rooms-eyebrow">✦ SHARED ROOM SUMMARY ✦</span><h2 id="sw-space-summary-source-title">Choose a PDF</h2></div>
                     <button type="button" className="sw-space-modal-close" aria-label="Close PDF selection"
@@ -1563,7 +1623,7 @@ export default function StudySpacePage() {
                       {summarySourceResourceId && summaries.some(item => item.resource_id === summarySourceResourceId) ? "Open summary" : "Create summary"}
                     </button>
                   </footer>
-                </section>
+                </ModalFocusRoot>
               </div>
             )}
             {showAskDialog && space && (
@@ -1580,7 +1640,12 @@ export default function StudySpacePage() {
               <div className="sw-space-modal-backdrop" role="presentation" onMouseDown={event => {
                 if (event.target === event.currentTarget && !quizGenerating) { setShowQuizLibrary(false); setShowQuizSourcePicker(false); }
               }}>
-                <section className="sw-space-quiz-modal" role="dialog" aria-modal="true" aria-labelledby="sw-space-quiz-library-title">
+                <ModalFocusRoot
+                  active
+                  className="sw-space-quiz-modal"
+                  aria-labelledby="sw-space-quiz-library-title"
+                  onEscape={() => { if (!quizGenerating) { setShowQuizLibrary(false); setShowQuizSourcePicker(false); } }}
+                >
                   <header>
                     <div><span className="sw-rooms-eyebrow">✦ SHARED ROOM QUIZZES ✦</span><h2 id="sw-space-quiz-library-title">Quiz Library</h2></div>
                     <button type="button" className="sw-space-modal-close" aria-label="Close quiz library"
@@ -1679,12 +1744,17 @@ export default function StudySpacePage() {
                           </article>;
                         })}
                   </div>}
-                </section>
+                </ModalFocusRoot>
               </div>
             )}
             {activeQuiz && (
               <div className="sw-space-modal-backdrop" role="presentation">
-                <section className="sw-space-quiz-modal sw-space-active-quiz" role="dialog" aria-modal="true" aria-labelledby="sw-space-active-quiz-title">
+                <ModalFocusRoot
+                  active
+                  className="sw-space-quiz-modal sw-space-active-quiz"
+                  aria-labelledby="sw-space-active-quiz-title"
+                  onEscape={closeQuiz}
+                >
                   <header>
                     <div><span className="sw-rooms-eyebrow">✦ {quizSubmitted ? "QUIZ REVIEW" : "ROOM QUIZ"} · {formatDifficulty(activeQuiz.difficulty)} · {activeQuiz.questions.length} QUESTIONS ✦</span><h2 id="sw-space-active-quiz-title">{activeQuiz.title}</h2></div>
                     <button type="button" className="sw-space-modal-close" aria-label="Close quiz" onClick={closeQuiz}><X size={20} /></button>
@@ -1762,14 +1832,19 @@ export default function StudySpacePage() {
                       </footer>
                     </>
                   )}
-                </section>
+                </ModalFocusRoot>
               </div>
             )}
             {previewResource && (
               <div className="sw-space-modal-backdrop" role="presentation" onMouseDown={event => {
                 if (event.target === event.currentTarget) setPreviewResource(null);
               }}>
-                <section className="sw-space-preview-modal" role="dialog" aria-modal="true" aria-labelledby="sw-space-preview-title">
+                <ModalFocusRoot
+                  active
+                  className="sw-space-preview-modal"
+                  aria-labelledby="sw-space-preview-title"
+                  onEscape={() => setPreviewResource(null)}
+                >
                   <header>
                     <div><span className="sw-rooms-eyebrow">✦ ROOM RESOURCE ✦</span><h2 id="sw-space-preview-title">{previewResource.title}</h2></div>
                     <button type="button" className="sw-space-preview-download" onClick={() => void downloadResource(previewResource.resource)}>
@@ -1778,14 +1853,19 @@ export default function StudySpacePage() {
                     <button type="button" className="sw-space-modal-close" aria-label="Close PDF preview" onClick={() => setPreviewResource(null)}><X size={20} /></button>
                   </header>
                   <iframe title={`PDF preview: ${previewResource.title}`} src={previewResource.url} />
-                </section>
+                </ModalFocusRoot>
               </div>
             )}
             {activeSummary && (
               <div className="sw-space-modal-backdrop" role="presentation" onMouseDown={event => {
                 if (event.target === event.currentTarget) setActiveSummary(null);
               }}>
-                <section className="sw-space-summary-modal" role="dialog" aria-modal="true" aria-labelledby="sw-space-summary-title">
+                <ModalFocusRoot
+                  active
+                  className="sw-space-summary-modal"
+                  aria-labelledby="sw-space-summary-title"
+                  onEscape={() => setActiveSummary(null)}
+                >
                   <header>
                     <div><span className="sw-rooms-eyebrow">✦ SHARED AI STUDY NOTES ✦</span><h2 id="sw-space-summary-title">{activeSummary.source_name}</h2></div>
                     <button type="button" className="sw-space-modal-close" aria-label="Close shared summary" onClick={() => setActiveSummary(null)}><X size={20} /></button>
@@ -1806,12 +1886,19 @@ export default function StudySpacePage() {
                       </button>
                     )}
                   </footer>
-                </section>
+                </ModalFocusRoot>
               </div>
             )}
             {resourceToRemove && (
               <div className="sw-space-modal-backdrop" role="presentation">
-                <section className="sw-space-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="sw-space-remove-title" aria-describedby="sw-space-remove-description">
+                <ModalFocusRoot
+                  active
+                  className="sw-space-confirm-modal"
+                  role="alertdialog"
+                  aria-labelledby="sw-space-remove-title"
+                  aria-describedby="sw-space-remove-description"
+                  onEscape={() => { if (!removeBusy) setResourceToRemove(null); }}
+                >
                   <span className="sw-rooms-eyebrow">✦ SHARED ROOM RESOURCE ✦</span>
                   <h2 id="sw-space-remove-title">Remove this PDF?</h2>
                   <p id="sw-space-remove-description"><strong>{resourceToRemove.original_filename}</strong> will be removed for everyone in this room. Any summaries or quizzes already made from it will remain.</p>
@@ -1821,12 +1908,19 @@ export default function StudySpacePage() {
                       <Trash2 size={16} /> {removeBusy ? "Removing…" : "Remove for everyone"}
                     </button>
                   </div>
-                </section>
+                </ModalFocusRoot>
               </div>
             )}
             {showLeaveSeatConfirm && (
               <div className="sw-space-modal-backdrop" role="presentation">
-                <section className="sw-space-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="sw-space-leave-title" aria-describedby="sw-space-leave-description">
+                <ModalFocusRoot
+                  active
+                  className="sw-space-confirm-modal"
+                  role="alertdialog"
+                  aria-labelledby="sw-space-leave-title"
+                  aria-describedby="sw-space-leave-description"
+                  onEscape={() => setShowLeaveSeatConfirm(false)}
+                >
                   <span className="sw-rooms-eyebrow">✦ STUDY ROOM ✦</span>
                   <h2 id="sw-space-leave-title">Leave the study room?</h2>
                   <p id="sw-space-leave-description">Leaving your seat will stop your study timer and make the seat available to your classmates.</p>
@@ -1836,18 +1930,23 @@ export default function StudySpacePage() {
                       <ArrowLeft size={16} /> Leave study room
                     </button>
                   </div>
-                </section>
+                </ModalFocusRoot>
               </div>
             )}
             {showFocusRewardDialog && (
               <div className="sw-space-modal-backdrop" role="presentation" onMouseDown={event => {
                 if (event.target === event.currentTarget) setShowFocusRewardDialog(false);
               }}>
-                <section className="sw-space-confirm-modal sw-space-focus-reward-modal" role="dialog" aria-modal="true" aria-labelledby="sw-space-focus-reward-title">
+                <ModalFocusRoot
+                  active
+                  className="sw-space-confirm-modal sw-space-focus-reward-modal"
+                  aria-labelledby="sw-space-focus-reward-title"
+                  onEscape={() => setShowFocusRewardDialog(false)}
+                >
                   <span className="sw-rooms-eyebrow">✦ SESSION SAVED ✦</span>
                   <div className="sw-space-focus-reward-icon"><Sparkles size={26} aria-hidden="true" /></div>
-                  <h2 id="sw-space-focus-reward-title">Nice work!</h2>
-                  <p>Your focused study time has been saved to your progress.</p>
+                  <h2 id="sw-space-focus-reward-title">{t("niceWork")}</h2>
+                  <p>{t("focusSaved")}</p>
                   <div className="sw-space-focus-reward-stats">
                     <div><strong>{formatTime(Math.floor(focusSessionRewards.seconds))}</strong><span>Focused time</span></div>
                     <div><strong>+{focusSessionRewards.xp} XP</strong><span>Experience earned</span></div>
@@ -1857,7 +1956,7 @@ export default function StudySpacePage() {
                       <Check size={17} aria-hidden="true" /> Continue
                     </button>
                   </div>
-                </section>
+                </ModalFocusRoot>
               </div>
             )}
             {space.owner_id === userId && roomAiKeyStatusLoaded && !roomAiKeyConfigured && !roomAiKeyPromptDismissed && (
@@ -1870,7 +1969,12 @@ export default function StudySpacePage() {
             {showRoomAiKeyDialog && space.owner_id === userId && !roomAiKeyConfigured && (
               <div className="sw-space-modal-backdrop sw-space-ai-key-backdrop" role="presentation"
                 onMouseDown={event => { if (event.target === event.currentTarget) setShowRoomAiKeyDialog(false); }}>
-                <section className="sw-space-quiz-modal sw-space-ai-key-prompt" role="dialog" aria-modal="true" aria-labelledby="sw-space-ai-key-prompt-title">
+                <ModalFocusRoot
+                  active
+                  className="sw-space-quiz-modal sw-space-ai-key-prompt"
+                  aria-labelledby="sw-space-ai-key-prompt-title"
+                  onEscape={() => setShowRoomAiKeyDialog(false)}
+                >
                   <header>
                     <div><span className="sw-rooms-eyebrow">✦ ROOM OWNER SETUP ✦</span>
                       <h2 id="sw-space-ai-key-prompt-title">Connect this room’s AI</h2></div>
@@ -1892,14 +1996,19 @@ export default function StudySpacePage() {
                       </button>
                     </footer>
                   </form>
-                </section>
+                </ModalFocusRoot>
               </div>
             )}
             {showInviteModal && (
               <div className="sw-space-modal-backdrop" role="presentation" onMouseDown={event => {
                 if (event.target === event.currentTarget && !sendingInviteId) setShowInviteModal(false);
               }}>
-                <section className="sw-space-confirm-modal sw-space-invite-modal" role="dialog" aria-modal="true" aria-labelledby="sw-space-invite-title">
+                <ModalFocusRoot
+                  active
+                  className="sw-space-confirm-modal sw-space-invite-modal"
+                  aria-labelledby="sw-space-invite-title"
+                  onEscape={() => { if (!sendingInviteId) setShowInviteModal(false); }}
+                >
                   <header className="sw-space-invite-heading">
                     <div><span className="sw-rooms-eyebrow">✦ STUDY TOGETHER ✦</span><h2 id="sw-space-invite-title">Invite classmates</h2></div>
                     <button type="button" className="sw-space-modal-close" aria-label="Close invitations" onClick={() => setShowInviteModal(false)} disabled={Boolean(sendingInviteId)}><X size={20} /></button>
@@ -1922,7 +2031,7 @@ export default function StudySpacePage() {
                           </div>;
                         })}
                   </div>
-                </section>
+                </ModalFocusRoot>
               </div>
             )}
           </>

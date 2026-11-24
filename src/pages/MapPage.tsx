@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Check, Crown, Mail, Medal, RefreshCw, Sparkles, Trophy, UserPlus, Users } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { usePreferences } from "../components/PreferencesProvider";
+import { AppBreadcrumb } from "../components/AppBreadcrumb";
+import { useT } from "../i18n";
 import "../styles/map.css";
 
 type Learner = {
@@ -23,6 +26,8 @@ function rankIcon(rank: number) {
 
 export default function MapPage() {
   const navigate = useNavigate();
+  const { preferences } = usePreferences();
+  const t = useT(preferences.language);
   const [learners, setLearners] = useState<Learner[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -73,12 +78,13 @@ export default function MapPage() {
   return (
     <main className="sw-map-screen">
       <section className="sw-map-board" aria-labelledby="sw-map-title">
+        <AppBreadcrumb items={[{ label: t("crumbHome"), to: "/home" }, { label: t("crumbMap") }]} />
         <header className="sw-map-header">
-          <button className="sw-map-back" type="button" onClick={() => navigate("/home")}><ArrowLeft size={17} /> Home</button>
+          <button className="sw-map-back" type="button" onClick={() => navigate("/home")}><ArrowLeft size={17} /> {t("backHome")}</button>
           <div className="sw-map-intro">
-            <span className="sw-map-eyebrow"><Sparkles size={14} aria-hidden="true" /> STUDY WORLD COMMUNITY</span>
-            <h1 id="sw-map-title">World Leaderboard</h1>
-            <p>Celebrate learners moving forward, one study step at a time.</p>
+            <span className="sw-map-eyebrow"><Sparkles size={14} aria-hidden="true" /> {t("mapEyebrow")}</span>
+            <h1 id="sw-map-title">{t("mapLeaderboardTitle")}</h1>
+            <p>{t("mapIntro")}</p>
           </div>
           <button className="sw-map-refresh" type="button" onClick={() => void loadLeaderboard(true)} disabled={loading || refreshing} aria-label="Refresh leaderboard">
             <RefreshCw size={18} className={refreshing ? "is-spinning" : ""} />
@@ -87,13 +93,13 @@ export default function MapPage() {
 
         <div className="sw-map-banner">
           <span className="sw-map-banner-icon"><Trophy size={23} aria-hidden="true" /></span>
-          <span><strong>Top 10 learners</strong><small>Ranked by experience points earned in Study World</small></span>
-          <span className="sw-map-banner-count"><Users size={15} aria-hidden="true" /> Global</span>
+          <span><strong>{t("mapTopTen")}</strong><small>{t("mapTopTenSub")}</small></span>
+          <span className="sw-map-banner-count"><Users size={15} aria-hidden="true" /> {t("mapGlobal")}</span>
         </div>
 
         {error && <p className="sw-map-error" role="alert">{error}</p>}
-        {loading ? <div className="sw-map-loading" role="status">✦ Finding the top learners…</div>
-          : topTen.length === 0 ? <div className="sw-map-empty"><Trophy size={30} /><strong>The leaderboard is waiting for its first learners</strong><span>Earn XP by studying and completing room quizzes.</span></div>
+        {loading ? <div className="sw-map-loading" role="status">✦ {t("mapLoading")}</div>
+          : topTen.length === 0 ? <div className="sw-map-empty"><Trophy size={30} /><strong>{t("mapEmptyTitle")}</strong><span>{t("mapEmptyBody")}</span></div>
             : <ol className="sw-map-list" aria-label="Top ten learners">
               {topTen.map(learner => (
                 <li className={`sw-map-learner rank-${Math.min(learner.learner_rank, 3)}${learner.friendship_status === "self" ? " is-you" : ""}`} key={learner.student_id}>

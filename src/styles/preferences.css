@@ -1,0 +1,218 @@
+/* Preference-driven accessibility modes */
+
+html[data-text-size="large"] {
+  font-size: 118%;
+}
+
+html[data-text-size="xlarge"] {
+  font-size: 132%;
+}
+
+/* Many screens use px type; scale chrome surfaces so Settings changes are visible */
+html[data-text-size="large"] .welcome-shell,
+html[data-text-size="large"] .sw-settings-frame,
+html[data-text-size="large"] .sw-auth-card,
+html[data-text-size="large"] .sw-rooms-board,
+html[data-text-size="large"] .sw-progress-frame,
+html[data-text-size="large"] .sw-map-board,
+html[data-text-size="large"] .sw-project-board {
+  zoom: 1.06;
+}
+
+html[data-text-size="xlarge"] .welcome-shell,
+html[data-text-size="xlarge"] .sw-settings-frame,
+html[data-text-size="xlarge"] .sw-auth-card,
+html[data-text-size="xlarge"] .sw-rooms-board,
+html[data-text-size="xlarge"] .sw-progress-frame,
+html[data-text-size="xlarge"] .sw-map-board,
+html[data-text-size="xlarge"] .sw-project-board {
+  zoom: 1.12;
+}
+
+html[data-text-size="large"] .sw-game-button span,
+html[data-text-size="xlarge"] .sw-game-button span {
+  font-size: 15px;
+}
+
+html[data-text-size="xlarge"] .sw-game-button span {
+  font-size: 16px;
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-contrast="high"] body {
+  color: #1f1028;
+}
+
+html[data-contrast="high"] button,
+html[data-contrast="high"] a,
+html[data-contrast="high"] input,
+html[data-contrast="high"] textarea,
+html[data-contrast="high"] select {
+  border-color: #2a1438 !important;
+  border-width: 2px;
+}
+
+html[data-contrast="high"] .welcome-shell,
+html[data-contrast="high"] .sw-settings-frame,
+html[data-contrast="high"] .sw-auth-card,
+html[data-contrast="high"] .sw-rooms-board,
+html[data-contrast="high"] .sw-progress-frame,
+html[data-contrast="high"] .sw-map-board,
+html[data-contrast="high"] .sw-project-board {
+  border-color: #2a1438;
+  background: #fff;
+}
+
+html[data-contrast="high"] .welcome-title,
+html[data-contrast="high"] .sw-settings-title h1,
+html[data-contrast="high"] .sw-settings-option-copy strong {
+  color: #140818 !important;
+}
+
+html[data-contrast="high"] .welcome-start,
+html[data-contrast="high"] .sw-settings-action,
+html[data-contrast="high"] .sw-settings-toggle.is-on,
+html[data-contrast="high"] .sw-settings-segment button.is-active {
+  outline: 3px solid #1a0a22;
+  outline-offset: 2px;
+}
+
+.sw-focus-mode-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 2px solid #8a5a20;
+  border-radius: 14px;
+  background: #fff4d8;
+  color: #5a3a12;
+  box-shadow: 0 3px 0 #5a3a12;
+}
+
+.sw-focus-mode-banner strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14px;
+}
+
+.sw-focus-mode-banner p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.sw-focus-mode-banner-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #ffe7a8;
+  color: #7a4d14;
+}
+
+.sw-focus-mode-banner-dismiss {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 2px solid #8a5a20;
+  border-radius: 10px;
+  background: #fff;
+  color: #5a3a12;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.sw-undo-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border: 2px solid #674474;
+  border-radius: 14px;
+  background: #2b1c3a;
+  color: #f8eef8;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(20, 8, 28, 0.35);
+}
+
+.sw-undo-toast-action {
+  border: 2px solid #f4c4de;
+  border-radius: 10px;
+  background: #f4c4de;
+  color: #4d2a61;
+  font: inherit;
+  font-weight: 1000;
+  min-height: 36px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.sw-undo-toast-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.sw-breadcrumb {
+  margin: 0 0 12px;
+  font-family: "Nunito", sans-serif;
+}
+
+.sw-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sw-breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #735d7b;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.sw-breadcrumb a {
+  color: #704181;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sw-breadcrumb [aria-current="page"] {
+  color: #50315e;
+  font-weight: 1000;
+}
+
+.sw-breadcrumb-sep {
+  color: #a88bb4;
+  flex: 0 0 auto;
+}

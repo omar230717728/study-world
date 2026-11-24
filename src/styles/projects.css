@@ -83,3 +83,12 @@
 .sw-project-progress>button{justify-self:start}
 .sw-project-task-form .sw-project-primary{justify-self:end}
 @media(max-width:600px){.sw-project-lane{padding:11px}.sw-project-task{padding:11px}.sw-project-task-steps li small{font-size:9px}.sw-project-vote-submit{grid-template-columns:1fr}.sw-project-vote-submit label{grid-column:auto}}
+
+.sw-project-delete-backdrop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(24,12,34,.55)}
+.sw-project-delete-dialog{width:min(460px,100%);padding:22px;border:3px solid #80518f;border-radius:16px;background:#fff9fd;box-shadow:0 8px 0 #281632;color:#50315e}
+.sw-project-delete-dialog h2{margin:0 0 8px;font-size:22px}
+.sw-project-delete-dialog p{margin:0 0 14px;color:#735d7c;line-height:1.5}
+.sw-project-delete-dialog label{display:grid;gap:6px;font-weight:900}
+.sw-project-delete-dialog input{min-height:42px;padding:8px 10px;border:2px solid #bd9ac8;border-radius:10px;font:inherit}
+.sw-project-delete-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.sw-project-delete-actions .sw-project-delete{position:static}

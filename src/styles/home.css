@@ -249,6 +249,36 @@
   );
 }
 
+.sw-home-model-hint {
+  position: absolute;
+  top: 11%;
+  left: 50%;
+  z-index: 6;
+  max-width: min(70%, 520px);
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px solid #7a4d8a;
+  border-radius: 12px;
+  background: rgba(255, 248, 252, 0.94);
+  color: #50315e;
+  font-size: clamp(11px, 1.15vw, 13px);
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+  box-shadow: 0 3px 0 rgba(80, 49, 94, 0.35);
+}
+
+@media (max-width: 760px) {
+  .sw-home-model-hint {
+    top: auto;
+    bottom: 22%;
+    max-width: min(92%, 420px);
+    font-size: 11px;
+  }
+}
+
 /* ==========================================
    GAME MENU
    ========================================== */
@@ -604,3 +634,11 @@
     image-rendering: pixelated;
   }
 }
+
+.sw-shortcut-help-backdrop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(24,12,34,.45)}
+.sw-shortcut-help{width:min(420px,100%);padding:20px;border:3px solid #80518f;border-radius:16px;background:#fff9fd;color:#50315e;font-family:Nunito,sans-serif;box-shadow:0 8px 0 #281632}
+.sw-shortcut-help h2{margin:0 0 8px}
+.sw-shortcut-help p{margin:0 0 10px;color:#735d7c;font-weight:700}
+.sw-shortcut-help ul{margin:0 0 14px;padding-left:18px;font-weight:800}
+.sw-shortcut-help kbd{display:inline-block;min-width:28px;padding:2px 6px;border:2px solid #9b73aa;border-radius:6px;background:#f3e8f8}
+.sw-shortcut-help button{min-height:40px;padding:8px 12px;border:2px solid #663878;border-radius:10px;background:#f9d6e9;color:#4d2a61;font:inherit;font-weight:900;cursor:pointer}

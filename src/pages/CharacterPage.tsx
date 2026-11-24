@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { X } from "lucide-react";
+import { usePreferences } from "../components/PreferencesProvider";
+import { useT } from "../i18n";
 import "../styles/character.css";
 import "../styles/character-toast.css";
 
@@ -12,6 +14,8 @@ const avatars = Array.from({ length: 8 }, (_, index) => ({
 
 export default function CharacterPage() {
   const navigate = useNavigate();
+  const { preferences } = usePreferences();
+  const t = useT(preferences.language);
   const [nickname, setNickname] = useState("");
   const [selectedAvatar, setSelectedAvatar] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -56,7 +60,7 @@ export default function CharacterPage() {
   async function handleConfirm() {
     const cleanName = nickname.trim();
     if (cleanName.length < 2 || cleanName.length > 20) {
-      setError("Please enter a nickname (2–20 characters).");
+      setError(t("characterNicknameError"));
       return;
     }
     if (loading) return;
@@ -70,7 +74,7 @@ export default function CharacterPage() {
         .upsert({ id: user.id, nickname: cleanName, avatar_id: selectedAvatar }, { onConflict: "id" });
       if (saveError) {
         if (saveError.code === "23505") {
-          throw new Error("This nickname is already taken! Try another one. 💗");
+          throw new Error(t("characterTaken"));
         }
         throw saveError;
       }
@@ -83,7 +87,7 @@ export default function CharacterPage() {
   }
 
   if (checkingProfile) {
-    return <main className="character-screen"><p className="character-loading">✦ Preparing your characters...</p></main>;
+    return <main className="character-screen"><p className="character-loading">✦ {t("characterPreparing")}</p></main>;
   }
 
   return (
@@ -101,7 +105,7 @@ export default function CharacterPage() {
         <div className="character-decor decor-left">✦ ✧ ✦</div>
         <div className="character-decor decor-right">★ ✧</div>
         <header className="character-title-banner">
-          <span>✦</span><h1>Choose Your Character</h1><span>✦</span>
+          <span>✦</span><h1>{t("characterTitle")}</h1><span>✦</span>
         </header>
         <div className="character-layout">
           <div className="character-showcase">
@@ -117,7 +121,7 @@ export default function CharacterPage() {
             <div className="character-pedestal">
               <span className="character-number">Character {selectedAvatar} / 8</span>
               <button type="button" className="character-confirm" onClick={handleConfirm} disabled={loading}>
-                {loading ? "Saving..." : "✦ Confirm ✦"}
+                {loading ? t("characterSaving") : `✦ ${t("characterConfirm")} ✦`}
               </button>
             </div>
           </div>
@@ -137,15 +141,15 @@ export default function CharacterPage() {
               </div>
             </div>
             <div className="character-name-box">
-              <label htmlFor="character-nickname">✎ Your nickname</label>
-              <input id="character-nickname" type="text" placeholder="Enter your name..."
+              <label htmlFor="character-nickname">✎ {t("characterNickname")}</label>
+              <input id="character-nickname" type="text" placeholder={t("characterNicknamePh")}
                 maxLength={20} value={nickname} autoComplete="nickname"
                 onChange={(event) => { setNickname(event.target.value); setError(""); }} />
               <p>Choose a name other students will see.</p>
             </div>
           </div>
         </div>
-        <footer className="character-footer">✦ Your adventure begins here ✦</footer>
+        <footer className="character-footer">✦ {t("characterSubtitle")} ✦</footer>
       </section>
     </main>
   );

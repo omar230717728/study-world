@@ -3,6 +3,9 @@ import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, BookOpen, Plus, X, Trash2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { usePreferences } from "../components/PreferencesProvider";
+import { AppBreadcrumb } from "../components/AppBreadcrumb";
+import { useT } from "../i18n";
 import "../styles/rooms.css";
 
 type RoomRow = {
@@ -15,6 +18,8 @@ type RoomRow = {
 
 export default function RoomsPage() {
   const navigate = useNavigate();
+  const { preferences } = usePreferences();
+  const t = useT(preferences.language);
   const [rooms, setRooms] = useState<RoomRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -109,18 +114,19 @@ export default function RoomsPage() {
   return (
     <main className="sw-rooms-screen">
       <section className="sw-rooms-board" aria-labelledby="sw-rooms-title">
+        <AppBreadcrumb items={[{ label: t("crumbHome"), to: "/home" }, { label: t("crumbRooms") }]} />
         <header className="sw-rooms-header">
           <button type="button" className="sw-rooms-back" onClick={() => navigate("/home")}>
-            <ArrowLeft size={18} aria-hidden="true" /> Home
+            <ArrowLeft size={18} aria-hidden="true" /> {t("backHome")}
           </button>
           <div className="sw-rooms-heading">
-            <span className="sw-rooms-eyebrow">✦ YOUR CLASSROOMS ✦</span>
-            <h1 id="sw-rooms-title">Choose a Room</h1>
-            <p>Open a class room to study its materials and learn together.</p>
+            <span className="sw-rooms-eyebrow">✦ {t("roomsEyebrow")} ✦</span>
+            <h1 id="sw-rooms-title">{t("roomsChoose")}</h1>
+            <p>{t("roomsIntro")}</p>
           </div>
           <div className="sw-rooms-header-actions">
             <button type="button" className="sw-rooms-create" onClick={() => { setError(""); setShowCreate(true); }}>
-              <Plus size={18} aria-hidden="true" /> Create Room
+              <Plus size={18} aria-hidden="true" /> {t("roomsCreate")}
             </button>
           </div>
         </header>
