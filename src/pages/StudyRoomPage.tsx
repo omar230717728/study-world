@@ -1434,7 +1434,7 @@ export default function StudyRoomPage() {
             <span>{members.length}/3</span>
           </div>
 
-          {roomId !== null && userId && selectedSeat !== null && (
+          {roomId !== null && userId && hasRoomMembership && (
             <RoomVoice roomId={roomId} userId={userId} enabled />
           )}
         </header>

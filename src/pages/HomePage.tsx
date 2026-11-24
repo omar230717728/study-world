@@ -725,7 +725,8 @@ export default function HomePage() {
                 } else if (item.route) navigate(item.route);
               }}
             >
-              <img src={`/assets/ui/${item.image}`} alt="" /><span>{t(item.labelKey)}</span>
+              <img src={`/assets/ui/${item.image}`} alt="" />
+              <span className="sw-game-button-label">{t(item.labelKey)}</span>
             </button>
           ))}
         </nav>
