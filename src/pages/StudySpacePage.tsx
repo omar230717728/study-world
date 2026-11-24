@@ -1412,13 +1412,17 @@ export default function StudySpacePage() {
                         }} />
                     </label>
                   ) : (
-                    <button type="button" className="sw-space-upload-button is-locked"
-                      onClick={() => setResourceError("To add class material, choose a desk and start your study timer first. Then return here and select Add class material.")}
+                    <button type="button" className="sw-space-upload-button is-locked" disabled
                       title="Start studying first; then you can add a class PDF">
                       <Upload size={16} aria-hidden="true" /> Add class material
                     </button>
                   )}
                   <p className="sw-space-resource-hint">PDF only · up to 20 MB · shared with this room</p>
+                  {!timerRunning && (
+                    <p className="sw-space-locked-note" role="status">
+                      To add class material, choose a desk and press <strong>Play</strong> on your focus timer first. Then return here.
+                    </p>
+                  )}
                   {resourceError && <p className="sw-space-resource-error" role="alert">{resourceError}</p>}
                 </section>
                 <div id="sw-space-drawer-content" ref={studyPanelContentRef}
