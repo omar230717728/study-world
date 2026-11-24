@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { isEmailConfirmed } from "../lib/authGuards";
 import { X } from "lucide-react";
 import { usePreferences } from "../components/PreferencesProvider";
 import { useT } from "../i18n";
@@ -35,6 +36,11 @@ export default function CharacterPage() {
       if (!active) return;
       if (!user) {
         navigate("/", { replace: true });
+        return;
+      }
+      if (!isEmailConfirmed(user)) {
+        await supabase.auth.signOut();
+        navigate("/login", { replace: true });
         return;
       }
       const { data } = await supabase

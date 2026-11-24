@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { authErrorMessage, isEmailConfirmed } from "../lib/authGuards";
 import { usePreferences } from "../components/PreferencesProvider";
 import { useT } from "../i18n";
 import "../styles/auth.css";
@@ -17,11 +18,38 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [oauthBusy, setOauthBusy] = useState(false);
   const [error, setError] = useState("");
+
+  function mapAuthError(raw: string) {
+    const code = authErrorMessage(raw, "GENERIC");
+    if (code === "EMAIL_NOT_CONFIRMED") return t("authEmailNotConfirmed");
+    if (code === "EMAIL_DISABLED") return t("authEmailDisabled");
+    if (code === "GOOGLE_DISABLED") return t("authGoogleDisabled");
+    return raw || t("authGenericError");
+  }
+
+  async function handleGoogle() {
+    if (oauthBusy || loading) return;
+    setOauthBusy(true);
+    setError("");
+    try {
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (oauthError) throw new Error(mapAuthError(oauthError.message));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("authGenericError"));
+      setOauthBusy(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (loading) return;
+    if (loading || oauthBusy) return;
     const cleanEmail = email.trim();
     if (!isValidEmail(cleanEmail)) {
       setError(t("authEmailInvalid"));
@@ -34,19 +62,17 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
     try {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password,
       });
-      if (signInError) {
-        const message = signInError.message || "";
-        if (/email.*provider|signup.*disabled|not enabled/i.test(message)) {
-          throw new Error(t("authEmailDisabled"));
-        }
-        throw new Error(message || t("authGenericError"));
-      }
-      const { data: { user } } = await supabase.auth.getUser();
+      if (signInError) throw new Error(mapAuthError(signInError.message));
+      const user = data.user;
       if (!user) throw new Error(t("authGenericError"));
+      if (!isEmailConfirmed(user)) {
+        await supabase.auth.signOut();
+        throw new Error(t("authEmailNotConfirmed"));
+      }
       const { data: profile } = await supabase
         .from("profiles")
         .select("id")
@@ -71,6 +97,15 @@ export default function LoginPage() {
         </p>
         <h1 id="sw-login-title">{t("authSignInTitle")}</h1>
         <p>{t("cozyTagline")}</p>
+        <button
+          type="button"
+          className="sw-auth-google"
+          onClick={() => void handleGoogle()}
+          disabled={loading || oauthBusy}
+        >
+          {oauthBusy ? t("authWorking") : t("authGoogleCta")}
+        </button>
+        <p className="sw-auth-divider" role="separator">{t("authOrEmail")}</p>
         <form className="sw-auth-form" onSubmit={handleSubmit} noValidate>
           <label htmlFor="sw-login-email">
             {t("authEmail")}
@@ -97,7 +132,7 @@ export default function LoginPage() {
           </label>
           <p className="sw-auth-hint">{t("authPasswordHint")}</p>
           {error && <p className="sw-auth-error" role="alert">{error}</p>}
-          <button className="sw-auth-submit" type="submit" disabled={loading}>
+          <button className="sw-auth-submit" type="submit" disabled={loading || oauthBusy}>
             {loading ? t("authWorking") : t("authSignInCta")}
           </button>
         </form>

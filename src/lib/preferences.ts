@@ -1,12 +1,14 @@
 export type AppLanguage = "en" | "tr";
 export type TextSize = "normal" | "large" | "xlarge";
 export type ContrastMode = "default" | "high";
+export type ThemeMode = "light" | "dark";
 
 export type AppPreferences = {
   language: AppLanguage;
   textSize: TextSize;
   reduceMotion: boolean;
   contrast: ContrastMode;
+  theme: ThemeMode;
   defaultTimerMinutes: number;
   studySounds: boolean;
   progressVisibility: "friends" | "private";
@@ -21,6 +23,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   textSize: "normal",
   reduceMotion: false,
   contrast: "default",
+  theme: "light",
   defaultTimerMinutes: 25,
   studySounds: true,
   progressVisibility: "friends",
@@ -39,6 +42,10 @@ function isContrast(value: unknown): value is ContrastMode {
   return value === "default" || value === "high";
 }
 
+function isTheme(value: unknown): value is ThemeMode {
+  return value === "light" || value === "dark";
+}
+
 export function loadPreferences(): AppPreferences {
   try {
     const raw = localStorage.getItem(PREFERENCES_STORAGE_KEY);
@@ -50,6 +57,7 @@ export function loadPreferences(): AppPreferences {
       textSize: isTextSize(parsed.textSize) ? parsed.textSize : DEFAULT_PREFERENCES.textSize,
       reduceMotion: typeof parsed.reduceMotion === "boolean" ? parsed.reduceMotion : DEFAULT_PREFERENCES.reduceMotion,
       contrast: isContrast(parsed.contrast) ? parsed.contrast : DEFAULT_PREFERENCES.contrast,
+      theme: isTheme(parsed.theme) ? parsed.theme : DEFAULT_PREFERENCES.theme,
       defaultTimerMinutes: Number.isFinite(minutes) ? Math.min(180, Math.max(1, Math.round(minutes))) : DEFAULT_PREFERENCES.defaultTimerMinutes,
       studySounds: typeof parsed.studySounds === "boolean" ? parsed.studySounds : DEFAULT_PREFERENCES.studySounds,
       progressVisibility: parsed.progressVisibility === "private" ? "private" : "friends",
@@ -78,6 +86,8 @@ export function applyPreferencesToDocument(prefs: AppPreferences = loadPreferenc
   root.dir = "ltr";
   root.dataset.textSize = prefs.textSize;
   root.dataset.contrast = prefs.contrast;
+  root.dataset.theme = prefs.theme;
   root.dataset.reduceMotion = prefs.reduceMotion ? "true" : "false";
   root.dataset.language = prefs.language;
+  root.style.colorScheme = prefs.theme;
 }

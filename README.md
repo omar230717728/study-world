@@ -44,6 +44,12 @@ Get these values from the team's Supabase project. The publishable key is intend
 
 Apply every SQL file in `supabase/migrations/` to the team's Supabase project once, in filename order from oldest to newest. The project owner or assigned database admin does this setup one time; teammates should not rerun migrations that have already been applied. In Supabase, open **SQL Editor**, create a query, paste the contents of one migration file, and run it. Repeat for each unapplied file. Do not use the snippets or logs-query menu for migrations.
 
+**Authentication (required for the current app):**
+
+1. **Authentication → Providers → Email:** enable Email. Turn **Confirm email** **ON** so new accounts cannot enter the world until they confirm.
+2. **Authentication → URL Configuration:** add `http://localhost:5173/auth/callback` (and your hosted URL callback if any) to Redirect URLs.
+3. **Optional Google:** enable the Google provider and set Client ID / Secret from Google Cloud. Redirect URL must include `/auth/callback`.
+
 The migrations create the app tables and permissions, private PDF storage, room and friend features, project rooms, progress tracking, room AI-key storage, and room deletion cleanup. Migration `202611210008_finish_shared_room_focus_session.sql` is required for the room finish dialog to report saved focus time and XP. Migration `202611210009_room_gemini_keys.sql` sets room owners and encrypted-key storage. Migration `202611210010_delete_class_rooms.sql` enables owner-only room deletion and safe cleanup of room PDFs.
 
 ### 4. Configure the AI server

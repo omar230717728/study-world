@@ -12,6 +12,7 @@ import { applyPreferencesToDocument } from "./lib/preferences";
 import WelcomePage from "./pages/WelcomePage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
+import AuthCallbackPage from "./pages/AuthCallbackPage";
 import CharacterPage from "./pages/CharacterPage";
 import HomePage from "./pages/HomePage";
 import StudyRoomPage from "./pages/StudyRoomPage";
@@ -61,6 +62,7 @@ export default function App() {
           <Route path="/" element={<WelcomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/character" element={<CharacterPage />} />
           <Route path="/home" element={<HomePage />} />
           <Route path="/library" element={<StudyRoomPage />} />

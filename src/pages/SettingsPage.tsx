@@ -6,6 +6,7 @@ import {
   BookOpen,
   Eye,
   LockKeyhole,
+  Moon,
   Palette,
   Timer,
   UserRound,
@@ -15,7 +16,7 @@ import { supabase } from "../lib/supabase";
 import { usePreferences } from "../components/PreferencesProvider";
 import { AppBreadcrumb } from "../components/AppBreadcrumb";
 import { useT } from "../i18n";
-import type { ContrastMode, TextSize } from "../lib/preferences";
+import type { ContrastMode, TextSize, ThemeMode } from "../lib/preferences";
 import "../styles/settings.css";
 
 export default function SettingsPage() {
@@ -135,6 +136,29 @@ export default function SettingsPage() {
           <section className="sw-settings-group" aria-labelledby="settings-a11y">
             <h2 id="settings-a11y"><Accessibility size={19} /> {t("settingsAppearance")}</h2>
             <div className="sw-settings-options">
+              <div className="sw-settings-option sw-settings-option-stack sw-settings-theme-option">
+                <span className="sw-settings-option-icon"><Moon size={18} /></span>
+                <span className="sw-settings-option-copy">
+                  <strong>{t("settingsTheme")}</strong>
+                  <small>{t("settingsThemeDetail")}</small>
+                </span>
+                <div className="sw-settings-segment" role="group" aria-label={t("settingsTheme")}>
+                  {([
+                    ["light", t("settingsThemeLight")],
+                    ["dark", t("settingsThemeDark")],
+                  ] as const).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={preferences.theme === value ? "is-active" : undefined}
+                      aria-pressed={preferences.theme === value}
+                      onClick={() => patch("theme", value as ThemeMode)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="sw-settings-option sw-settings-option-stack">
                 <span className="sw-settings-option-icon"><Accessibility size={18} /></span>
                 <span className="sw-settings-option-copy">

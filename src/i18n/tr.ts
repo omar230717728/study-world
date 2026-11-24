@@ -55,6 +55,18 @@ export const tr: Record<MessageKey, string> = {
   authGenericError: "Giriş tamamlanamadı. E-posta ve şifreni kontrol edip tekrar dene.",
   authEmailDisabled:
     "Bu projede e-posta ile giriş henüz açık değil. Proje sahibinden Supabase Authentication’da Email sağlayıcısını açmasını iste.",
+  authEmailNotConfirmed:
+    "Study World’e girmeden önce e-postanı onayla. Gönderdiğimiz bağlantıyı aç, sonra giriş yap.",
+  authConfirmEmailSent:
+    "Hesap oluşturuldu. Giriş yapmadan önce e-postadaki onay bağlantısını aç. Onaylanmadan dünyaya giremezsin.",
+  authAccountCreatedSignIn:
+    "Hesap oluşturuldu. Lütfen giriş yap. Daha güvenli olması için Supabase Authentication’da Confirm email’i açın.",
+  authGoogleCta: "Google ile devam et",
+  authGoogleDisabled:
+    "Google girişi henüz açık değil. Proje sahibinden Supabase’de Google’ı açmasını iste, veya e-posta onayından sonra giriş yap.",
+  authOrEmail: "veya e-posta kullan",
+  authSignupConfirmHint: "Kayıttan sonra dünyaya girmek için e-postanı onaylamalı (veya Google kullanmalısın).",
+  authCallbackHint: "Giriş tamamlanıyor…",
 
   characterTitle: "Karakterini seç",
   characterSubtitle: "Maceran burada başlıyor",
@@ -83,6 +95,10 @@ export const tr: Record<MessageKey, string> = {
   settingsSounds: "Çalışma sesleri",
   settingsSoundsDetail: "Tarayıcı izin verirse ödüller için yumuşak geri bildirim çal",
   settingsAppearance: "Görünüm ve erişilebilirlik",
+  settingsTheme: "Karanlık mod",
+  settingsThemeDetail: "Study World arayüzünü açık veya koyu yap",
+  settingsThemeLight: "Açık",
+  settingsThemeDark: "Koyu",
   settingsTextSize: "Yazı boyutu",
   settingsTextSizeDetail: "Etiketleri ve okuma metnini daha kolay görünür yap",
   settingsTextNormal: "Normal",

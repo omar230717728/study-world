@@ -216,3 +216,138 @@ html[data-contrast="high"] .sw-settings-segment button.is-active {
   color: #a88bb4;
   flex: 0 0 auto;
 }
+
+/* Dark mode — chrome surfaces (pixel scenes keep art; panels/cards darken) */
+html[data-theme="dark"] body {
+  background: #120c18;
+  color: #f3e9f8;
+}
+
+html[data-theme="dark"] .welcome-shell,
+html[data-theme="dark"] .sw-settings-frame,
+html[data-theme="dark"] .sw-auth-card,
+html[data-theme="dark"] .sw-rooms-board,
+html[data-theme="dark"] .sw-progress-frame,
+html[data-theme="dark"] .sw-map-board,
+html[data-theme="dark"] .sw-project-board {
+  background: linear-gradient(145deg, #2a1b36 0%, #1a1024 100%) !important;
+  border-color: #8b6a9a !important;
+  color: #f3e9f8;
+}
+
+html[data-theme="dark"] .welcome-highlights,
+html[data-theme="dark"] .welcome-how,
+html[data-theme="dark"] .welcome-footer {
+  background: #1a1024 !important;
+  border-color: #4a3558 !important;
+  color: #d9c8e4;
+}
+
+html[data-theme="dark"] .welcome-feature,
+html[data-theme="dark"] .welcome-how-steps li,
+html[data-theme="dark"] .sw-settings-group,
+html[data-theme="dark"] .sw-settings-option,
+html[data-theme="dark"] .sw-settings-model-preview {
+  background: #24162f !important;
+  border-color: #6b4d7a !important;
+  color: #f3e9f8;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .welcome-title,
+html[data-theme="dark"] .welcome-section-heading h2,
+html[data-theme="dark"] .welcome-feature h3,
+html[data-theme="dark"] .welcome-how-steps strong,
+html[data-theme="dark"] .sw-settings-title h1,
+html[data-theme="dark"] .sw-settings-group h2,
+html[data-theme="dark"] .sw-settings-option-copy strong,
+html[data-theme="dark"] .sw-auth-card h1 {
+  color: #f8eefc !important;
+}
+
+html[data-theme="dark"] .welcome-description,
+html[data-theme="dark"] .welcome-how-intro,
+html[data-theme="dark"] .welcome-feature p,
+html[data-theme="dark"] .welcome-how-steps span,
+html[data-theme="dark"] .sw-settings-title p,
+html[data-theme="dark"] .sw-settings-option-copy small,
+html[data-theme="dark"] .sw-settings-model-copy,
+html[data-theme="dark"] .sw-auth-card > p,
+html[data-theme="dark"] .sw-auth-hint,
+html[data-theme="dark"] .sw-auth-divider {
+  color: #cbb6d8 !important;
+}
+
+html[data-theme="dark"] .sw-settings-back,
+html[data-theme="dark"] .sw-settings-action,
+html[data-theme="dark"] .sw-settings-toggle,
+html[data-theme="dark"] .sw-settings-segment button,
+html[data-theme="dark"] .sw-auth-submit,
+html[data-theme="dark"] .welcome-start,
+html[data-theme="dark"] .welcome-nav-signin {
+  background: #3a2448 !important;
+  border-color: #c9a0d8 !important;
+  color: #f8eefc !important;
+  box-shadow: 0 4px 0 #100818;
+}
+
+html[data-theme="dark"] .sw-settings-segment button.is-active,
+html[data-theme="dark"] .sw-settings-toggle.is-on {
+  background: #6b3d82 !important;
+  border-color: #e2b7f0 !important;
+}
+
+html[data-theme="dark"] .sw-settings-theme-option {
+  border-color: #d4a017 !important;
+  background: linear-gradient(145deg, #3a2a12 0%, #2a1c28 100%) !important;
+}
+
+html[data-theme="dark"] .sw-auth-form input,
+html[data-theme="dark"] .sw-settings-inline input {
+  background: #1a1024 !important;
+  border-color: #6b4d7a !important;
+  color: #f3e9f8 !important;
+}
+
+html[data-theme="dark"] .sw-auth-google {
+  background: #1f1f1f !important;
+  border-color: #e8eaed !important;
+  color: #e8eaed !important;
+  box-shadow: 0 4px 0 #000;
+}
+
+html[data-theme="dark"] .sw-auth-links a,
+html[data-theme="dark"] .sw-auth-back,
+html[data-theme="dark"] .sw-breadcrumb a,
+html[data-theme="dark"] .sw-breadcrumb li,
+html[data-theme="dark"] .sw-breadcrumb [aria-current="page"] {
+  color: #e2c7f2 !important;
+}
+
+html[data-theme="dark"] .sw-home-model-hint {
+  background: rgba(26, 16, 36, 0.94) !important;
+  border-color: #c9a0d8 !important;
+  color: #f3e9f8 !important;
+}
+
+html[data-theme="dark"] .sw-hud,
+html[data-theme="dark"] .sw-notifications-panel,
+html[data-theme="dark"] .sw-friends-panel,
+html[data-theme="dark"] .sw-together-dialog {
+  background: rgba(26, 16, 36, 0.96) !important;
+  border-color: #8b6a9a !important;
+  color: #f3e9f8;
+}
+
+html[data-theme="dark"] .sw-space-drawer,
+html[data-theme="dark"] .sw-space-quiz-modal,
+html[data-theme="dark"] .sw-space-summary-source-modal,
+html[data-theme="dark"] .sw-space-summary-modal,
+html[data-theme="dark"] .sw-space-preview-modal,
+html[data-theme="dark"] .sw-space-confirm-modal,
+html[data-theme="dark"] .sw-space-ask-modal,
+html[data-theme="dark"] .sr-timer-modal {
+  background: #24162f !important;
+  border-color: #8b6a9a !important;
+  color: #f3e9f8;
+}

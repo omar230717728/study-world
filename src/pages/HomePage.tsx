@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Bell, Settings, Coins, Coffee, CheckCheck, X, Users, UserPlus, Search, Check, Heart, Mail } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { isEmailConfirmed } from "../lib/authGuards";
 import { UndoToast, type UndoToastState } from "../components/UndoToast";
 import { ModalFocusRoot } from "../components/ModalFocusRoot";
 import { usePreferences } from "../components/PreferencesProvider";
@@ -85,6 +86,11 @@ export default function HomePage() {
         const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (!active) return;
         if (authError || !user) { navigate("/", { replace: true }); return; }
+        if (!isEmailConfirmed(user)) {
+          await supabase.auth.signOut();
+          navigate("/login", { replace: true });
+          return;
+        }
         setUserId(user.id);
         const { data, error: profileError } = await supabase
           .from("profiles").select("nickname, avatar_id").eq("id", user.id).maybeSingle();

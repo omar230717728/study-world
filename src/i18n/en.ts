@@ -53,6 +53,18 @@ export const en = {
   authGenericError: "Could not complete sign-in. Check your email and password, then try again.",
   authEmailDisabled:
     "Email sign-in is not available on this project yet. Ask the project owner to enable the Email provider in Supabase Authentication.",
+  authEmailNotConfirmed:
+    "Confirm your email before entering Study World. Open the link we sent, then sign in.",
+  authConfirmEmailSent:
+    "Account created. Check your email and confirm the link before signing in. You will not enter the world until the account is confirmed.",
+  authAccountCreatedSignIn:
+    "Account created. Please sign in. For stronger security, turn on Confirm email in Supabase Authentication.",
+  authGoogleCta: "Continue with Google",
+  authGoogleDisabled:
+    "Google sign-in is not enabled yet. Ask the project owner to enable the Google provider in Supabase Authentication, or use email after confirming your account.",
+  authOrEmail: "or use email",
+  authSignupConfirmHint: "After signup you must confirm your email (or use Google) before entering the world.",
+  authCallbackHint: "Finishing sign-in…",
 
   characterTitle: "Choose your character",
   characterSubtitle: "Your adventure begins here",
@@ -81,6 +93,10 @@ export const en = {
   settingsSounds: "Study sounds",
   settingsSoundsDetail: "Play soft feedback for rewards when the browser allows it",
   settingsAppearance: "Appearance & Accessibility",
+  settingsTheme: "Dark mode",
+  settingsThemeDetail: "Switch Study World chrome between light and dark",
+  settingsThemeLight: "Light",
+  settingsThemeDark: "Dark",
   settingsTextSize: "Text size",
   settingsTextSizeDetail: "Make labels and reading text easier to see",
   settingsTextNormal: "Normal",
