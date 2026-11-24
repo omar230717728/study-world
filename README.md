@@ -16,7 +16,7 @@ Each class-room owner adds their own Gemini API key inside that room. It is chec
 
 ### Requirements
 
-- Node.js and npm
+- **Node.js 22+** and npm (Vite 8 needs a current Node; Node 20.13 can fail to start)
 - Access to the team's Supabase project
 - A Gemini API key for each room owner who wants to use AI tools
 
