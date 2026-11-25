@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Check, ClipboardList, Plus, Trash2, UserPlus, X } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { requireWorldUser } from "../lib/worldAccess";
 import { usePreferences } from "../components/PreferencesProvider";
 import { useT } from "../i18n";
 import { ModalFocusRoot } from "../components/ModalFocusRoot";
@@ -51,6 +52,7 @@ export default function ProjectsPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [inviteBusy, setInviteBusy] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteFriendId, setInviteFriendId] = useState("");
   const [assignmentChoices, setAssignmentChoices] = useState<Record<string, { userId: string; estimate: string }>>({});
   const [estimateEdits, setEstimateEdits] = useState<Record<string, string>>({});
@@ -67,8 +69,8 @@ export default function ProjectsPage() {
   const load = useCallback(async (showSpinner = true) => {
     if (showSpinner) setLoading(true);
     setError("");
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) { navigate("/", { replace: true }); return; }
+    const user = await requireWorldUser(navigate);
+    if (!user) return;
     setUserId(user.id);
     if (!projectId) {
       const { data, error: fetchError } = await supabase.from("project_rooms").select("*").order("created_at", { ascending: false });
@@ -104,6 +106,11 @@ export default function ProjectsPage() {
   }, [navigate, projectId]);
 
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    setInviteOpen(false);
+    setInviteFriendId("");
+  }, [projectId]);
 
   useEffect(() => {
     if (!projectId) return;
@@ -152,7 +159,7 @@ export default function ProjectsPage() {
 
   async function sendProjectInvite() {
     if (!projectId || !inviteFriendId || inviteBusy) {
-      if (!inviteFriendId) setError("Choose a friend first, then press Invite.");
+      if (!inviteFriendId) setError("Choose a friend from the list, then press Invite.");
       return;
     }
     setInviteBusy(true); setError(""); setNotice("");
@@ -169,11 +176,62 @@ export default function ProjectsPage() {
   }
 
   async function createProject(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (busy) return;
-    setBusy(true); setError("");
-    const { data, error: createError } = await supabase.rpc("create_project_room", { p_name: projectName.trim(), p_brief: brief.trim(), p_due_date: dueDate || null });
-    if (createError || !data) { setError(createError?.message ?? "Project could not be created."); setBusy(false); return; }
-    navigate(`/projects/${data}`);
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    const name = projectName.trim();
+    const request = supabase.rpc("create_project_room", {
+      p_name: name,
+      p_brief: brief.trim(),
+      p_due_date: dueDate || null,
+    });
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const { data, error: createError } = await Promise.race([
+        request,
+        new Promise<never>((_, reject) => {
+          timeoutId = setTimeout(() => {
+            reject(new Error("Create timed out. If the project appears in the list, open it from there."));
+          }, 15_000);
+        }),
+      ]);
+      if (createError) throw new Error(createError.message);
+      const newId = typeof data === "string" ? data : data != null ? String(data) : "";
+      if (!newId) throw new Error("Project could not be created.");
+      setShowCreate(false);
+      setProjectName("");
+      setBrief("");
+      setDueDate("");
+      navigate(`/projects/${newId}`);
+    } catch (createFailure) {
+      // RPC may have committed before the client saw a response — recover by name.
+      const { data: existing } = await supabase
+        .from("project_rooms")
+        .select("id")
+        .eq("name", name)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (existing?.id) {
+        setShowCreate(false);
+        setProjectName("");
+        setBrief("");
+        setDueDate("");
+        navigate(`/projects/${existing.id}`);
+        return;
+      }
+      setError(createFailure instanceof Error ? createFailure.message : "Project could not be created.");
+      void Promise.resolve(request).then(({ data: lateData, error: lateError }) => {
+        if (!lateError && lateData) {
+          const lateId = typeof lateData === "string" ? lateData : String(lateData);
+          navigate(`/projects/${lateId}`);
+        }
+      }).catch(() => undefined);
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+      setBusy(false);
+    }
   }
 
   async function deleteProjectConfirmed() {
@@ -324,7 +382,75 @@ export default function ProjectsPage() {
     {error && <p className="sw-project-error" role="alert">{error}</p>}{notice && <p className="sw-project-notice" role="status">{notice}</p>}
     <div className="sw-project-members"><div><h2>Team</h2><p>{members.length} {members.length === 1 ? "member" : "members"}</p></div>
       <div className="sw-project-member-list">{members.map(member => <span className="sw-project-member" key={member.user_id}><img src={`/assets/avatars/portrait-${member.avatar_id}.png`} alt=""/><strong>{member.user_id === userId ? `${member.nickname} (you)` : member.nickname}</strong>{member.role === "lead" && <small>Owner</small>}</span>)}</div>
-      {lead && <div className="sw-project-invite"><select aria-label="Choose a friend to invite" value={inviteFriendId} onChange={event => { setInviteFriendId(event.target.value); setError(""); }}><option value="">Choose a friend…</option>{friendChoices.map(friend => <option key={friend.other_user_id} value={friend.other_user_id}>{friend.nickname}</option>)}</select><button type="button" className="sw-project-secondary" disabled={inviteBusy || friendChoices.length === 0} onClick={() => void sendProjectInvite()}><UserPlus size={16}/>{inviteBusy ? "Sending…" : "Invite"}</button>{friendChoices.length === 0 && <small className="sw-project-no-friends">All current friends are already members, or no accepted friends were found.</small>}</div>}
+      {lead && !inviteOpen && (
+        <button
+          type="button"
+          className="sw-project-secondary"
+          onClick={() => { setInviteOpen(true); setError(""); }}
+        >
+          <UserPlus size={16} aria-hidden="true" />
+          Invite friends
+        </button>
+      )}
+      {lead && inviteOpen && (
+        friendChoices.length > 0 ? (
+          <div className="sw-project-invite">
+            <label className="sw-project-invite-label">
+              <span>Invite a friend</span>
+              <select
+                aria-label="Choose a friend to invite"
+                value={inviteFriendId}
+                onChange={(event) => {
+                  setInviteFriendId(event.target.value);
+                  setError("");
+                }}
+              >
+                <option value="">Choose a friend…</option>
+                {friendChoices.map((friend) => (
+                  <option key={friend.other_user_id} value={friend.other_user_id}>
+                    {friend.nickname}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="sw-project-primary sw-project-invite-btn"
+              disabled={inviteBusy || !inviteFriendId}
+              onClick={() => void sendProjectInvite()}
+            >
+              <UserPlus size={16} aria-hidden="true" />
+              {inviteBusy ? "Sending…" : "Invite"}
+            </button>
+            <button
+              type="button"
+              className="sw-project-secondary"
+              onClick={() => { setInviteOpen(false); setInviteFriendId(""); }}
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <div className="sw-project-invite-empty" role="status">
+            <p>No friends left to invite. Add friends from Home, then come back here.</p>
+            <button
+              type="button"
+              className="sw-project-secondary"
+              onClick={() => navigate("/home?panel=friends")}
+            >
+              <UserPlus size={16} aria-hidden="true" />
+              Find friends
+            </button>
+            <button
+              type="button"
+              className="sw-project-text-button"
+              onClick={() => setInviteOpen(false)}
+            >
+              Close
+            </button>
+          </div>
+        )
+      )}
     </div>
     <section className="sw-project-work"><div className="sw-project-section-heading"><div><span className="sw-project-eyebrow">✦ SHARED PLAN ✦</span><h2>Work cards</h2></div><span>{tasks.length} {tasks.length === 1 ? "task" : "tasks"}</span></div>
       <p className="sw-project-flow-note">Each task moves in order: everyone estimates → owner reviews votes and assigns one member → assignee works → owner reviews.</p>

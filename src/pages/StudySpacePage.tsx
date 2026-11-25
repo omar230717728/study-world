@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, BookOpen, FileText, Sparkles, CircleHelp, Clock3, Pencil, Play, Pause, RotateCcw, Users, UserPlus, X, Check, Upload, Eye, Download, Trash2, MessageCircle, PanelRightOpen, Coffee } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
+import { requireWorldUser } from "../lib/worldAccess";
 import StudySpaceChat from "../components/StudySpaceChat";
 import StudySpaceAskDialog from "../components/StudySpaceAskDialog";
 import { FocusModeBanner } from "../components/FocusModeBanner";
@@ -218,8 +219,10 @@ export default function StudySpacePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [mySeat, setMySeat] = useState<number | null>(null);
+  const mySeatRef = useRef<number | null>(null);
   const [publishedSeat, setPublishedSeat] = useState<number | null>(null);
   const [seatBusy, setSeatBusy] = useState(false);
+  const seatBusyRef = useRef(false);
   const [seatActionError, setSeatActionError] = useState("");
   const [timerMinutes, setTimerMinutes] = useState(() => loadPreferences().defaultTimerMinutes || DEFAULT_STUDY_MINUTES);
   const [confirmRemoveAiKey, setConfirmRemoveAiKey] = useState(false);
@@ -307,9 +310,8 @@ export default function StudySpacePage() {
         setLoading(false);
         return;
       }
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (!active) return;
-      if (authError || !user) { navigate("/", { replace: true }); return; }
+      const user = await requireWorldUser(navigate);
+      if (!active || !user) return;
       const { data: profile, error: profileError } = await supabase.from("profiles")
         .select("nickname, avatar_id").eq("id", user.id).maybeSingle();
       if (!active) return;
@@ -475,36 +477,83 @@ export default function StudySpacePage() {
     return () => { disposed = true; window.clearInterval(interval); };
   }, [timerRunning]);
 
+  const loadSeats = useCallback(async () => {
+    if (!space || !userId) return;
+    const { data, error: seatsError } = await supabase.rpc("get_study_space_seats", {
+      p_space_id: space.id,
+    });
+    if (seatsError) {
+      setSeatActionError(seatsError.message);
+      return;
+    }
+    const rows = (data ?? []) as RoomPerson[];
+    setPeople(
+      rows.map(row => ({
+        user_id: row.user_id,
+        nickname: row.nickname,
+        avatar_id: Number(row.avatar_id),
+        seat_number: row.seat_number == null ? null : Number(row.seat_number),
+      }))
+    );
+    // Keep local seat in sync unless a click is in flight.
+    if (!seatBusyRef.current) {
+      const mine = rows.find(row => row.user_id === userId);
+      const serverSeat = mine?.seat_number == null ? null : Number(mine.seat_number);
+      mySeatRef.current = serverSeat;
+      setMySeat(serverSeat);
+      setPublishedSeat(serverSeat);
+    }
+  }, [space, userId]);
+
   useEffect(() => {
     if (!space || !userId || !myProfile) return;
+    void loadSeats();
+
     const channel = supabase.channel(`study-space:${space.id}`, {
       config: { private: true, presence: { key: userId } },
     });
-    channel.on("presence", { event: "sync" }, () => {
-      const state = channel.presenceState();
-      const attendees = Object.values(state).flatMap(entries =>
-        entries.map(entry => entry as unknown as RoomPerson)
-      );
-      const uniqueAttendees = [...new Map(attendees.map(person => [person.user_id, person])).values()]
-        .filter(person => person.user_id && person.nickname && Number.isInteger(person.avatar_id));
-      setPeople(uniqueAttendees);
-    }).subscribe(async status => {
-      setPresenceStatus(status === "SUBSCRIBED" ? "connected" : status.toLowerCase());
-      if (status === "SUBSCRIBED") {
-        try {
-          channelRef.current = channel;
-          const trackStatus = await channel.track({ user_id: userId, ...myProfile, seat_number: null });
-          if (trackStatus !== "ok") setPresenceStatus("reconnecting");
-        } catch {
-          setPresenceStatus("reconnecting");
+    channel
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "study_space_members",
+          filter: `space_id=eq.${space.id}`,
+        },
+        () => {
+          void loadSeats();
         }
-      }
-    });
+      )
+      .subscribe(async status => {
+        setPresenceStatus(status === "SUBSCRIBED" ? "connected" : status.toLowerCase());
+        if (status === "SUBSCRIBED") {
+          try {
+            channelRef.current = channel;
+            const seatToPublish = mySeatRef.current;
+            const trackStatus = await channel.track({
+              user_id: userId,
+              ...myProfile,
+              seat_number: seatToPublish ?? 0,
+            });
+            if (trackStatus === "ok") setPublishedSeat(seatToPublish);
+            else setPresenceStatus("reconnecting");
+          } catch {
+            setPresenceStatus("reconnecting");
+          }
+        }
+      });
+
+    const poll = window.setInterval(() => {
+      void loadSeats();
+    }, 4000);
+
     return () => {
+      window.clearInterval(poll);
       channelRef.current = null;
       void supabase.removeChannel(channel);
     };
-  }, [space, userId, myProfile]);
+  }, [space, userId, myProfile, loadSeats]);
 
   const loadResources = useCallback(async () => {
     if (!space) return;
@@ -1028,52 +1077,85 @@ export default function StudySpacePage() {
   }
 
   async function chooseSeat(seatNumber: number | null) {
-    if (seatBusy || focusBusy) return;
+    if (seatBusy || focusBusy || !space || !userId || !myProfile) return;
     const occupant = seatNumber === null
       ? undefined
-      : people.find(person => person.seat_number === seatNumber && person.user_id !== userId);
+      : people.find(person =>
+        Number(person.seat_number) === seatNumber
+        && person.user_id !== userId
+      );
     if (occupant) {
       setSeatActionError("That desk is being used by a classmate. Choose another one.");
       return;
     }
     setSeatActionError("");
 
+    // Only stop a live study segment when leaving/moving during focus.
     if (focusTokenRef.current) {
       setFocusBusy(true);
       const saved = await stopFocusSegment();
       setFocusBusy(false);
-      if (!saved) return;
-    }
-
-    // Desk picking is a local preview. Only clear shared presence if this user
-    // had already published a desk by starting a study session.
-    if (publishedSeat !== null) {
-      const channel = channelRef.current;
-      if (!userId || !myProfile || !channel || presenceStatus !== "connected") {
-        setSeatActionError("Reconnecting to the room. Your shared desk is still occupied for now.");
+      if (!saved) {
+        setSeatActionError("Could not save your study time before changing desks. Try again.");
         return;
-      }
-      setSeatBusy(true);
-      try {
-        const result = await channel.track({ user_id: userId, ...myProfile, seat_number: null });
-        if (result !== "ok") throw new Error("Could not release your shared desk. Please try again.");
-        setPublishedSeat(null);
-      } catch (seatError) {
-        setSeatActionError(seatError instanceof Error ? seatError.message : "Could not update your shared desk.");
-        return;
-      } finally {
-        setSeatBusy(false);
       }
     }
 
+    const previousSeat = mySeat;
+    seatBusyRef.current = true;
+    setSeatBusy(true);
+    mySeatRef.current = seatNumber;
     setMySeat(seatNumber);
+    setPublishedSeat(seatNumber);
     setTimerRunning(false);
+
+    try {
+      if (seatNumber === null) {
+        const { error: standError } = await supabase.rpc("stand_from_study_space_seat", {
+          p_space_id: space.id,
+        });
+        if (standError) throw standError;
+      } else {
+        const { data: taken, error: takeError } = await supabase.rpc("take_study_space_seat", {
+          p_space_id: space.id,
+          p_seat_number: seatNumber,
+        });
+        if (takeError) throw takeError;
+        const confirmed = Number(taken);
+        if (!Number.isInteger(confirmed) || confirmed < 1) {
+          throw new Error("Could not confirm that desk. Please try again.");
+        }
+        mySeatRef.current = confirmed;
+        setMySeat(confirmed);
+        setPublishedSeat(confirmed);
+      }
+
+      // Best-effort presence publish so the "here now" list stays live.
+      const channel = channelRef.current;
+      if (channel) {
+        void channel.track({
+          user_id: userId,
+          ...myProfile,
+          seat_number: mySeatRef.current ?? 0,
+        });
+      }
+      seatBusyRef.current = false;
+      await loadSeats();
+    } catch (seatError) {
+      mySeatRef.current = previousSeat;
+      setMySeat(previousSeat);
+      setPublishedSeat(previousSeat);
+      setSeatActionError(seatError instanceof Error ? seatError.message : "Could not update your shared desk.");
+    } finally {
+      seatBusyRef.current = false;
+      setSeatBusy(false);
+    }
   }
 
   async function startStudying() {
     if (timerMode !== "study" || mySeat === null || secondsLeft === 0 || seatBusy || focusBusy || !space) return;
-    if (presenceStatus !== "connected" || !userId || !myProfile || !channelRef.current) {
-      setSeatActionError("Connecting to the room. Try starting again in a moment.");
+    if (!userId || !myProfile) {
+      setSeatActionError("Sign in again to start studying.");
       return;
     }
     const occupant = people.find(person => person.seat_number === mySeat && person.user_id !== userId);
@@ -1096,10 +1178,13 @@ export default function StudySpacePage() {
       focusTokenRef.current = token;
       saveFocusToken(token);
 
-      if (publishedSeat !== mySeat) {
-        const result = await channelRef.current.track({ user_id: userId, ...myProfile, seat_number: mySeat });
-        if (result !== "ok") throw new Error("Could not share your desk with the room. Please try again.");
-        setPublishedSeat(mySeat);
+      if (channelRef.current && publishedSeat !== mySeat) {
+        const result = await channelRef.current.track({
+          user_id: userId,
+          ...myProfile,
+          seat_number: mySeat ?? 0,
+        });
+        if (result === "ok") setPublishedSeat(mySeat);
       }
       if (!focusSessionActive) {
         focusSessionRewardsRef.current = EMPTY_FOCUS_REWARDS;
@@ -1217,10 +1302,10 @@ export default function StudySpacePage() {
     navigate("/rooms");
   }
 
-  const seatCount = Math.max(3, Math.min(MAX_SEATS, people.length));
-  // Keep the original room art prominent; each desk includes its seated avatar.
-  const deskWidth = Math.max(10, 18 - Math.max(0, people.length - 1) * 1.5);
-  // Seat choice is local until the user starts studying and shares it.
+  const seatedCount = people.filter(person => Number(person.seat_number) > 0).length;
+  const seatCount = Math.max(3, Math.min(MAX_SEATS, Math.max(people.length, seatedCount)));
+  // Three desks stay evenly sized in the center; denser rooms shrink gradually.
+  const deskWidth = seatCount <= 3 ? 30 : Math.max(12, 22 - Math.max(0, people.length - 3) * 1.2);
   const selectedSeat = mySeat;
   const selectedResource = resources.find(resource => resource.id === selectedResourceId) ?? null;
   const pickedExistingSummary = summaries.find(summary => summary.resource_id === summarySourceResourceId) ?? null;
@@ -1267,10 +1352,12 @@ export default function StudySpacePage() {
                     <RotateCcw size={15} />
                   </button>
                 </div>
-                <div className="sw-space-online"><Users size={17} aria-hidden="true" /> {people.length} here</div>
-                <button type="button" className="sw-space-invite-trigger" onClick={() => void openInviteModal()}>
-                  <UserPlus size={16} aria-hidden="true" /> {t("inviteFriends")}
-                </button>
+                <div className="sw-space-hud-right">
+                  <div className="sw-space-online"><Users size={17} aria-hidden="true" /> {people.length} here</div>
+                  <button type="button" className="sw-space-invite-trigger" onClick={() => void openInviteModal()}>
+                    <UserPlus size={16} aria-hidden="true" /> {t("inviteFriends")}
+                  </button>
+                </div>
                 <button type="button" className="sw-space-panel-toggle" onClick={() => setStudyPanelOpen(open => !open)}
                   aria-expanded={studyPanelOpen} aria-controls="sw-space-room-panel">
                   <PanelRightOpen size={17} aria-hidden="true" />
@@ -1294,28 +1381,34 @@ export default function StudySpacePage() {
                 aria-label={`${seatCount} desks, ${people.length} people currently in the room`}>
                 {Array.from({ length: seatCount }, (_, index) => {
                   const seatNumber = index + 1;
-                  const occupant = people.find(person => person.seat_number === seatNumber);
-                  const isMine = mySeat === seatNumber || occupant?.user_id === userId;
-                  const canSelect = !occupant || occupant.user_id === userId;
+                  const rawOccupant = people.find(person =>
+                    Number(person.seat_number) === seatNumber
+                  );
+                  // Ignore stale self-presence once we've stood up or moved away.
+                  const occupant =
+                    rawOccupant?.user_id === userId && mySeat !== seatNumber
+                      ? undefined
+                      : rawOccupant;
+                  const isMine = mySeat === seatNumber;
+                  const takenByOther = Boolean(occupant && occupant.user_id !== userId);
                   const image = isMine
                     ? `/assets/study-room/avatar-${myProfile?.avatar_id ?? 1}-sitting.png`
                     : occupant
                       ? `/assets/study-room/avatar-${occupant.avatar_id}-sitting.png`
-                      : "/assets/study-room/desk-empty.png";
+                      : "/assets/study-room/desk-empty.png?v=3";
                   return (
                     <div className={`sw-space-desk${isMine ? " sw-space-desk-mine" : ""}`} key={seatNumber}>
                       <button type="button" className="sw-space-desk-button"
                         onClick={() => {
-                          if (!isMine) {
-                            void chooseSeat(seatNumber);
-                          } else if (timerRunning) {
-                            setShowLeaveSeatConfirm(true);
-                          } else {
-                            void chooseSeat(null);
+                          if (isMine) {
+                            if (timerRunning) setShowLeaveSeatConfirm(true);
+                            else void chooseSeat(null);
+                            return;
                           }
+                          void chooseSeat(seatNumber);
                         }}
-                        disabled={seatBusy || !canSelect || (timerRunning && !isMine)}
-                        aria-label={isMine ? "Leave your desk" : occupant ? `Desk occupied by ${occupant.nickname}` : `Take desk ${seatNumber}`}>
+                        disabled={seatBusy || takenByOther}
+                        aria-label={isMine ? "Leave your desk" : takenByOther ? `Desk occupied by ${occupant?.nickname}` : `Take desk ${seatNumber}`}>
                         <span className="sw-space-desk-art"><img src={image} alt="" draggable={false} /></span>
                         <span className={`sw-space-desk-label${isMine ? " sw-space-desk-label-mine" : ""}`}>
                           {isMine ? `${myProfile?.nickname ?? "You"} (you)` : occupant ? occupant.nickname : "+ Take Seat"}
@@ -1325,40 +1418,63 @@ export default function StudySpacePage() {
                   );
                 })}
               </div>
-              <div className="sw-space-study-action">
+              <div className="sw-space-bottom-controls" aria-label="Study controls">
+                {seatActionError && <p className="sw-space-seat-error" role="alert">{seatActionError}</p>}
+                {focusNotice && <p className="sw-space-focus-notice" role="status">{focusNotice}</p>}
+
                 {selectedSeat === null ? (
-                  <p>Choose a desk to preview your seat.</p>
-                ) : timerMode === "break" ? (
-                  <p className="sw-space-studying-status">☕ Break time · your study progress is saved</p>
-                ) : timerRunning ? (
-                  <p className="sw-space-studying-status">✦ You’re studying · click your desk to leave ✦</p>
-                ) : secondsLeft === 0 ? (
-                  <p className="sw-space-studying-status">✦ Study session complete ✦</p>
+                  <p className="sw-space-bottom-hint">Choose a desk to sit and start studying.</p>
+                ) : secondsLeft === 0 && timerMode === "study" && !timerRunning ? (
+                  <div className="sw-space-bottom-row">
+                    <p className="sw-space-studying-status">✦ Study session complete ✦</p>
+                    {focusSessionActive && (
+                      <button type="button" className="sw-space-finish-action" onClick={() => void finishFocusSession()} disabled={focusBusy}>
+                        <Check size={18} aria-hidden="true" /> Finish session
+                      </button>
+                    )}
+                  </div>
+                ) : focusSessionActive ? (
+                  <div className="sw-space-bottom-row">
+                    {timerMode === "break" ? (
+                      <p className="sw-space-studying-status">☕ Break time · progress saved</p>
+                    ) : timerRunning ? (
+                      <p className="sw-space-studying-status">✦ Studying · click your desk to leave ✦</p>
+                    ) : (
+                      <p className="sw-space-studying-status">Ⅱ Paused · continue when ready</p>
+                    )}
+                    <div className="sw-space-session-actions" aria-label="Study session actions">
+                      {timerMode === "break" ? (
+                        <button type="button" className="sw-space-break-action" onClick={endStudyBreak} disabled={focusBusy}>
+                          <Play size={18} aria-hidden="true" /> End break
+                        </button>
+                      ) : timerRunning ? (
+                        <button type="button" className="sw-space-break-action" onClick={() => void takeStudyBreak()} disabled={focusBusy}>
+                          <Coffee size={18} aria-hidden="true" /> Take a 5-minute break
+                        </button>
+                      ) : (
+                        <button type="button" className="sw-space-start-study" onClick={() => void startStudying()} disabled={seatBusy || focusBusy}>
+                          <Play size={18} aria-hidden="true" /> Continue Studying
+                        </button>
+                      )}
+                      <button type="button" className="sw-space-finish-action" onClick={() => void finishFocusSession()} disabled={focusBusy}>
+                        <Check size={18} aria-hidden="true" /> Finish session
+                      </button>
+                    </div>
+                  </div>
                 ) : (
                   <button type="button" className="sw-space-start-study" onClick={() => void startStudying()}
-                    disabled={seatBusy || presenceStatus !== "connected"}>
+                    disabled={seatBusy || focusBusy}>
                     <Play size={17} aria-hidden="true" /> Start Studying
                   </button>
                 )}
               </div>
-              {focusSessionActive && <div className="sw-space-session-actions" aria-label="Study session actions">
-                {timerMode === "break" ? <button type="button" className="sw-space-break-action" onClick={endStudyBreak} disabled={focusBusy}>
-                  <Play size={15} aria-hidden="true" /> End break
-                </button> : <button type="button" className="sw-space-break-action" onClick={() => void takeStudyBreak()} disabled={focusBusy}>
-                  <Coffee size={15} aria-hidden="true" /> Take a 5-minute break
-                </button>}
-                <button type="button" className="sw-space-finish-action" onClick={() => void finishFocusSession()} disabled={focusBusy}>
-                  <Check size={15} aria-hidden="true" /> Finish session
-                </button>
-              </div>}
-              {seatActionError && <p className="sw-space-seat-error" role="alert">{seatActionError}</p>}
-              {focusNotice && <p className="sw-space-focus-notice" role="status">{focusNotice}</p>}
               <aside id="sw-space-room-panel" className="sw-space-drawer" aria-label={`${space.name} room panel`}
                 hidden={!studyPanelOpen}>
                 <header className="sw-space-drawer-heading">
                   <div><span className="sw-rooms-eyebrow">✦ ROOM WORKSPACE ✦</span><strong>{space.name}</strong></div>
                   <button type="button" onClick={() => setStudyPanelOpen(false)} aria-label="Close room panel"><X size={19} /></button>
                 </header>
+                <div className="sw-space-drawer-scroll">
                 {!timerRunning && !focusBannerDismissed && (
                   <FocusModeBanner locked onDismiss={() => setFocusBannerDismissed(true)} />
                 )}
@@ -1550,6 +1666,7 @@ export default function StudySpacePage() {
                     </div>
                   )}
                 </section>}
+                </div>
                 </div>
               </aside>
             </div>

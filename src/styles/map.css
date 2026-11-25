@@ -117,3 +117,59 @@
 @media (prefers-reduced-motion: reduce) {
   .sw-map-screen *, .sw-map-screen *::before, .sw-map-screen *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Dark mode — light chrome text; cards keep readable contrast */
+html[data-theme="dark"] .sw-map-eyebrow,
+html[data-theme="dark"] .sw-map-intro h1,
+html[data-theme="dark"] .sw-map-intro p,
+html[data-theme="dark"] .sw-map-loading,
+html[data-theme="dark"] .sw-map-empty,
+html[data-theme="dark"] .sw-map-empty strong,
+html[data-theme="dark"] .sw-map-empty span,
+html[data-theme="dark"] .sw-map-footer {
+  color: #fff4fb !important;
+  font-weight: 800 !important;
+}
+html[data-theme="dark"] .sw-map-intro p {
+  color: #f0dff8 !important;
+  font-size: 14px !important;
+}
+html[data-theme="dark"] .sw-map-back,
+html[data-theme="dark"] .sw-map-refresh {
+  background: #3a2448 !important;
+  border-color: #c9a0d8 !important;
+  color: #fff4fb !important;
+}
+html[data-theme="dark"] .sw-map-banner {
+  background: #2a1b36 !important;
+  border-color: #8b6a9a !important;
+}
+html[data-theme="dark"] .sw-map-banner strong,
+html[data-theme="dark"] .sw-map-banner small,
+html[data-theme="dark"] .sw-map-banner-count {
+  color: #fff4fb !important;
+}
+html[data-theme="dark"] .sw-map-banner small {
+  color: #f0dff8 !important;
+  font-size: 13px !important;
+}
+html[data-theme="dark"] .sw-map-learner,
+html[data-theme="dark"] .sw-map-my-place {
+  background: #2a1b36 !important;
+  border-color: #8b6a9a !important;
+  color: #fff4fb !important;
+}
+html[data-theme="dark"] .sw-map-learner-info strong,
+html[data-theme="dark"] .sw-map-learner-info > small,
+html[data-theme="dark"] .sw-map-rank,
+html[data-theme="dark"] .sw-map-xp,
+html[data-theme="dark"] .sw-map-xp strong,
+html[data-theme="dark"] .sw-map-my-place-label,
+html[data-theme="dark"] .sw-map-my-place-rank {
+  color: #fff4fb !important;
+}
+html[data-theme="dark"] .sw-map-screen .sw-breadcrumb a,
+html[data-theme="dark"] .sw-map-screen .sw-breadcrumb li,
+html[data-theme="dark"] .sw-map-screen .sw-breadcrumb [aria-current="page"] {
+  color: #f0dff8 !important;
+}

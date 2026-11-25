@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { authErrorMessage, isEmailConfirmed } from "../lib/authGuards";
@@ -12,6 +12,7 @@ function isValidEmail(value: string) {
 }
 
 export default function SignupPage() {
+  const navigate = useNavigate();
   const { preferences } = usePreferences();
   const t = useT(preferences.language);
   const [email, setEmail] = useState("");
@@ -88,13 +89,8 @@ export default function SignupPage() {
         setSuccess(t("authConfirmEmailSent"));
         return;
       }
-      // Auto-confirmed projects still get a session; do not skip confirmation UX.
-      // Sign out and ask them to confirm / sign in after enabling Confirm email in Supabase.
       if (data.user && isEmailConfirmed(data.user) && data.session) {
-        // If Supabase Confirm email is OFF, accounts are auto-confirmed.
-        // Still send them to login so the flow is explicit (no silent jump into the game).
-        await supabase.auth.signOut();
-        setSuccess(t("authAccountCreatedSignIn"));
+        navigate("/character", { replace: true });
         return;
       }
       setSuccess(t("authConfirmEmailSent"));

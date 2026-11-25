@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -8,6 +8,17 @@ import {
 import { supabase } from "./lib/supabase";
 import { PreferencesProvider } from "./components/PreferencesProvider";
 import { applyPreferencesToDocument } from "./lib/preferences";
+
+function UnknownRoute() {
+  const [to, setTo] = useState<string | null>(null);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => {
+      setTo(data.session ? "/home" : "/");
+    });
+  }, []);
+  if (!to) return null;
+  return <Navigate to={to} replace />;
+}
 
 import WelcomePage from "./pages/WelcomePage";
 import LoginPage from "./pages/LoginPage";
@@ -19,11 +30,11 @@ import StudyRoomPage from "./pages/StudyRoomPage";
 import RoomsPage from "./pages/RoomsPage";
 import StudySpacePage from "./pages/StudySpacePage";
 import ProgressPage from "./pages/ProgressPage";
+import "./styles/preferences.css";
 import SettingsPage from "./pages/SettingsPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import MapPage from "./pages/MapPage";
 import "./styles/contrast.css";
-import "./styles/preferences.css";
 
 function VisitTracker() {
   useEffect(() => {
@@ -76,7 +87,7 @@ export default function App() {
           <Route path="/map" element={<MapPage />} />
           <Route path="/friends" element={<Navigate to="/home?panel=friends" replace />} />
           <Route path="/profile" element={<Navigate to="/character" replace />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<UnknownRoute />} />
         </Routes>
       </BrowserRouter>
     </PreferencesProvider>

@@ -4,23 +4,41 @@
 .sw-progress-stats article,
 .sw-progress-week,
 .sw-progress-friends {
-  border-color: #81538f;
-  box-shadow: 0 4px 0 #563262;
+  border-color: #5a2d6e;
+  box-shadow: 0 4px 0 #3c204b;
 }
 .sw-progress-stat-icon {
-  border: 2px solid #80528f;
-  background: #e9dcf1;
-  color: #59346d;
+  border: 2px solid #5a2d6e;
+  background: #efe0f8;
+  color: #3c204b;
 }
+.sw-progress-title > span,
+.sw-progress-title p,
+.sw-progress-player-copy span,
+.sw-progress-xp small,
 .sw-progress-stats small,
 .sw-progress-stats p,
 .sw-progress-section-heading > div > p,
-.sw-progress-friends-empty { color: #705879; }
-.sw-progress-friends li { border: 2px solid #bd9ac8; }
+.sw-progress-bar-column small,
+.sw-progress-week-total,
+.sw-progress-friends-empty,
+.sw-progress-friends-empty span,
 .sw-progress-rank,
-.sw-progress-friend-level { color: #68477a; }
-.sw-progress-friends-empty { border-color: #9c73aa; }
-.sw-progress-week-total { border-top-color: #b78cc2; }
+.sw-progress-friend-level {
+  color: #1a0c24;
+  font-weight: 800;
+}
+.sw-progress-title h1,
+.sw-progress-player-copy strong,
+.sw-progress-stats strong,
+.sw-progress-section-heading h2,
+.sw-progress-friend-name,
+.sw-progress-friends-empty strong {
+  color: #1a0c24;
+}
+.sw-progress-friends li { border: 2px solid #5a2d6e; }
+.sw-progress-friends-empty { border-color: #5a2d6e; }
+.sw-progress-week-total { border-top-color: #c9b0d4; }
 .sw-progress-back:focus-visible,
 .sw-progress-refresh:focus-visible { outline: 3px solid #ffd56d; outline-offset: 3px; }
 
@@ -36,10 +54,13 @@
   color: #4e2b61;
 }
 .sw-space-quiz-modal,
-.sw-space-summary-modal,
-.sw-space-confirm-modal {
+.sw-space-summary-modal {
   border-color: #80518f;
   box-shadow: 0 8px 0 #281632, inset 0 0 0 2px #d9c0e1;
+}
+.sw-space-confirm-modal {
+  border-color: #5a2f6e;
+  box-shadow: 0 8px 0 #2d1438, 0 18px 40px #1a0c2440;
 }
 .sw-space-quiz-settings,
 .sw-space-quiz-result { border-color: #8b609b; }
@@ -87,11 +108,19 @@
 
 /* Home-screen friends and notifications panels */
 .sw-friends-tabs button,
-.sw-friend-item { border-width: 2px; border-color: #a777b1; }
-.sw-friend-item img { border: 2px solid #80528f; }
+.sw-friend-item { border-width: 2px; border-color: #5a2d6e; }
+.sw-friend-item img { border: 2px solid #5a2d6e; }
 .sw-friend-small-button,
-.sw-friend-response button { border: 2px solid #633b70; }
-.sw-friends-search { border-color: #80528f; }
+.sw-friend-response button { border: 2px solid #3c204b; }
+.sw-friends-search { border-color: #5a2d6e; }
+.sw-friends-empty,
+.sw-friends-search-label,
+.sw-friends-refresh,
+.sw-friend-state,
+.sw-friend-item strong {
+  color: #1a0c24;
+  font-weight: 800;
+}
 .sw-friends-tabs button:focus-visible,
 .sw-friend-small-button:focus-visible,
 .sw-friend-response button:focus-visible,

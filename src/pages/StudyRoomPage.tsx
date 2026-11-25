@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 
 import { supabase } from "../lib/supabase";
+import { requireWorldUser } from "../lib/worldAccess";
+import { loadPreferences } from "../lib/preferences";
 import RoomChat from "../components/RoomChat";
 import RoomVoice from "../components/RoomVoice";
 import { FocusModeBanner } from "../components/FocusModeBanner";
@@ -63,7 +65,7 @@ type NewChatMessage = {
   user_id: string;
 };
 
-const DEFAULT_TIME = 25 * 60;
+const DEFAULT_TIME = Math.max(1, loadPreferences().defaultTimerMinutes || 25) * 60;
 const BREAK_TIME = 5 * 60;
 const SEATS = [1, 2, 3];
 
@@ -109,6 +111,7 @@ export default function StudyRoomPage() {
   const [leavingRoom, setLeavingRoom] = useState(false);
 
   const mutationPending = useRef(false);
+  const mutationStartedAt = useRef(0);
   const refreshSequence = useRef(0);
   const pendingMemberRefresh = useRef(false);
   // Keep the chosen seat stable until the server confirms the move.
@@ -117,15 +120,33 @@ export default function StudyRoomPage() {
 
   function finishMemberMutation() {
     mutationPending.current = false;
+    mutationStartedAt.current = 0;
     if (pendingMemberRefresh.current) {
       pendingMemberRefresh.current = false;
     }
     void refreshMembersRef.current();
   }
 
+  function beginMemberMutation() {
+    mutationPending.current = true;
+    mutationStartedAt.current = Date.now();
+  }
+
+  function clearSeatLocks() {
+    mutationPending.current = false;
+    mutationStartedAt.current = 0;
+    pendingSeatConfirmation.current = null;
+    rewardPending.current = false;
+    setSeatBusy(false);
+    setRewardBusy(false);
+  }
+
   const [roomError, setRoomError] = useState("");
+  const [stuckPrivateRoomId, setStuckPrivateRoomId] = useState<number | null>(null);
+  const [joinRetryBusy, setJoinRetryBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [roomLookupKey, setRoomLookupKey] = useState(0);
 
   const [selectedSeat, setSelectedSeat] = useState<number | null>(null);
   const [showSeatActions, setShowSeatActions] = useState(false);
@@ -177,22 +198,13 @@ export default function StudyRoomPage() {
 
     async function loadProfile() {
       try {
-        const {
-          data: { user },
-          error: authError,
-        } = await supabase.auth.getUser();
-
-        if (!active) return;
-
-        if (authError || !user) {
-          navigate("/", { replace: true });
-          return;
-        }
+        const allowed = await requireWorldUser(navigate);
+        if (!active || !allowed) return;
 
         const { data, error: profileError } = await supabase
           .from("profiles")
           .select("nickname, avatar_id")
-          .eq("id", user.id)
+          .eq("id", allowed.id)
           .maybeSingle();
 
         if (!active) return;
@@ -205,7 +217,7 @@ export default function StudyRoomPage() {
         }
 
         setProfile(data);
-        setUserId(user.id);
+        setUserId(allowed.id);
       } catch (err) {
         if (active) {
           setError(
@@ -238,6 +250,7 @@ export default function StudyRoomPage() {
     async function findRoom() {
       setRoomId(null);
       setRoomError("");
+      setStuckPrivateRoomId(null);
       setMembers([]);
       setSelectedSeat(null);
       setIsPrivateRoom(false);
@@ -315,7 +328,10 @@ export default function StudyRoomPage() {
         return;
       }
       if (assignedRoom.is_private) {
-        setRoomError("You're already in a private Study Together room. Leave it before joining a public room.");
+        setStuckPrivateRoomId(assignedRoomId);
+        setRoomError(
+          "You're already in a private Study Together room. Open it, or leave it before joining a public room."
+        );
         return;
       }
 
@@ -330,7 +346,7 @@ export default function StudyRoomPage() {
     return () => {
       active = false;
     };
-  }, [userId, requestedRoomId, isPrivateLink]);
+  }, [userId, requestedRoomId, isPrivateLink, roomLookupKey]);
 
   // --------------------------------------------------
   // LOAD SEATS & STUDENT PROFILES
@@ -416,7 +432,25 @@ export default function StudyRoomPage() {
       )
       .subscribe();
 
+    // Polling backup so friends still appear if realtime drops after tab switches.
+    const poll = window.setInterval(() => {
+      void refreshMembers();
+    }, 3000);
+
+    // Watchdog: never leave sit/move permanently locked after a hung request/tab thrash.
+    const watchdog = window.setInterval(() => {
+      if (
+        mutationStartedAt.current > 0 &&
+        Date.now() - mutationStartedAt.current > 10_000
+      ) {
+        clearSeatLocks();
+        void refreshMembers();
+      }
+    }, 4000);
+
     return () => {
+      window.clearInterval(poll);
+      window.clearInterval(watchdog);
       void supabase.removeChannel(channel);
     };
   }, [roomId, refreshMembers]);
@@ -653,15 +687,16 @@ export default function StudyRoomPage() {
     const mine = members.find(
       (member) => member.user_id === userId
     );
+    const serverSeat =
+      mine?.seat_number == null ? null : Number(mine.seat_number);
 
-    // A realtime refresh may still contain the previous seat while a move is
-    // being saved. Never snap the avatar back to that stale position.
+    // Ignore stale member snapshots while a seat write is still confirming.
     if (pendingSeatConfirmation.current !== null) {
-      if (mine?.seat_number !== pendingSeatConfirmation.current) return;
+      if (serverSeat !== pendingSeatConfirmation.current) return;
       pendingSeatConfirmation.current = null;
     }
 
-    setSelectedSeat(mine?.seat_number ?? null);
+    setSelectedSeat(Number.isInteger(serverSeat) ? serverSeat : null);
     // Avoid overwriting the locally pending state while a reward RPC runs.
     if (!rewardPending.current) setStatus(mine?.status ?? "idle");
 
@@ -687,7 +722,7 @@ export default function StudyRoomPage() {
 
     const previousStatus = status;
 
-    mutationPending.current = true;
+    beginMemberMutation();
     setStatus(nextStatus);
     setRoomError("");
 
@@ -934,6 +969,7 @@ export default function StudyRoomPage() {
     if (
       mutationPending.current ||
       seatBusy ||
+      rewardBusy ||
       !userId ||
       roomId === null
     ) {
@@ -941,7 +977,7 @@ export default function StudyRoomPage() {
     }
 
     const occupant = members.find(
-      (member) => member.seat_number === seatNumber
+      (member) => Number(member.seat_number) === seatNumber
     );
 
     if (occupant && occupant.user_id !== userId) {
@@ -963,50 +999,56 @@ export default function StudyRoomPage() {
       return;
     }
 
-    if (status !== "idle") return;
-    // Private seats are assigned by the server when the host creates the room
-    // or an invited friend joins; never INSERT a private membership directly.
-    if (isPrivateRoom && selectedSeat === null) {
-      setRoomError("Join this private room from its invitation first.");
-      return;
-    }
-
     const previousSeat = selectedSeat;
+    const previousStatus = status;
+
     pendingSeatConfirmation.current = seatNumber;
-
-    mutationPending.current = true;
+    beginMemberMutation();
     setSeatBusy(true);
-
     setSelectedSeat(seatNumber);
     setShowSeatActions(false);
     setRoomError("");
+    setStatus("idle");
+    setRunning(false);
 
     try {
-      if (previousSeat !== null) {
-        const { error: moveError } = await supabase
-          .from("study_room_members")
-          .update({
-            seat_number: seatNumber,
-          })
-          .eq("user_id", userId)
-          .eq("room_id", roomId);
-
-        if (moveError) throw moveError;
-      } else {
-        const { error: insertError } = await supabase
-          .from("study_room_members")
-          .insert({
-            user_id: userId,
-            room_id: roomId,
-            seat_number: seatNumber,
-            status: "idle",
-          });
-
-        if (insertError) throw insertError;
+      // Finish an active study segment before moving so progress is not lost.
+      // Bound the wait so a hung RPC cannot permanently freeze desk clicks.
+      if (sessionActive.current) {
+        await Promise.race([
+          callStudyRpc("finish_study_session_for_progress", {
+            p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+          }),
+          new Promise((_, reject) => {
+            window.setTimeout(() => reject(new Error("Saving study time timed out. Try the desk again.")), 8000);
+          }),
+        ]);
+        sessionActive.current = false;
       }
+
+      const { data: taken, error: takeError } = await supabase.rpc(
+        "take_study_room_seat",
+        {
+          p_room_id: roomId,
+          p_seat_number: seatNumber,
+        }
+      );
+      if (takeError) throw takeError;
+
+      const row = Array.isArray(taken) ? taken[0] : taken;
+      const confirmedSeat = Number(row?.seat_number);
+      if (!SEATS.includes(confirmedSeat)) {
+        throw new Error("Could not confirm that desk. Please try again.");
+      }
+
+      // Trust the RPC write — don't leave confirmation locks that block later sits.
+      pendingSeatConfirmation.current = null;
+      setSelectedSeat(confirmedSeat);
+      setStatus("idle");
     } catch (err) {
       pendingSeatConfirmation.current = null;
       setSelectedSeat(previousSeat);
+      setStatus(previousStatus);
 
       setRoomError(
         err instanceof Error
@@ -1142,15 +1184,20 @@ export default function StudyRoomPage() {
     if (rewardPending.current) return false;
     rewardPending.current = true;
     setRewardBusy(true);
-    mutationPending.current = true;
+    beginMemberMutation();
     setSeatBusy(true);
     setRoomError("");
 
     try {
       if (sessionActive.current) {
-        const result = await callStudyRpc("finish_study_session_for_progress", {
-          p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
-        });
+        const result = await Promise.race([
+          callStudyRpc("finish_study_session_for_progress", {
+            p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+          }),
+          new Promise((_, reject) => {
+            window.setTimeout(() => reject(new Error("Saving study time timed out. Try leaving the desk again.")), 8000);
+          }),
+        ]);
         sessionActive.current = false;
         if (showRewards) {
           playStudyRewardSound();
@@ -1158,23 +1205,25 @@ export default function StudyRoomPage() {
         }
       }
 
-      // Use the database-owned leave operation instead of a direct DELETE,
-      // which can silently affect zero rows under row-level security.
-      const { error: leaveError } = await supabase.rpc("leave_study_room");
-      if (leaveError) throw leaveError;
+      // Stand up but stay in the room so the student can sit again.
+      const { error: standError } = await supabase.rpc("stand_from_study_seat");
+      if (standError) throw standError;
 
-      // Never claim the seat is free unless the database confirms it.
       const { data: remaining, error: verifyError } = await supabase
         .from("study_room_members")
-        .select("user_id")
+        .select("user_id, seat_number")
         .eq("user_id", userId)
         .eq("room_id", roomId)
         .maybeSingle();
       if (verifyError) throw verifyError;
-      if (remaining) {
+      if (!remaining) {
+        throw new Error("Could not keep you in the room after standing. Please rejoin.");
+      }
+      if (remaining.seat_number !== null && remaining.seat_number !== undefined) {
         throw new Error("Your seat is still reserved. Please try again.");
       }
 
+      pendingSeatConfirmation.current = null;
       setRunning(false);
       setStatus("idle");
       setSecondsLeft(studyDuration);
@@ -1193,13 +1242,11 @@ export default function StudyRoomPage() {
     }
   }
 
-  // Back must release the seat and save any active study rewards first.
+  // Back must fully leave the room (not just stand) and save study rewards first.
   async function handleBackToHome() {
     if (leavingRoom || rewardPending.current || mutationPending.current) return;
     setLeavingRoom(true);
     try {
-      // Users can view the room without occupying a seat.
-      // For a private room, membership is already assigned by the server.
       if (userId && roomId !== null) {
         const { data: membership, error: membershipError } = await supabase
           .from("study_room_members")
@@ -1209,8 +1256,18 @@ export default function StudyRoomPage() {
           .maybeSingle();
         if (membershipError) throw membershipError;
         if (membership) {
-          const left = await leaveSeat(false);
-          if (!left) return;
+          if (sessionActive.current) {
+            await callStudyRpc("finish_study_session_for_progress", {
+              p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+            });
+            sessionActive.current = false;
+          }
+          const { error: leaveError } = await supabase.rpc("leave_study_room");
+          if (leaveError) throw leaveError;
+          pendingSeatConfirmation.current = null;
+          setSelectedSeat(null);
+          setStatus("idle");
+          setRunning(false);
         }
       }
       navigate("/home");
@@ -1323,24 +1380,82 @@ export default function StudyRoomPage() {
     );
   }
 
+  if (roomId === null && !roomError) {
+    return (
+      <main className="sr-page">
+        <p className="sr-loading">✦ Finding a study seat…</p>
+      </main>
+    );
+  }
+
+  if (roomId === null && roomError) {
+    return (
+      <main className="sr-page">
+        <div className="sr-error" role="alert">
+          <p>{roomError}</p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
+            {stuckPrivateRoomId !== null && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/library?roomId=${stuckPrivateRoomId}`)}
+                >
+                  Open private room
+                </button>
+                <button
+                  type="button"
+                  disabled={joinRetryBusy}
+                  onClick={() => {
+                    void (async () => {
+                      setJoinRetryBusy(true);
+                      setRoomError("");
+                      try {
+                        const { error: leaveError } = await supabase.rpc("leave_study_room");
+                        if (leaveError) throw leaveError;
+                        setStuckPrivateRoomId(null);
+                        setRoomLookupKey((value) => value + 1);
+                      } catch (err) {
+                        setRoomError(
+                          err instanceof Error ? err.message : "Could not leave the private room."
+                        );
+                      } finally {
+                        setJoinRetryBusy(false);
+                      }
+                    })();
+                  }}
+                >
+                  {joinRetryBusy ? "Leaving…" : "Leave private room"}
+                </button>
+              </>
+            )}
+            <button type="button" onClick={() => navigate("/home")}>
+              {t("backToHome")}
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   // --------------------------------------------------
   // MAIN STUDY ROOM
   // --------------------------------------------------
 
   return (
     <main className="sr-page">
-      <div className="sr-breadcrumb-wrap">
-        <AppBreadcrumb
-          items={[
-            { label: t("crumbHome"), to: "/home" },
-            { label: isPrivateRoom ? t("studyTogetherLabel") : t("studyRoomPublicLabel") },
-          ]}
-        />
-      </div>
       <section
         className="sr-scene"
         aria-label={isPrivateRoom ? t("studyTogetherLabel") : t("studyRoomPublicLabel")}
       >
+        <div className="sr-breadcrumb-wrap">
+          <AppBreadcrumb
+            items={[
+              { label: t("crumbHome"), to: "/home" },
+              { label: isPrivateRoom ? t("studyTogetherLabel") : t("studyRoomPublicLabel") },
+            ]}
+          />
+        </div>
+
         {/* HEADER */}
 
         <header className="sr-header">
@@ -1349,9 +1464,10 @@ export default function StudyRoomPage() {
             className="sr-back"
             onClick={() => void handleBackToHome()}
             disabled={leavingRoom || rewardBusy || seatBusy}
+            aria-label={t("backToHome")}
           >
             <ArrowLeft size={18} />
-            <span>{leavingRoom ? t("leaving") : isPrivateRoom ? t("studyTogetherLabel") : t("studyRoomPublicLabel")}</span>
+            <span>{leavingRoom ? t("leaving") : t("backToHome")}</span>
           </button>
 
           {/* TIMER */}
@@ -1420,57 +1536,55 @@ export default function StudyRoomPage() {
             </button>
           </div>
 
-          {isPrivateRoom && (
-            <button type="button" className="sr-invite-button" onClick={openInviteModal}
-              aria-label={t("inviteFriends")}>
-              <UserPlus size={17} /> <span>{t("inviteFriends")}</span>
+          <div className="sr-header-right">
+            <div className="sr-online">
+              <Users size={16} />
+              <span>{members.length}/3</span>
+            </div>
+
+            {isPrivateRoom && (
+              <button type="button" className="sr-invite-button" onClick={openInviteModal}
+                aria-label={t("inviteFriends")}>
+                <UserPlus size={17} /> <span>{t("inviteFriends")}</span>
+              </button>
+            )}
+
+            {roomId !== null && userId && hasRoomMembership && (
+              <RoomVoice roomId={roomId} userId={userId} enabled />
+            )}
+
+            <button
+              type="button"
+              className="sr-chat-toggle"
+              onClick={toggleChat}
+              aria-label={
+                showChat
+                  ? "Close room chat"
+                  : hasUnreadMessages
+                    ? "Open room chat, new messages"
+                    : "Open room chat"
+              }
+              aria-expanded={showChat}
+            >
+              {showChat ? (
+                <X size={18} />
+              ) : (
+                <MessageCircle size={19} />
+              )}
+
+              <span>
+                {showChat ? t("close") : t("tabChat")}
+              </span>
+
+              {!showChat && hasUnreadMessages && (
+                <span
+                  className="sr-chat-notification"
+                  aria-hidden="true"
+                />
+              )}
             </button>
-          )}
-
-          {/* ONLINE STUDENTS */}
-
-          <div className="sr-online">
-            <Users size={16} />
-            <span>{members.length}/3</span>
           </div>
-
-          {roomId !== null && userId && hasRoomMembership && (
-            <RoomVoice roomId={roomId} userId={userId} enabled />
-          )}
         </header>
-
-        {/* CHAT BUTTON WITH RED NOTIFICATION DOT */}
-
-        <button
-          type="button"
-          className="sr-chat-toggle"
-          onClick={toggleChat}
-          aria-label={
-            showChat
-              ? "Close room chat"
-              : hasUnreadMessages
-                ? "Open room chat, new messages"
-                : "Open room chat"
-          }
-          aria-expanded={showChat}
-        >
-          {showChat ? (
-            <X size={18} />
-          ) : (
-            <MessageCircle size={19} />
-          )}
-
-          <span>
-            {showChat ? t("close") : t("tabChat")}
-          </span>
-
-          {!showChat && hasUnreadMessages && (
-            <span
-              className="sr-chat-notification"
-              aria-hidden="true"
-            />
-          )}
-        </button>
 
         {/* CHAT PANEL */}
 
@@ -1497,17 +1611,16 @@ export default function StudyRoomPage() {
           <div className="sr-desks">
             {SEATS.map((seatNumber) => {
               const serverOccupant = members.find(
-                (member) =>
-                  member.seat_number === seatNumber
+                (member) => Number(member.seat_number) === seatNumber
               );
 
-              // Stable local seat rendering:
-              // Never show your avatar at an old seat.
-
+              // Prefer the local seat choice so moves/stand feel instant.
+              // When standing (selectedSeat null), never keep a ghost avatar.
               const occupant =
                 selectedSeat === seatNumber &&
                 userId &&
-                roomId !== null
+                roomId !== null &&
+                profile
                   ? {
                       user_id: userId,
                       room_id: roomId,
@@ -1515,12 +1628,15 @@ export default function StudyRoomPage() {
                       status,
                       profile,
                     }
-                  : serverOccupant?.user_id === userId
+                  : selectedSeat === null && serverOccupant?.user_id === userId
                     ? undefined
-                    : serverOccupant;
+                    : serverOccupant?.user_id === userId &&
+                        selectedSeat !== null &&
+                        selectedSeat !== seatNumber
+                      ? undefined
+                      : serverOccupant;
 
-              const isMine =
-                occupant?.user_id === userId;
+              const isMine = selectedSeat === seatNumber;
 
               const occupantProfile = isMine
                 ? profile
@@ -1529,7 +1645,7 @@ export default function StudyRoomPage() {
               const image =
                 occupant && occupantProfile
                   ? `/assets/study-room/avatar-${occupantProfile.avatar_id}-sitting.png`
-                  : "/assets/study-room/desk-empty.png";
+                  : "/assets/study-room/desk-empty.png?v=3";
 
               const occupantStatus = isMine
                 ? status
@@ -1548,10 +1664,7 @@ export default function StudyRoomPage() {
                     onClick={() =>
                       chooseSeat(seatNumber)
                     }
-                    disabled={
-                      seatBusy ||
-                      (!occupant && status !== "idle")
-                    }
+                    disabled={seatBusy || rewardBusy}
                     aria-label={
                       isMine
                         ? "Open your seat options"

@@ -1,6 +1,6 @@
 
 /* Private Study Together invitations */
-.sr-invite-button { display:inline-flex; align-items:center; gap:7px; padding:10px 13px; border:3px solid #663878; border-radius:13px; background:#ffe2f0; color:#542c68; font:inherit; font-size:13px; font-weight:900; cursor:pointer; box-shadow:0 4px 0 #3c204b; white-space:nowrap; }
+.sr-invite-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 13px; border:3px solid #663878; border-radius:13px; background:#ffe2f0; color:#542c68; font:inherit; font-size:13px; font-weight:900; cursor:pointer; box-shadow:0 4px 0 #3c204b; white-space:nowrap; }
 .sr-invite-button:hover { background:#fff0f7; }
 .sr-invite-modal { position:relative; width:min(92vw,440px); max-height:85vh; overflow-y:auto; }
 .sr-invite-list { display:grid; gap:9px; max-height:270px; overflow-y:auto; margin:14px 0; }

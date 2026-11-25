@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Check, Crown, Mail, Medal, RefreshCw, Sparkles, Trophy, UserPlus, Users } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { requireWorldUser } from "../lib/worldAccess";
 import { usePreferences } from "../components/PreferencesProvider";
 import { AppBreadcrumb } from "../components/AppBreadcrumb";
 import { useT } from "../i18n";
@@ -37,11 +38,8 @@ export default function MapPage() {
   const loadLeaderboard = useCallback(async (showSpinner = false) => {
     if (showSpinner) setRefreshing(true);
     setError("");
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      navigate("/", { replace: true });
-      return;
-    }
+    const user = await requireWorldUser(navigate);
+    if (!user) return;
     const { data, error: loadError } = await supabase.rpc("get_global_learner_leaderboard");
     if (loadError) {
       setError(loadError.message.includes("get_global_learner_leaderboard")
@@ -110,7 +108,7 @@ export default function MapPage() {
                   {learner.friendship_status === "self" ? <span className="sw-map-state is-you-state">Your place</span>
                     : learner.friendship_status === "friends" ? <span className="sw-map-state is-friend"><Check size={14} /> Friends</span>
                       : learner.friendship_status === "pending_sent" ? <span className="sw-map-state is-pending">Pending</span>
-                      : learner.friendship_status === "pending_received" ? <button className="sw-map-add is-accept" type="button" onClick={() => navigate("/home")}><Mail size={15} /> Review request</button>
+                      : learner.friendship_status === "pending_received" ? <button className="sw-map-add is-accept" type="button" onClick={() => navigate("/home?panel=requests")}><Mail size={15} /> Review request</button>
                         : <button className="sw-map-add" type="button" onClick={() => void handleFriendAction(learner)} disabled={busyStudentId === learner.student_id}>
                           {busyStudentId === learner.student_id ? "Please wait…" : <><UserPlus size={15} /> Add friend</>}
                         </button>}

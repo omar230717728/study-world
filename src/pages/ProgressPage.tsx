@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, BookOpenCheck, CalendarDays, Clock3, Crown, Flame, RefreshCw, Sparkles, Users } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { requireWorldUser } from "../lib/worldAccess";
 import { usePreferences } from "../components/PreferencesProvider";
 import { AppBreadcrumb } from "../components/AppBreadcrumb";
 import { useT } from "../i18n";
@@ -40,21 +41,18 @@ export default function ProgressPage() {
   const loadProgress = useCallback(async () => {
     setLoading(true);
     setError("");
-    const [{ data: authData, error: authError }, { data, error: progressError }] = await Promise.all([
-      supabase.auth.getUser(),
-      supabase.rpc("get_my_progress_dashboard", { p_timezone: timezone }),
-    ]);
-    if (authError || !authData.user) {
-      navigate("/", { replace: true });
-      return;
-    }
+    const user = await requireWorldUser(navigate);
+    if (!user) return;
+    const { data, error: progressError } = await supabase.rpc("get_my_progress_dashboard", {
+      p_timezone: timezone,
+    });
     if (progressError) {
       setError(progressError.message);
       setLoading(false);
       return;
     }
     const { data: profile, error: profileError } = await supabase
-      .from("profiles").select("nickname, avatar_id").eq("id", authData.user.id).maybeSingle();
+      .from("profiles").select("nickname, avatar_id").eq("id", user.id).maybeSingle();
     if (profileError) setError(profileError.message);
     else if (profile) { setNickname(profile.nickname); setAvatarId(profile.avatar_id); }
     setProgress(data as ProgressData);

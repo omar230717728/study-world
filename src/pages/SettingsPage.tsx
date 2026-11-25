@@ -55,7 +55,7 @@ export default function SettingsPage() {
             <h1>{t("settingsTitle")}</h1>
             <p>{t("settingsIntro")}</p>
           </div>
-          <span className="sw-settings-gear" aria-hidden="true">⚙</span>
+          <span className="sw-settings-header-spacer" aria-hidden="true" />
         </header>
 
         {savedNote && (
@@ -90,6 +90,18 @@ export default function SettingsPage() {
                   <strong>{t("settingsAccount")}</strong>
                   <small>{isAnonymous ? t("settingsAccountGuest") : t("settingsAccountDetail")}</small>
                 </span>
+                <button
+                  type="button"
+                  className="sw-settings-action"
+                  onClick={() => {
+                    void (async () => {
+                      await supabase.auth.signOut();
+                      navigate("/", { replace: true });
+                    })();
+                  }}
+                >
+                  {t("settingsSignOut")}
+                </button>
               </div>
             </div>
           </section>
@@ -127,7 +139,7 @@ export default function SettingsPage() {
                   aria-pressed={preferences.studySounds}
                   onClick={() => patch("studySounds", !preferences.studySounds)}
                 >
-                  {preferences.studySounds ? "On" : "Off"}
+                  {preferences.studySounds ? t("settingsToggleOn") : t("settingsToggleOff")}
                 </button>
               </div>
             </div>
@@ -195,7 +207,7 @@ export default function SettingsPage() {
                   aria-pressed={preferences.reduceMotion}
                   onClick={() => patch("reduceMotion", !preferences.reduceMotion)}
                 >
-                  {preferences.reduceMotion ? "On" : "Off"}
+                  {preferences.reduceMotion ? t("settingsToggleOn") : t("settingsToggleOff")}
                 </button>
               </div>
               <div className="sw-settings-option sw-settings-option-stack">
@@ -251,6 +263,7 @@ export default function SettingsPage() {
 
           <section className="sw-settings-group" aria-labelledby="settings-privacy">
             <h2 id="settings-privacy"><Eye size={19} /> {t("settingsPrivacy")}</h2>
+            <p className="sw-settings-model-copy">{t("settingsDeviceOnlyNote")}</p>
             <div className="sw-settings-options">
               <div className="sw-settings-option sw-settings-option-stack">
                 <span className="sw-settings-option-icon"><Eye size={18} /></span>
@@ -288,7 +301,7 @@ export default function SettingsPage() {
                   aria-pressed={preferences.showOnlineStatus}
                   onClick={() => patch("showOnlineStatus", !preferences.showOnlineStatus)}
                 >
-                  {preferences.showOnlineStatus ? "On" : "Off"}
+                  {preferences.showOnlineStatus ? t("settingsToggleOn") : t("settingsToggleOff")}
                 </button>
               </div>
               <div className="sw-settings-option">

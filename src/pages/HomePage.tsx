@@ -161,10 +161,11 @@ export default function HomePage() {
   }, [userId, loadFriends]);
 
   useEffect(() => {
-    if (searchParams.get("panel") === "friends") {
+    const panel = searchParams.get("panel");
+    if (panel === "friends" || panel === "requests") {
       setShowNotifications(false);
       setShowFriends(true);
-      setFriendTab("friends");
+      setFriendTab(panel === "requests" ? "requests" : "friends");
       const next = new URLSearchParams(searchParams);
       next.delete("panel");
       setSearchParams(next, { replace: true });
@@ -662,7 +663,7 @@ export default function HomePage() {
                         <label className="sw-friends-search-label" htmlFor="sw-friend-search">Search by nickname</label>
                         <input id="sw-friend-search" className="sw-friends-search" type="search" value={searchTerm}
                           onChange={e => { setSearchTerm(e.target.value); setFriendsNotice(""); }} placeholder="Type at least 2 letters..." autoComplete="off" />
-                        {searchTerm.trim().length < 2 ? <p className="sw-friends-empty">Enter at least 2 letters 🔎</p>
+                        {searchTerm.trim().length < 2 ? null
                         : searchLoading ? <p className="sw-friends-empty">Searching...</p>
                         : searchResults.length === 0 ? <p className="sw-friends-empty">No students found.</p>
                         : searchResults.map(student => {
@@ -710,7 +711,6 @@ export default function HomePage() {
         </header>
         <div className="sw-character"><img src={largeAvatar} alt={`${profile.nickname}'s character`}
           onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = avatar; }} /></div>
-        <p className="sw-home-model-hint">{t("settingsModelDetail")}</p>
         <nav className="sw-menu" aria-label="Main menu">
           {menuItemDefs.map(item => (
             <button
@@ -726,7 +726,7 @@ export default function HomePage() {
               }}
             >
               <img src={`/assets/ui/${item.image}`} alt="" />
-              <span className="sw-game-button-label">{t(item.labelKey)}</span>
+              <span>{t(item.labelKey)}</span>
             </button>
           ))}
         </nav>
@@ -788,10 +788,24 @@ export default function HomePage() {
                 )}
               {togetherError && <p className="sw-together-hint" role="alert" style={{ color: "#a02b52" }}>{togetherError}</p>}
               <p className="sw-together-hint">{selectedStudyFriends.length}/2 friends selected · Only invited friends can join.</p>
-              <button type="button" className="sw-together-primary" disabled={selectedStudyFriends.length === 0 || togetherBusy}
-                onClick={() => void requestTogetherAction({ kind: "create", friends: selectedStudyFriends })}>
-                {togetherBusy ? "Creating room..." : "Create Private Room & Invite"}
-              </button>
+              <div className="sw-together-actions">
+                <button type="button" className="sw-together-primary" disabled={selectedStudyFriends.length === 0 || togetherBusy}
+                  onClick={() => void requestTogetherAction({ kind: "create", friends: selectedStudyFriends })}>
+                  {togetherBusy ? "Creating room..." : "Create Private Room & Invite"}
+                </button>
+                <button
+                  type="button"
+                  className="sw-together-secondary"
+                  disabled={togetherBusy}
+                  title={t("publicStudyTimerHint")}
+                  onClick={() => {
+                    setShowStudyTogether(false);
+                    navigate("/library");
+                  }}
+                >
+                  {t("publicStudyTimer")}
+                </button>
+              </div>
             </ModalFocusRoot>
           </div>
         )}

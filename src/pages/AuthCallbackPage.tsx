@@ -47,8 +47,10 @@ export default function AuthCallbackPage() {
   return (
     <main className="sw-auth-screen">
       <section className="sw-auth-card" aria-labelledby="sw-auth-callback-title">
-        <h1 id="sw-auth-callback-title">{t("authWorking")}</h1>
-        <p>{t("authCallbackHint")}</p>
+        <h1 id="sw-auth-callback-title">
+          {error ? t("authCallbackErrorTitle") : t("authWorking")}
+        </h1>
+        {!error && <p>{t("authCallbackHint")}</p>}
         {error && (
           <>
             <p className="sw-auth-error" role="alert">{error}</p>

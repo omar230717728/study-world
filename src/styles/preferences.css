@@ -29,13 +29,12 @@ html[data-text-size="xlarge"] .sw-project-board {
   zoom: 1.12;
 }
 
-html[data-text-size="large"] .sw-game-button span,
-html[data-text-size="xlarge"] .sw-game-button span {
-  font-size: 15px;
+html[data-text-size="large"] .sw-menu .sw-game-button span {
+  font-size: 24px;
 }
 
-html[data-text-size="xlarge"] .sw-game-button span {
-  font-size: 16px;
+html[data-text-size="xlarge"] .sw-menu .sw-game-button span {
+  font-size: 26px;
 }
 
 html[data-reduce-motion="true"] *,
@@ -198,24 +197,25 @@ html[data-contrast="high"] .sw-settings-segment button.is-active {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #735d7b;
-  font-size: 13px;
+  color: #1a0c24;
+  font-size: 15px;
   font-weight: 800;
 }
 
 .sw-breadcrumb a {
-  color: #704181;
+  color: #1a0c24;
+  font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .sw-breadcrumb [aria-current="page"] {
-  color: #50315e;
-  font-weight: 1000;
+  color: #1a0c24;
+  font-weight: 900;
 }
 
 .sw-breadcrumb-sep {
-  color: #a88bb4;
+  color: #5a2d6e;
   flex: 0 0 auto;
 }
 
@@ -234,7 +234,112 @@ html[data-theme="dark"] .sw-map-board,
 html[data-theme="dark"] .sw-project-board {
   background: linear-gradient(145deg, #2a1b36 0%, #1a1024 100%) !important;
   border-color: #8b6a9a !important;
-  color: #f3e9f8;
+  color: #f8f1fc !important;
+}
+
+/* Rooms board chrome: light text on dark panel */
+html[data-theme="dark"] .sw-rooms-eyebrow {
+  color: #f0d6ff !important;
+}
+html[data-theme="dark"] .sw-rooms-heading h1,
+html[data-theme="dark"] .sw-space-heading h1 {
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .sw-rooms-heading p,
+html[data-theme="dark"] .sw-space-heading p,
+html[data-theme="dark"] .sw-rooms-status,
+html[data-theme="dark"] .sw-rooms-empty h2,
+html[data-theme="dark"] .sw-rooms-empty p {
+  color: #f5eafc !important;
+  font-weight: 700 !important;
+}
+html[data-theme="dark"] .sw-rooms-back {
+  background: #3a2448 !important;
+  border-color: #d4b0e4 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 0 #0a0610;
+}
+html[data-theme="dark"] .sw-rooms-create {
+  background: #8b4fa8 !important;
+  border-color: #f0d4ff !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 0 #0a0610;
+}
+html[data-theme="dark"] .sw-room-create-form {
+  background: #2c1c38 !important;
+  border-color: #8b6a9a !important;
+  color: #f8f1fc !important;
+}
+html[data-theme="dark"] .sw-room-create-title h2,
+html[data-theme="dark"] .sw-room-create-form label,
+html[data-theme="dark"] .sw-room-create-form > p {
+  color: #f8f1fc !important;
+}
+html[data-theme="dark"] .sw-room-create-close {
+  background: #3a2448 !important;
+  color: #ffffff !important;
+}
+
+/* Project: light text only on the dark board chrome — not inside light cards */
+html[data-theme="dark"] .sw-project-header h1,
+html[data-theme="dark"] .sw-project-detail-header h1 {
+  color: #f8eefc !important;
+}
+html[data-theme="dark"] .sw-project-header .sw-project-eyebrow,
+html[data-theme="dark"] .sw-project-detail-header .sw-project-eyebrow,
+html[data-theme="dark"] .sw-project-header p,
+html[data-theme="dark"] .sw-project-detail-header p,
+html[data-theme="dark"] .sw-project-empty h2,
+html[data-theme="dark"] .sw-project-empty p,
+html[data-theme="dark"] .sw-project-state,
+html[data-theme="dark"] .sw-project-screen > .sw-project-board > .sw-breadcrumb a,
+html[data-theme="dark"] .sw-project-screen > .sw-project-board > .sw-breadcrumb li,
+html[data-theme="dark"] .sw-project-screen > .sw-project-board > .sw-breadcrumb [aria-current="page"] {
+  color: #fff4fb !important;
+  font-weight: 800 !important;
+}
+html[data-theme="dark"] .sw-project-back,
+html[data-theme="dark"] .sw-project-secondary {
+  background: #3a2448 !important;
+  border-color: #c9a0d8 !important;
+  color: #f8eefc !important;
+}
+html[data-theme="dark"] .sw-project-deadline {
+  background: #24162f !important;
+  border-color: #8b6a9a !important;
+  color: #fff4fb !important;
+}
+html[data-theme="dark"] .sw-project-deadline strong {
+  color: #f8eefc !important;
+}
+
+/* Light panels keep dark readable text (avoid white-on-white) */
+html[data-theme="dark"] .sw-project-work,
+html[data-theme="dark"] .sw-project-members,
+html[data-theme="dark"] .sw-project-lane,
+html[data-theme="dark"] .sw-project-create,
+html[data-theme="dark"] .sw-project-invite,
+html[data-theme="dark"] .sw-project-invite-empty,
+html[data-theme="dark"] .sw-project-card {
+  color: #1a0c24 !important;
+}
+html[data-theme="dark"] .sw-project-work .sw-project-eyebrow,
+html[data-theme="dark"] .sw-project-work .sw-project-section-heading h2,
+html[data-theme="dark"] .sw-project-work .sw-project-section-heading > span,
+html[data-theme="dark"] .sw-project-work .sw-project-flow-note,
+html[data-theme="dark"] .sw-project-task-form label,
+html[data-theme="dark"] .sw-project-create label,
+html[data-theme="dark"] .sw-project-members h2,
+html[data-theme="dark"] .sw-project-members p,
+html[data-theme="dark"] .sw-project-lane > header h3,
+html[data-theme="dark"] .sw-project-lane > header p,
+html[data-theme="dark"] .sw-project-lane-empty,
+html[data-theme="dark"] .sw-project-no-tasks,
+html[data-theme="dark"] .sw-project-no-tasks span,
+html[data-theme="dark"] .sw-project-invite-empty p,
+html[data-theme="dark"] .sw-project-member,
+html[data-theme="dark"] .sw-project-member small {
+  color: #1a0c24 !important;
 }
 
 html[data-theme="dark"] .welcome-highlights,
@@ -246,10 +351,7 @@ html[data-theme="dark"] .welcome-footer {
 }
 
 html[data-theme="dark"] .welcome-feature,
-html[data-theme="dark"] .welcome-how-steps li,
-html[data-theme="dark"] .sw-settings-group,
-html[data-theme="dark"] .sw-settings-option,
-html[data-theme="dark"] .sw-settings-model-preview {
+html[data-theme="dark"] .welcome-how-steps li {
   background: #24162f !important;
   border-color: #6b4d7a !important;
   color: #f3e9f8;
@@ -260,9 +362,6 @@ html[data-theme="dark"] .welcome-title,
 html[data-theme="dark"] .welcome-section-heading h2,
 html[data-theme="dark"] .welcome-feature h3,
 html[data-theme="dark"] .welcome-how-steps strong,
-html[data-theme="dark"] .sw-settings-title h1,
-html[data-theme="dark"] .sw-settings-group h2,
-html[data-theme="dark"] .sw-settings-option-copy strong,
 html[data-theme="dark"] .sw-auth-card h1 {
   color: #f8eefc !important;
 }
@@ -271,19 +370,12 @@ html[data-theme="dark"] .welcome-description,
 html[data-theme="dark"] .welcome-how-intro,
 html[data-theme="dark"] .welcome-feature p,
 html[data-theme="dark"] .welcome-how-steps span,
-html[data-theme="dark"] .sw-settings-title p,
-html[data-theme="dark"] .sw-settings-option-copy small,
-html[data-theme="dark"] .sw-settings-model-copy,
 html[data-theme="dark"] .sw-auth-card > p,
 html[data-theme="dark"] .sw-auth-hint,
 html[data-theme="dark"] .sw-auth-divider {
-  color: #cbb6d8 !important;
+  color: #f0e6f7 !important;
 }
 
-html[data-theme="dark"] .sw-settings-back,
-html[data-theme="dark"] .sw-settings-action,
-html[data-theme="dark"] .sw-settings-toggle,
-html[data-theme="dark"] .sw-settings-segment button,
 html[data-theme="dark"] .sw-auth-submit,
 html[data-theme="dark"] .welcome-start,
 html[data-theme="dark"] .welcome-nav-signin {
@@ -293,19 +385,7 @@ html[data-theme="dark"] .welcome-nav-signin {
   box-shadow: 0 4px 0 #100818;
 }
 
-html[data-theme="dark"] .sw-settings-segment button.is-active,
-html[data-theme="dark"] .sw-settings-toggle.is-on {
-  background: #6b3d82 !important;
-  border-color: #e2b7f0 !important;
-}
-
-html[data-theme="dark"] .sw-settings-theme-option {
-  border-color: #d4a017 !important;
-  background: linear-gradient(145deg, #3a2a12 0%, #2a1c28 100%) !important;
-}
-
-html[data-theme="dark"] .sw-auth-form input,
-html[data-theme="dark"] .sw-settings-inline input {
+html[data-theme="dark"] .sw-auth-form input {
   background: #1a1024 !important;
   border-color: #6b4d7a !important;
   color: #f3e9f8 !important;
@@ -332,13 +412,49 @@ html[data-theme="dark"] .sw-home-model-hint {
   color: #f3e9f8 !important;
 }
 
-html[data-theme="dark"] .sw-hud,
+/* Keep .sw-hud transparent — a full-width dark fill creates a bad top bar. */
+html[data-theme="dark"] .sw-hud {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: inherit;
+}
 html[data-theme="dark"] .sw-notifications-panel,
 html[data-theme="dark"] .sw-friends-panel,
 html[data-theme="dark"] .sw-together-dialog {
   background: rgba(26, 16, 36, 0.96) !important;
   border-color: #8b6a9a !important;
-  color: #f3e9f8;
+  color: #f8eefc !important;
+}
+
+/* Study Together: dark panel needs light text (base styles are dark-on-light) */
+html[data-theme="dark"] .sw-together-dialog h2,
+html[data-theme="dark"] .sw-together-intro,
+html[data-theme="dark"] .sw-together-empty,
+html[data-theme="dark"] .sw-together-empty p,
+html[data-theme="dark"] .sw-together-hint,
+html[data-theme="dark"] .sw-together-friend span,
+html[data-theme="dark"] .sw-together-confirm .sw-together-intro {
+  color: #fff4fb !important;
+  font-weight: 800 !important;
+}
+html[data-theme="dark"] .sw-together-friend {
+  background: #2e1c3c !important;
+  border-color: #8b6a9a !important;
+  color: #fff4fb !important;
+}
+html[data-theme="dark"] .sw-together-friend.selected {
+  background: #3a2448 !important;
+  border-color: #e2b7f0 !important;
+}
+html[data-theme="dark"] .sw-together-close {
+  background: #3a2448 !important;
+  border-color: #c9a0d8 !important;
+  color: #fff4fb !important;
+}
+html[data-theme="dark"] .sw-together-secondary {
+  background: #3a2448 !important;
+  border-color: #c9a0d8 !important;
+  color: #fff4fb !important;
 }
 
 html[data-theme="dark"] .sw-space-drawer,
@@ -351,5 +467,140 @@ html[data-theme="dark"] .sw-space-ask-modal,
 html[data-theme="dark"] .sr-timer-modal {
   background: #24162f !important;
   border-color: #8b6a9a !important;
-  color: #f3e9f8;
+  color: #f8f1fc !important;
+}
+
+/* Invite / confirm modals: light text on dark panel */
+html[data-theme="dark"] .sw-space-confirm-modal .sw-rooms-eyebrow,
+html[data-theme="dark"] .sw-space-invite-heading .sw-rooms-eyebrow {
+  color: #f0d6ff !important;
+  font-size: 12px !important;
+}
+html[data-theme="dark"] .sw-space-confirm-modal h2,
+html[data-theme="dark"] .sw-space-invite-heading h2 {
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .sw-space-confirm-modal p,
+html[data-theme="dark"] .sw-space-invite-description,
+html[data-theme="dark"] .sw-space-invite-description strong,
+html[data-theme="dark"] .sw-space-confirm-modal .sw-space-resource-empty,
+html[data-theme="dark"] .sw-space-invite-modal .sw-space-resource-empty,
+html[data-theme="dark"] .sw-space-invite-friend strong {
+  color: #f5eafc !important;
+  font-weight: 700 !important;
+}
+html[data-theme="dark"] .sw-space-invite-description {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+html[data-theme="dark"] .sw-space-invite-heading {
+  border-bottom-color: #7a5a8c !important;
+}
+html[data-theme="dark"] .sw-space-invite-friend {
+  border-bottom-color: #5a3d6c !important;
+}
+html[data-theme="dark"] .sw-space-invite-friend button,
+html[data-theme="dark"] .sw-space-confirm-modal .sw-space-keep-resource {
+  background: #3a2448 !important;
+  border-color: #d4b0e4 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .sw-space-invite-pending {
+  color: #b8e6a8 !important;
+}
+html[data-theme="dark"] .sw-space-confirm-modal .sw-space-resource-error,
+html[data-theme="dark"] .sw-space-invite-modal .sw-space-resource-error {
+  color: #ffb4c8 !important;
+}
+
+/* Room drawer header on purple: near-white title */
+html[data-theme="dark"] .sw-space-drawer-heading .sw-rooms-eyebrow,
+html[data-theme="dark"] .sw-space-drawer-heading strong {
+  color: #fff8ff !important;
+}
+html[data-theme="dark"] .sw-space-drawer-heading strong {
+  font-size: 20px !important;
+}
+
+/* Nested light cards inside drawer: keep dark readable body text */
+html[data-theme="dark"] .sw-space-drawer-content,
+html[data-theme="dark"] .sw-space-drawer .sw-space-sources,
+html[data-theme="dark"] .sw-space-drawer .sw-space-tools,
+html[data-theme="dark"] .sw-space-drawer .sw-space-ai-key-card,
+html[data-theme="dark"] .sw-space-drawer .sw-space-tool-card,
+html[data-theme="dark"] .sw-space-drawer .sw-space-empty-note,
+html[data-theme="dark"] .sw-space-drawer .sw-space-chat-embedded .sw-space-chat-panel,
+html[data-theme="dark"] .sw-space-drawer .sw-space-members-panel {
+  color: #1a0c24 !important;
+}
+html[data-theme="dark"] .sw-space-drawer .sw-space-empty-note strong,
+html[data-theme="dark"] .sw-space-drawer .sw-space-empty-note span,
+html[data-theme="dark"] .sw-space-drawer .sw-space-resource-empty,
+html[data-theme="dark"] .sw-space-drawer .sw-space-ai-note,
+html[data-theme="dark"] .sw-space-drawer .sw-space-resource-hint,
+html[data-theme="dark"] .sw-space-drawer .sw-space-next-note,
+html[data-theme="dark"] .sw-space-drawer .sw-space-summary-list-title,
+html[data-theme="dark"] .sw-space-drawer .sw-space-tool-card span,
+html[data-theme="dark"] .sw-space-drawer .sw-space-tool-card small,
+html[data-theme="dark"] .sw-space-drawer .sw-space-locked-note,
+html[data-theme="dark"] .sw-space-drawer .sw-space-locked-note strong,
+html[data-theme="dark"] .sw-space-ai-key-heading,
+html[data-theme="dark"] .sw-space-ai-key-heading h3,
+html[data-theme="dark"] .sw-space-ai-key-heading p,
+html[data-theme="dark"] .sw-space-ai-key-card label,
+html[data-theme="dark"] .sw-space-ai-key-card form > small,
+html[data-theme="dark"] .sw-space-chat-embedded .sw-space-chat-empty,
+html[data-theme="dark"] .sw-space-chat-embedded .sw-space-chat-heading strong,
+html[data-theme="dark"] .sw-space-chat-embedded .sw-space-chat-heading small,
+html[data-theme="dark"] .sw-space-chat-embedded .sw-space-chat-locked-note,
+html[data-theme="dark"] .sw-space-drawer .sw-space-output-actions .sw-space-tool-card small,
+html[data-theme="dark"] .sw-space-drawer .sw-space-output-actions .sw-space-ai-note,
+html[data-theme="dark"] .sw-space-members-panel h2,
+html[data-theme="dark"] .sw-space-members-empty,
+html[data-theme="dark"] .sw-space-drawer .sw-space-sources h2,
+html[data-theme="dark"] .sw-space-drawer .sw-space-tools h2 {
+  color: #1a0c24 !important;
+  font-weight: 800 !important;
+}
+html[data-theme="dark"] .sw-space-ai-key-card input,
+html[data-theme="dark"] .sw-space-ai-key-card input::placeholder {
+  color: #1a0c24 !important;
+  opacity: 1;
+}
+html[data-theme="dark"] .sw-space-drawer-tabs button {
+  color: #1a0c24 !important;
+  font-weight: 900 !important;
+  min-height: 56px !important;
+  font-size: 13px !important;
+}
+html[data-theme="dark"] .sw-space-drawer-tabs button[aria-pressed="true"] {
+  color: #fff8ff !important;
+}
+html[data-theme="dark"] .sw-space-drawer .sw-space-tools h2,
+html[data-theme="dark"] .sw-space-output-pinned h2 {
+  font-size: 17px !important;
+}
+html[data-theme="dark"] .sw-space-drawer .sw-space-output-actions .sw-space-tool-card {
+  min-height: 62px !important;
+  padding: 11px 13px !important;
+}
+html[data-theme="dark"] .sw-space-drawer .sw-space-output-actions .sw-space-tool-card span {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+}
+html[data-theme="dark"] .sw-space-drawer .sw-space-output-actions .sw-space-tool-card small {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+html[data-theme="dark"] .sw-space-drawer .sw-space-output-actions .sw-space-ai-note,
+html[data-theme="dark"] .sw-space-drawer .sw-space-summary-list-title,
+html[data-theme="dark"] .sw-space-drawer .sw-space-empty-note span,
+html[data-theme="dark"] .sw-space-drawer .sw-space-resource-empty {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+html[data-theme="dark"] .sw-space-locked-note,
+html[data-theme="dark"] .sw-space-drawer .sw-space-locked-note {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
 }

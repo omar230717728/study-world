@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, BookOpen, Plus, X, Trash2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { requireWorldUser } from "../lib/worldAccess";
 import { usePreferences } from "../components/PreferencesProvider";
 import { AppBreadcrumb } from "../components/AppBreadcrumb";
 import { useT } from "../i18n";
@@ -60,11 +61,8 @@ export default function RoomsPage() {
   }
 
   const loadRooms = useCallback(async () => {
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      navigate("/", { replace: true });
-      return;
-    }
+    const user = await requireWorldUser(navigate);
+    if (!user) return;
 
     setUserId(user.id);
     const { data, error: roomsError } = await supabase

@@ -27,3 +27,18 @@ dist-ssr
 # Supabase environment variables
 .env.local
 /server/.env
+
+# Cursor / local AI tooling
+.cursor/
+.cursorrules
+AGENTS.md
+.cursorignore
+
+# HCI / course docs (local only)
+docs/HCI-*.md
+docs/*mapping*.md
+docs/*evaluation*.md
+
+# Local/temp junk
+supabase/.temp/
+*.backup.png

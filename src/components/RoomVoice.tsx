@@ -22,9 +22,10 @@ const ICE: RTCConfiguration = {
 
 /**
  * Lightweight mesh voice for Study Together (max ~3 peers).
- * Signaling uses Supabase Realtime broadcast — no third-party voice SDK.
+ * Mic permission is requested only after the user opts in.
  */
 export default function RoomVoice({ roomId, userId, enabled }: Props) {
+  const [armed, setArmed] = useState(false);
   const [muted, setMuted] = useState(true);
   const [live, setLive] = useState(false);
   const [error, setError] = useState("");
@@ -36,7 +37,7 @@ export default function RoomVoice({ roomId, userId, enabled }: Props) {
   const audioRootRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || !armed) {
       teardown();
       return;
     }
@@ -84,6 +85,7 @@ export default function RoomVoice({ roomId, userId, enabled }: Props) {
             : "Microphone permission is required for room voice."
         );
         setLive(false);
+        setArmed(false);
       }
     }
 
@@ -93,9 +95,8 @@ export default function RoomVoice({ roomId, userId, enabled }: Props) {
       cancelled = true;
       teardown();
     };
-    // muted is applied separately so reconnect is not needed on every mute toggle
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, roomId, userId]);
+  }, [enabled, armed, roomId, userId]);
 
   useEffect(() => {
     localStreamRef.current?.getAudioTracks().forEach((track) => {
@@ -250,29 +251,45 @@ export default function RoomVoice({ roomId, userId, enabled }: Props) {
 
   if (!enabled) return null;
 
+  function onToggle() {
+    if (!armed) {
+      setArmed(true);
+      setMuted(false);
+      return;
+    }
+    setMuted((value) => !value);
+  }
+
   return (
     <div className="sr-voice">
       <div ref={audioRootRef} className="sr-voice-audio" hidden aria-hidden="true" />
       <button
         type="button"
-        className={`sr-voice-toggle${muted ? "" : " is-live"}`}
-        aria-pressed={!muted}
-        aria-label={muted ? "Unmute microphone" : "Mute microphone"}
-        title={muted ? "Unmute mic" : "Mute mic"}
-        onClick={() => setMuted((value) => !value)}
-        disabled={!live && !error}
+        className={`sr-voice-toggle${armed && !muted ? " is-live" : ""}`}
+        aria-pressed={armed && !muted}
+        aria-label={
+          !armed
+            ? "Enable microphone for room voice"
+            : muted
+              ? "Unmute microphone"
+              : "Mute microphone"
+        }
+        title={!armed ? "Enable mic" : muted ? "Unmute mic" : "Mute mic"}
+        onClick={onToggle}
       >
-        {muted ? <MicOff size={16} /> : <Mic size={16} />}
-        <span>{muted ? "Mic off" : "Mic on"}</span>
+        {!armed || muted ? <MicOff size={16} /> : <Mic size={16} />}
+        <span>{!armed ? "Join voice" : muted ? "Mic off" : "Mic on"}</span>
       </button>
       <small className="sr-voice-meta">
         {error
           ? error
-          : live
-            ? peerCount > 0
-              ? `Voice linked · ${peerCount} peer${peerCount === 1 ? "" : "s"}`
-              : "Voice ready · waiting for friends"
-            : "Connecting voice…"}
+          : !armed
+            ? "Optional · click to share voice with this room"
+            : live
+              ? peerCount > 0
+                ? `Voice linked · ${peerCount} peer${peerCount === 1 ? "" : "s"}`
+                : "Voice ready · waiting for friends"
+              : "Connecting voice…"}
       </small>
     </div>
   );
