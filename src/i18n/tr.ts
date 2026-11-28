@@ -107,7 +107,7 @@ export const tr: Record<MessageKey, string> = {
   settingsMotion: "Hareketi azalt",
   settingsMotionDetail: "Study World genelinde animasyonu sınırla",
   settingsContrast: "Renk kontrastı",
-  settingsContrastDetail: "Daha güçlü kenarlık ve metin kontrastı",
+  settingsContrastDetail: "Tüm uygulamada daha güçlü yazı, kenarlık ve odak",
   settingsContrastDefault: "Varsayılan",
   settingsContrastHigh: "Yüksek kontrast",
   settingsPrivacy: "Gizlilik",

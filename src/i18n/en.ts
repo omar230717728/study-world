@@ -105,7 +105,7 @@ export const en = {
   settingsMotion: "Reduce motion",
   settingsMotionDetail: "Limit animation across Study World",
   settingsContrast: "Color contrast",
-  settingsContrastDetail: "Stronger borders and text contrast",
+  settingsContrastDetail: "Stronger text, borders, and focus across the whole app",
   settingsContrastDefault: "Default",
   settingsContrastHigh: "High contrast",
   settingsPrivacy: "Privacy",

@@ -54,7 +54,7 @@
 .sw-project-lane>header>span{display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:#ead8ef;color:#684075;font-weight:900}
 .sw-project-lane-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px;align-items:start}
 .sw-project-lane-empty{margin:0;padding:13px;border:1px dashed #b889c0;border-radius:9px;color:#4f3658;font-size:13px;font-weight:700}
-.sw-project-task{gap:12px;padding:15px;border-color:#cfabd0;border-radius:13px;box-shadow:0 3px 0 #e6d2e6}
+.sw-project-task{display:grid;gap:12px;padding:15px;border:2px solid #cfabd0;border-radius:13px;background:#fffafd;box-shadow:0 3px 0 #e6d2e6}
 .sw-project-task-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sw-project-task-heading h3{margin:3px 0 0;color:#51345f;font-size:17px;line-height:1.25}
 .sw-project-task-badges{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}.sw-project-assignee-chip{padding:5px 9px;border:1px solid #ba91cf;border-radius:999px;background:#f1e6fa;color:#684075;font-size:11px;line-height:1.3;text-align:center}
@@ -289,4 +289,241 @@
   font-size: 15px !important;
   font-weight: 800 !important;
   line-height: 1.6 !important;
+}
+
+html[data-theme="dark"] .sw-project-card,
+html[data-theme="dark"] .sw-project-card strong,
+html[data-theme="dark"] .sw-project-card > span:not(.sw-project-card-icon),
+html[data-theme="dark"] .sw-project-card small,
+html[data-theme="dark"] .sw-project-card b,
+html[data-theme="dark"] .sw-project-card-icon {
+  color: #100818 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] .sw-project-card {
+  background: linear-gradient(180deg, #efe4f8, #e2d0f2) !important;
+  border-color: #8a5aa4 !important;
+  box-shadow: 0 5px 0 #4a2a5e !important;
+}
+html[data-theme="dark"] .sw-project-card:hover {
+  box-shadow: 0 8px 0 #4a2a5e !important;
+}
+html[data-theme="dark"] .sw-project-card-icon {
+  background: #b88fd0 !important;
+  border-color: #5a2d6e !important;
+  color: #1a0c24 !important;
+}
+html[data-theme="dark"] .sw-project-delete,
+html[data-theme="dark"] button.sw-project-delete,
+html[data-theme="dark"] .sw-project-delete span,
+html[data-theme="dark"] .sw-project-delete svg {
+  background: #efe0f8 !important;
+  border-color: #6a1840 !important;
+  color: #6a1840 !important;
+  fill: #6a1840 !important;
+  font-weight: 900 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] .sw-project-delete span {
+  background: transparent !important;
+  border: 0 !important;
+  font-size: 13px !important;
+}
+
+/* Project detail panels: lighter mauve + near-black ink */
+html[data-theme="dark"] .sw-project-board .sw-project-work,
+html[data-theme="dark"] .sw-project-board .sw-project-members,
+html[data-theme="dark"] .sw-project-board .sw-project-lane,
+html[data-theme="dark"] .sw-project-board .sw-project-vote-panel,
+html[data-theme="dark"] .sw-project-board .sw-project-assignment-panel,
+html[data-theme="dark"] .sw-project-board .sw-project-task-form,
+html[data-theme="dark"] .sw-project-board .sw-project-invite,
+html[data-theme="dark"] .sw-project-board .sw-project-invite-empty,
+html[data-theme="dark"] .sw-project-board .sw-project-create,
+html[data-theme="dark"] .sw-project-board .sw-project-flow-note,
+html[data-theme="dark"] .sw-project-board .sw-project-progress {
+  color: #100818 !important;
+  background: linear-gradient(180deg, #efe4f8, #e2d0f2) !important;
+  border-color: #8a5aa4 !important;
+  box-shadow: 0 4px 0 #4a2a5e !important;
+}
+/* Task card: clearer frame so it stands out */
+html[data-theme="dark"] .sw-project-board .sw-project-task {
+  display: grid !important;
+  color: #100818 !important;
+  background: #f6effb !important;
+  border: 3px solid #5a2d6e !important;
+  border-radius: 14px !important;
+  box-shadow: 0 0 0 2px #d4b0e4, 0 6px 0 #3a1848 !important;
+  padding: 16px !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-task-form,
+html[data-theme="dark"] .sw-project-board .sw-project-flow-note,
+html[data-theme="dark"] .sw-project-board .sw-project-vote-panel,
+html[data-theme="dark"] .sw-project-board .sw-project-assignment-panel {
+  background: #ebe0f6 !important;
+  border: 2px solid #7a4f96 !important;
+  border-style: solid !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-vote-panel {
+  border-color: #5a2d6e !important;
+  background: #efe6f8 !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-member {
+  background: #f7f0fc !important;
+  border-color: #8a5aa4 !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-member small {
+  background: #e2d0f2 !important;
+  color: #100818 !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-lane > header > span {
+  background: #f7f0fc !important;
+  border-color: #8a5aa4 !important;
+  color: #100818 !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-work :is(h2, h3, h4, p, span, small, strong, label, b, li),
+html[data-theme="dark"] .sw-project-board .sw-project-members :is(h2, h3, p, span, small, strong, label, b),
+html[data-theme="dark"] .sw-project-board .sw-project-lane :is(h2, h3, h4, p, span, small, strong, label, b, li),
+html[data-theme="dark"] .sw-project-board .sw-project-task :is(h2, h3, h4, p, span, small, strong, label, b, li),
+html[data-theme="dark"] .sw-project-board .sw-project-vote-panel :is(h2, h3, h4, p, span, small, strong, label, b, li),
+html[data-theme="dark"] .sw-project-board .sw-project-assignment-panel :is(h2, h3, h4, p, span, small, strong, label, b, li),
+html[data-theme="dark"] .sw-project-board .sw-project-task-form :is(label, span, small, strong, p),
+html[data-theme="dark"] .sw-project-board .sw-project-flow-note,
+html[data-theme="dark"] .sw-project-board .sw-project-lane-empty,
+html[data-theme="dark"] .sw-project-board .sw-project-no-tasks,
+html[data-theme="dark"] .sw-project-board .sw-project-no-tasks span,
+html[data-theme="dark"] .sw-project-board .sw-project-member,
+html[data-theme="dark"] .sw-project-board .sw-project-member small,
+html[data-theme="dark"] .sw-project-board .sw-project-assignee-chip,
+html[data-theme="dark"] .sw-project-board .sw-project-effort-chip,
+html[data-theme="dark"] .sw-project-board .sw-project-task-meta,
+html[data-theme="dark"] .sw-project-board .sw-project-task-steps li,
+html[data-theme="dark"] .sw-project-board .sw-project-task-steps li small,
+html[data-theme="dark"] .sw-project-board .sw-project-vote-summary strong,
+html[data-theme="dark"] .sw-project-board .sw-project-vote-summary span,
+html[data-theme="dark"] .sw-project-board .sw-project-next-step > span,
+html[data-theme="dark"] .sw-project-board .sw-project-waiting-owner,
+html[data-theme="dark"] .sw-project-board .sw-project-text-button {
+  color: #100818 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+  font-weight: 800 !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-task-steps li.complete > span {
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-primary,
+html[data-theme="dark"] .sw-project-board .sw-project-primary span,
+html[data-theme="dark"] .sw-project-board .sw-project-primary svg,
+html[data-theme="dark"] .sw-project-board .sw-project-invite-btn,
+html[data-theme="dark"] .sw-project-board .sw-project-invite-btn span,
+html[data-theme="dark"] .sw-project-board .sw-project-invite-btn svg,
+html[data-theme="dark"] .sw-project-board .sw-project-members .sw-project-primary,
+html[data-theme="dark"] .sw-project-board .sw-project-members .sw-project-primary span,
+html[data-theme="dark"] .sw-project-board .sw-project-members .sw-project-primary svg,
+html[data-theme="dark"] .sw-project-board .sw-project-members .sw-project-secondary,
+html[data-theme="dark"] .sw-project-board .sw-project-members .sw-project-secondary span,
+html[data-theme="dark"] .sw-project-board .sw-project-members .sw-project-secondary svg {
+  color: #ffffff !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-members .sw-project-secondary,
+html[data-theme="dark"] .sw-project-board .sw-project-members button.sw-project-secondary {
+  background: #5a2d6e !important;
+  border-color: #e2c7f2 !important;
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-members .sw-project-secondary svg,
+html[data-theme="dark"] .sw-project-board .sw-project-members button.sw-project-secondary svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+/* Light panels: dark ink on light secondary chips only */
+html[data-theme="dark"] .sw-project-board .sw-project-create .sw-project-secondary,
+html[data-theme="dark"] .sw-project-board .sw-project-invite .sw-project-secondary,
+html[data-theme="dark"] .sw-project-board .sw-project-invite-empty .sw-project-secondary {
+  color: #1a0c24 !important;
+}
+/* Estimate / assign actions: white on dark purple buttons */
+html[data-theme="dark"] .sw-project-board .sw-project-vote-submit .sw-project-secondary,
+html[data-theme="dark"] .sw-project-board .sw-project-vote-submit button,
+html[data-theme="dark"] .sw-project-board .sw-project-vote-panel .sw-project-secondary,
+html[data-theme="dark"] .sw-project-board .sw-project-vote-panel .sw-project-primary,
+html[data-theme="dark"] .sw-project-board .sw-project-assignment-panel .sw-project-primary,
+html[data-theme="dark"] .sw-project-board .sw-project-next-step .sw-project-primary {
+  color: #ffffff !important;
+  font-weight: 900 !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-vote-submit .sw-project-secondary,
+html[data-theme="dark"] .sw-project-board .sw-project-vote-submit button.sw-project-secondary {
+  background: #5a2d6e !important;
+  border-color: #e2c7f2 !important;
+  font-size: 14px !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-text-button,
+html[data-theme="dark"] .sw-project-board button.sw-project-text-button {
+  background: #ffffff !important;
+  border-color: #5a2d6e !important;
+  color: #1a0c24 !important;
+}
+html[data-theme="dark"] .sw-project-detail-header p,
+html[data-theme="dark"] .sw-project-detail-header .sw-project-eyebrow {
+  color: #f0dff8 !important;
+}
+html[data-theme="dark"] .sw-project-detail-header h1 {
+  color: #ffffff !important;
+}
+
+/* Fields: dark purple boxes + clear white writing */
+html[data-theme="dark"] .sw-project-board .sw-project-task-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+html[data-theme="dark"] .sw-project-board .sw-project-create input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+html[data-theme="dark"] .sw-project-task-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+html[data-theme="dark"] .sw-project-create input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+html[data-theme="dark"] .sw-project-create textarea,
+html[data-theme="dark"] .sw-project-board .sw-project-create textarea,
+html[data-theme="dark"] .sw-project-board .sw-project-create select,
+html[data-theme="dark"] .sw-project-board .sw-project-invite select {
+  background: #24162f !important;
+  border: 2px solid #c9a0d8 !important;
+  color: #ffffff !important;
+  caret-color: #ffffff !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-task-form input::placeholder,
+html[data-theme="dark"] .sw-project-board .sw-project-create input::placeholder,
+html[data-theme="dark"] .sw-project-board .sw-project-create textarea::placeholder,
+html[data-theme="dark"] .sw-project-task-form input::placeholder,
+html[data-theme="dark"] .sw-project-create input::placeholder,
+html[data-theme="dark"] .sw-project-create textarea::placeholder {
+  color: #ffffff !important;
+  opacity: 0.95 !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+/* Estimate hours select: dark purple */
+html[data-theme="dark"] .sw-project-board .sw-project-vote-submit select,
+html[data-theme="dark"] .sw-project-board .sw-project-assign-flow select,
+html[data-theme="dark"] .sw-project-board .sw-project-adjust-estimate select {
+  background: #24162f !important;
+  border: 2px solid #c9a0d8 !important;
+  color: #ffffff !important;
+  caret-color: #ffffff !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  color-scheme: dark;
+}
+html[data-theme="dark"] .sw-project-board .sw-project-vote-submit select option,
+html[data-theme="dark"] .sw-project-board .sw-project-assign-flow select option,
+html[data-theme="dark"] .sw-project-board .sw-project-adjust-estimate select option {
+  background: #24162f !important;
+  color: #ffffff !important;
 }

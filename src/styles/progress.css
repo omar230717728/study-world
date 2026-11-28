@@ -446,5 +446,51 @@ html[data-theme="dark"] .sw-progress-rank {
 html[data-theme="dark"] .sw-progress-screen .sw-breadcrumb a,
 html[data-theme="dark"] .sw-progress-screen .sw-breadcrumb li,
 html[data-theme="dark"] .sw-progress-screen .sw-breadcrumb [aria-current="page"] {
-  color: #f0dff8 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .sw-progress-stat-icon {
+  border-width: 2px;
+}
+html[data-theme="dark"] .sw-progress-stat-icon svg {
+  stroke: currentColor !important;
+  stroke-width: 2.6;
+}
+html[data-theme="dark"] .sw-progress-stat-icon.streak {
+  background: #5c2a08 !important;
+  border-color: #ffc078 !important;
+  color: #ffe7c2 !important;
+}
+html[data-theme="dark"] .sw-progress-stat-icon.time {
+  background: #16325f !important;
+  border-color: #8eb6ff !important;
+  color: #dce8ff !important;
+}
+html[data-theme="dark"] .sw-progress-stat-icon.quiz {
+  background: #13452f !important;
+  border-color: #6ed39a !important;
+  color: #d4f8e4 !important;
+}
+
+html[data-theme="dark"] .sw-progress-bar-track {
+  background: #160e20 !important;
+  box-shadow: inset 0 0 0 2px #7a5a8c;
+}
+html[data-theme="dark"] .sw-progress-bar-track i {
+  background: linear-gradient(180deg, #efc4ff, #a56bc4) !important;
+  border-color: #f4e0ff !important;
+  box-shadow: inset 0 2px #ffe8ff;
+}
+html[data-theme="dark"] .sw-progress-bar-column small {
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+}
+html[data-theme="dark"] .sw-progress-week-total {
+  border-top-color: #7a5a8c !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .sw-progress-section-heading > span {
+  background: #3a2448 !important;
+  border: 2px solid #e2c7f2 !important;
+  color: #ffffff !important;
 }

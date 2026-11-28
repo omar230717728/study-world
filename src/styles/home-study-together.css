@@ -1,4 +1,4 @@
-/* Study Together dialog — clean layout + readable contrast */
+/* Study Together dialog — larger, clearer type */
 
 .sw-together-overlay {
   position: absolute;
@@ -14,17 +14,17 @@
 .sw-together-dialog {
   box-sizing: border-box;
   display: flex;
-  width: min(420px, 100%);
-  max-height: min(88%, 560px);
+  width: min(480px, 100%);
+  max-height: min(90%, 640px);
   flex-direction: column;
   overflow: hidden;
-  padding: 18px;
+  padding: 22px;
   border: 4px solid #5a2f6e;
   border-radius: 18px;
   background: #fffafc;
   color: #1f1028;
   box-shadow: inset 0 0 0 2px #f3e6f8, 0 10px 0 #2d1438;
-  font-family: Nunito, sans-serif;
+  font-family: "Segoe UI", system-ui, Nunito, sans-serif;
 }
 
 .sw-together-header {
@@ -38,14 +38,15 @@
 .sw-together-header h2 {
   margin: 0;
   color: #1f1028;
-  font-size: clamp(17px, 2.2vw, 22px);
-  font-weight: 1000;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 900;
+  line-height: 1.25;
 }
 
 .sw-together-close {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   flex: none;
   place-items: center;
   border: 2px solid #5a2f6e;
@@ -57,11 +58,11 @@
 
 .sw-together-intro {
   flex: 0 0 auto;
-  margin: 12px 0 10px;
+  margin: 14px 0 12px;
   color: #2a1436;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 800;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .sw-together-list {
@@ -69,7 +70,7 @@
   min-height: 0;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   overflow-y: auto;
   padding: 2px;
 }
@@ -77,16 +78,17 @@
 .sw-together-friend {
   display: flex;
   width: 100%;
-  min-height: 56px;
+  min-height: 64px;
   align-items: center;
-  gap: 10px;
-  padding: 6px 12px;
+  gap: 12px;
+  padding: 10px 14px;
   border: 3px solid #b889c0;
   border-radius: 12px;
   background: #ffffff;
   color: #1f1028;
   font: inherit;
-  font-weight: 900;
+  font-size: 17px;
+  font-weight: 800;
   text-align: left;
   cursor: pointer;
 }
@@ -97,8 +99,8 @@
 }
 
 .sw-together-friend img {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   object-fit: cover;
   image-rendering: pixelated;
@@ -107,37 +109,41 @@
 .sw-together-friend span {
   flex: 1;
   overflow-wrap: anywhere;
+  font-size: 17px;
+  font-weight: 800;
 }
 
 .sw-together-empty {
   flex: 1 1 auto;
   display: grid;
   place-content: center;
-  gap: 12px;
-  padding: 18px 8px;
+  gap: 14px;
+  padding: 22px 8px;
   text-align: center;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 800;
   color: #2a1436;
+  line-height: 1.45;
 }
 
 .sw-together-empty p {
   margin: 0;
+  font-size: 18px;
 }
 
 .sw-together-hint {
   flex: 0 0 auto;
-  margin: 12px 0 10px;
+  margin: 14px 0 12px;
   color: #3d2748;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 800;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .sw-together-actions {
   display: grid;
   flex: 0 0 auto;
-  gap: 8px;
+  gap: 10px;
   margin-top: 4px;
 }
 
@@ -145,17 +151,17 @@
 .sw-together-secondary {
   display: inline-flex;
   width: 100%;
-  min-height: 46px;
+  min-height: 54px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border: 3px solid #3a184f;
   border-radius: 12px;
   font: inherit;
-  font-size: 14px;
-  font-weight: 1000;
-  line-height: 1.2;
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.25;
   text-align: center;
   cursor: pointer;
 }
@@ -186,15 +192,17 @@
 
 .sw-together-empty .sw-together-secondary {
   width: auto;
-  min-width: 160px;
+  min-width: 180px;
+  min-height: 50px;
   justify-self: center;
+  font-size: 17px;
 }
 
 /* Confirm switch-room dialog */
 .sw-together-confirm {
-  width: min(370px, 94%);
+  width: min(420px, 94%);
   max-height: none;
-  padding: 20px 22px;
+  padding: 22px 24px;
 }
 
 .sw-together-confirm .sw-together-header {
@@ -203,15 +211,15 @@
 }
 
 .sw-together-confirm .sw-together-header h2 {
-  font-size: 18px;
-  line-height: 1.4;
+  font-size: 22px;
+  line-height: 1.35;
 }
 
 .sw-together-confirm .sw-together-intro {
   margin: 14px 0 18px;
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 700;
-  line-height: 1.6;
+  line-height: 1.55;
   text-align: center;
 }
 
@@ -225,8 +233,40 @@
 .sw-together-confirm-actions .sw-together-secondary {
   width: 100%;
   min-width: 0;
-  padding: 10px 6px;
-  font-size: 12px;
+  min-height: 50px;
+  padding: 12px 8px;
+  font-size: 16px;
+}
+
+html[data-theme="dark"] .sw-together-primary {
+  background: #8b4fb0 !important;
+  border-color: #f0d4ff !important;
+  color: #ffffff !important;
+  font-size: 17px !important;
+}
+html[data-theme="dark"] .sw-together-primary:disabled {
+  background: #5a3d6c !important;
+  border-color: #9a7aad !important;
+  color: #f0e4f8 !important;
+}
+html[data-theme="dark"] .sw-together-secondary {
+  background: #3a2448 !important;
+  border-color: #e2c7f2 !important;
+  color: #ffffff !important;
+  font-size: 17px !important;
+}
+html[data-theme="dark"] .sw-together-dialog h2 {
+  font-size: clamp(22px, 3vw, 28px) !important;
+}
+html[data-theme="dark"] .sw-together-intro,
+html[data-theme="dark"] .sw-together-empty,
+html[data-theme="dark"] .sw-together-empty p {
+  font-size: 18px !important;
+  line-height: 1.5 !important;
+}
+html[data-theme="dark"] .sw-together-hint {
+  font-size: 16px !important;
+  line-height: 1.5 !important;
 }
 
 @media (max-width: 650px) {
@@ -235,44 +275,54 @@
   }
 
   .sw-together-dialog {
-    width: min(360px, 100%);
-    max-height: 88%;
-    padding: 14px;
+    width: min(100%, 100%);
+    max-height: 90%;
+    padding: 18px;
     border-width: 3px;
   }
 
-  .sw-together-intro {
-    font-size: 13px;
+  .sw-together-header h2 {
+    font-size: 20px;
+  }
+
+  .sw-together-intro,
+  .sw-together-empty,
+  .sw-together-empty p {
+    font-size: 16px;
   }
 
   .sw-together-friend {
-    min-height: 48px;
-    font-size: 13px;
+    min-height: 56px;
+    font-size: 16px;
+  }
+
+  .sw-together-friend span {
+    font-size: 16px;
   }
 
   .sw-together-friend img {
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
   }
 
   .sw-together-hint {
-    font-size: 11px;
+    font-size: 15px;
   }
 
   .sw-together-primary,
   .sw-together-secondary {
-    min-height: 42px;
-    font-size: 13px;
+    min-height: 50px;
+    font-size: 16px;
   }
 }
 
 @media (max-width: 400px) {
   .sw-together-confirm {
-    padding: 16px 13px;
+    padding: 16px 14px;
   }
 
   .sw-together-confirm .sw-together-header h2 {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .sw-together-confirm-actions {

@@ -37,10 +37,10 @@ type SearchStudent = { student_id: string; nickname: string; avatar_id: number }
 type FriendTab = "friends" | "requests" | "search";
 
 const menuItemDefs = [
-  { labelKey: "homeMenuRooms" as const, hintKey: "homeMenuRoomsHint" as const, image: "study-room-button.png", route: "/rooms", position: "study" },
-  { labelKey: "homeMenuProjects" as const, hintKey: "homeMenuProjectsHint" as const, image: "study-room-button.png", route: "/projects", position: "project" },
-  { labelKey: "homeMenuTogether" as const, hintKey: "homeMenuTogetherHint" as const, image: "start-focus-button.png", position: "together" },
-  { labelKey: "homeMenuMap" as const, hintKey: "homeMenuMapHint" as const, image: "world-map-button.png", route: "/map", position: "map" },
+  { labelKey: "homeMenuRooms" as const, hintKey: "homeMenuRoomsHint" as const, image: "study-room-button.png", darkImage: "study-room-button-dark.png", route: "/rooms", position: "study" },
+  { labelKey: "homeMenuProjects" as const, hintKey: "homeMenuProjectsHint" as const, image: "study-room-button.png", darkImage: "study-room-button-dark.png", route: "/projects", position: "project" },
+  { labelKey: "homeMenuTogether" as const, hintKey: "homeMenuTogetherHint" as const, image: "start-focus-button.png", darkImage: "start-focus-button-dark.png", position: "together" },
+  { labelKey: "homeMenuMap" as const, hintKey: "homeMenuMapHint" as const, image: "world-map-button.png", darkImage: "world-map-button-dark.png", route: "/map", position: "map" },
 ];
 
 export default function HomePage() {
@@ -725,7 +725,7 @@ export default function HomePage() {
                 } else if (item.route) navigate(item.route);
               }}
             >
-              <img src={`/assets/ui/${item.image}`} alt="" />
+              <img src={`/assets/ui/${preferences.theme === "dark" ? item.darkImage : item.image}`} alt="" />
               <span>{t(item.labelKey)}</span>
             </button>
           ))}

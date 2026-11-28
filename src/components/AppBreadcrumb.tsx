@@ -13,7 +13,7 @@ export function AppBreadcrumb({ items, label = "Breadcrumb" }: { items: Crumb[];
           const last = index === items.length - 1;
           return (
             <li key={`${item.label}-${index}`}>
-              {index > 0 && <ChevronRight size={14} aria-hidden="true" className="sw-breadcrumb-sep" />}
+              {index > 0 && <ChevronRight size={16} aria-hidden="true" className="sw-breadcrumb-sep" />}
               {item.to && !last ? (
                 <Link to={item.to}>{item.label}</Link>
               ) : (

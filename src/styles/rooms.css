@@ -105,16 +105,34 @@
 
 .sw-room-book:hover { transform: translateY(-3px); box-shadow: 0 8px 0 #b98ab6; }
 .sw-room-book-art {
-  display: grid;
-  place-items: center;
-  width: 116px;
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  align-self: center;
+  box-sizing: border-box;
+  width: 108px;
   height: 108px;
-  margin-bottom: 8px;
+  margin: 0 auto 10px;
+  padding: 0;
+  overflow: hidden;
+  line-height: 0;
   border: 2px solid #e5c4dc;
   border-radius: 12px;
   background: #f4dfed;
 }
-.sw-room-book-art img { width: 78px; height: 78px; image-rendering: pixelated; object-fit: contain; }
+.sw-room-book-art img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 76px;
+  height: 76px;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+  object-fit: contain;
+  object-position: center;
+}
 .sw-room-book-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 900; }
 .sw-room-book-meta { color: #8c7190; font-size: 12px; font-weight: 800; }
 .sw-room-book-open { margin-top: auto; padding-top: 10px; color: #93608d; font-size: 12px; font-weight: 900; }
@@ -149,10 +167,10 @@
 .sw-room-create-title { display: flex; justify-content: space-between; align-items: center; }
 .sw-room-create-title h2 { margin: 3px 0 6px; color: #5c4062; }
 .sw-room-create-close { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 9px; background: #f4e1f0; color: #684075; cursor: pointer; }
-.sw-room-create-form label { font-weight: 900; }
-.sw-room-create-form input { min-height: 46px; padding: 10px 12px; border: 2px solid #d7b2d0; border-radius: 9px; background: white; color: #51345f; font: inherit; }
+.sw-room-create-form label { font-weight: 900; font-size: 16px; }
+.sw-room-create-form input { min-height: 52px; padding: 12px 14px; border: 2px solid #d7b2d0; border-radius: 9px; background: white; color: #51345f; font: inherit; font-size: 17px; font-weight: 800; }
 .sw-room-create-form input:focus-visible { outline: 3px solid #6547a0; outline-offset: 2px; }
-.sw-room-create-form > p { margin: 0; color: #806a82; font-size: 12px; }
+.sw-room-create-form > p { margin: 0; color: #806a82; font-size: 15px; font-weight: 800; line-height: 1.45; }
 .sw-room-create-form .sw-rooms-create { justify-self: end; margin-top: 6px; }
 
 .sw-space-screen {
@@ -279,8 +297,8 @@
   .sw-rooms-header-actions { grid-column: 1 / -1; grid-row: 3; }
   .sw-room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .sw-room-book { min-height: 205px; padding: 12px 8px; }
-  .sw-room-book-art { width: 90px; height: 88px; }
-  .sw-room-book-art img { width: 66px; height: 66px; }
+  .sw-room-book-art { width: 88px; height: 88px; }
+  .sw-room-book-art img { width: 60px; height: 60px; }
   .sw-space-workbench > .sw-rooms-back { top: 10px; left: 10px; min-height: 38px; padding: 6px 9px; font-size: 12px; }
   .sw-space-scene-label { top: 15%; padding: 7px 10px; font-size: 10px; }
   .sw-space-seats { top: 30%; }
@@ -407,3 +425,38 @@
 }
 .sw-rooms-error { margin: 10px 0 0; color: #8c2344; font-weight: 800; }
 .sw-room-delete-dialog :focus-visible, .sw-room-delete-trigger:focus-visible { outline: 3px solid #623279; outline-offset: 3px; }
+
+html[data-theme="dark"] .sw-room-book,
+html[data-theme="dark"] .sw-room-book-name,
+html[data-theme="dark"] .sw-room-book-meta,
+html[data-theme="dark"] .sw-room-book-open,
+html[data-theme="dark"] .sw-room-book-open span {
+  color: #100818 !important;
+}
+html[data-theme="dark"] .sw-room-book {
+  background: linear-gradient(180deg, #efe4f8, #e2d0f2) !important;
+  border-color: #8a5aa4 !important;
+  box-shadow: 0 5px 0 #4a2a5e !important;
+}
+html[data-theme="dark"] .sw-room-book:hover {
+  box-shadow: 0 8px 0 #4a2a5e !important;
+}
+html[data-theme="dark"] .sw-room-book-art {
+  background: #d4b4e8 !important;
+  border-color: #7a4f96 !important;
+}
+html[data-theme="dark"] .sw-room-book-name {
+  font-size: 18px !important;
+  font-weight: 900 !important;
+}
+html[data-theme="dark"] .sw-room-book-meta,
+html[data-theme="dark"] .sw-room-book-open {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+html[data-theme="dark"] .sw-room-delete-trigger {
+  background: #efe0f8 !important;
+  border: 2px solid #7a4f96 !important;
+  color: #6a1840 !important;
+  font-weight: 800 !important;
+}

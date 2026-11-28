@@ -27,12 +27,26 @@
   box-shadow: 0 4px 0 #3c204b;
 }
 
+html[data-theme="dark"] .sr-chat-toggle,
+html[data-theme="dark"] button.sr-chat-toggle {
+  background: #fff4ff !important;
+  border-color: #663878 !important;
+  color: #1a0c24 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] .sr-chat-toggle span,
+html[data-theme="dark"] .sr-chat-toggle svg {
+  color: #1a0c24 !important;
+  stroke: #1a0c24 !important;
+}
+
 .sr-edit-time-hint {
-  color: #ffe9fb;
+  color: #4d2a61;
   font-size: 11px;
   font-weight: 900;
   white-space: nowrap;
-  text-shadow: 0 1px 2px #1a0c24;
+  text-shadow: none;
 }
 
 .sw-chat-panel {
@@ -176,6 +190,54 @@
 }
 
 /* Red notification dot for unread chat messages */
+
+html[data-theme="dark"] .sr-edit-time-hint {
+  color: #ffe9fb;
+  text-shadow: 0 1px 2px #1a0c24;
+}
+
+html[data-theme="dark"] .sw-chat-panel {
+  background: #fff9ff !important;
+  border-color: #5a2d6e !important;
+  color: #1a0c24 !important;
+}
+html[data-theme="dark"] .sw-chat-head {
+  background: #3a2448 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .sw-chat-head strong,
+html[data-theme="dark"] .sw-chat-head button,
+html[data-theme="dark"] .sw-chat-head svg {
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .sw-chat-empty,
+html[data-theme="dark"] p.sw-chat-empty {
+  color: #3c204b !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] .sw-chat-error,
+html[data-theme="dark"] p.sw-chat-error {
+  color: #8a2040 !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] .sw-chat-author,
+html[data-theme="dark"] .sw-chat-bubble {
+  color: #1a0c24 !important;
+}
+html[data-theme="dark"] .sw-chat-compose button {
+  background: #6e2f96 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .sw-chat-compose button svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
 
 .sr-chat-notification {
   position: absolute;

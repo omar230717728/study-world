@@ -40,9 +40,9 @@
 .sw-map-refresh .is-spinning { animation: sw-map-spin .8s linear infinite; }
 @keyframes sw-map-spin { to { transform: rotate(360deg); } }
 .sw-map-intro { text-align: center; }
-.sw-map-eyebrow { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #8b5c9c; font-size: 10px; font-weight: 1000; letter-spacing: 1.5px; }
+.sw-map-eyebrow { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #8b5c9c; font-size: 14px; font-weight: 1000; letter-spacing: 1.5px; }
 .sw-map-intro h1 { margin: 7px 0 4px; color: #4d305a; font-size: clamp(26px, 4vw, 37px); font-weight: 1000; line-height: 1.1; }
-.sw-map-intro p { margin: 0; color: #806b87; font-size: 13px; font-weight: 700; }
+.sw-map-intro p { margin: 0; color: #806b87; font-size: 16px; font-weight: 700; line-height: 1.45; }
 .sw-map-banner { margin: 23px 0 13px; padding: 13px 16px; display: flex; align-items: center; gap: 12px; border: 2px solid #dec9e5; border-radius: 15px; background: linear-gradient(100deg, #f0e1f6, #fff4e1); }
 .sw-map-banner-icon { width: 42px; height: 42px; flex: 0 0 auto; display: grid; place-items: center; border: 2px solid #d8b6df; border-radius: 13px; color: #8c5a9c; background: #fff8fd; box-shadow: 0 3px 0 #d7bbdf; }
 .sw-map-banner strong,.sw-map-banner small { display: block; }
@@ -96,7 +96,8 @@
   .sw-map-back svg { width: 18px; }
   .sw-map-refresh { width: 38px; min-height: 38px; }
   .sw-map-intro h1 { font-size: 25px; }
-  .sw-map-intro p { font-size: 11px; }
+  .sw-map-intro p { font-size: 14px; }
+  .sw-map-eyebrow { font-size: 13px; }
   .sw-map-banner { margin-top: 18px; padding: 10px; gap: 9px; }
   .sw-map-banner-icon { width: 37px; height: 37px; }
   .sw-map-banner-count { padding: 6px 8px; font-size: 0; }
@@ -130,9 +131,12 @@ html[data-theme="dark"] .sw-map-footer {
   color: #fff4fb !important;
   font-weight: 800 !important;
 }
+html[data-theme="dark"] .sw-map-eyebrow {
+  font-size: 14px !important;
+}
 html[data-theme="dark"] .sw-map-intro p {
   color: #f0dff8 !important;
-  font-size: 14px !important;
+  font-size: 16px !important;
 }
 html[data-theme="dark"] .sw-map-back,
 html[data-theme="dark"] .sw-map-refresh {
@@ -145,13 +149,28 @@ html[data-theme="dark"] .sw-map-banner {
   border-color: #8b6a9a !important;
 }
 html[data-theme="dark"] .sw-map-banner strong,
-html[data-theme="dark"] .sw-map-banner small,
-html[data-theme="dark"] .sw-map-banner-count {
+html[data-theme="dark"] .sw-map-banner small {
   color: #fff4fb !important;
 }
 html[data-theme="dark"] .sw-map-banner small {
   color: #f0dff8 !important;
   font-size: 13px !important;
+}
+html[data-theme="dark"] .sw-map-banner-icon {
+  background: #fff8fd !important;
+  border-color: #c9a0d8 !important;
+  color: #5a2d6e !important;
+}
+html[data-theme="dark"] .sw-map-banner-icon svg {
+  color: #5a2d6e !important;
+}
+html[data-theme="dark"] .sw-map-banner-count {
+  background: #ffffff !important;
+  border-color: #c9a0d8 !important;
+  color: #1a0c24 !important;
+}
+html[data-theme="dark"] .sw-map-banner-count svg {
+  color: #1a0c24 !important;
 }
 html[data-theme="dark"] .sw-map-learner,
 html[data-theme="dark"] .sw-map-my-place {
@@ -161,15 +180,91 @@ html[data-theme="dark"] .sw-map-my-place {
 }
 html[data-theme="dark"] .sw-map-learner-info strong,
 html[data-theme="dark"] .sw-map-learner-info > small,
-html[data-theme="dark"] .sw-map-rank,
 html[data-theme="dark"] .sw-map-xp,
 html[data-theme="dark"] .sw-map-xp strong,
 html[data-theme="dark"] .sw-map-my-place-label,
 html[data-theme="dark"] .sw-map-my-place-rank {
   color: #fff4fb !important;
 }
+html[data-theme="dark"] .sw-map-rank,
+html[data-theme="dark"] .sw-map-rank span,
+html[data-theme="dark"] .sw-map-rank svg {
+  background: #3a2448 !important;
+  border-color: #e2c7f2 !important;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  font-weight: 1000 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] .sw-map-rank span,
+html[data-theme="dark"] .sw-map-rank svg {
+  background: transparent !important;
+  border: 0 !important;
+}
+html[data-theme="dark"] .rank-1 .sw-map-rank {
+  background: #8a6818 !important;
+  border-color: #ffe08a !important;
+}
+html[data-theme="dark"] .rank-1 .sw-map-rank,
+html[data-theme="dark"] .rank-1 .sw-map-rank span,
+html[data-theme="dark"] .rank-1 .sw-map-rank svg {
+  color: #fff8dc !important;
+  stroke: #fff8dc !important;
+}
+html[data-theme="dark"] .rank-2 .sw-map-rank {
+  background: #5a4a68 !important;
+  border-color: #d8c8e8 !important;
+}
+html[data-theme="dark"] .rank-2 .sw-map-rank,
+html[data-theme="dark"] .rank-2 .sw-map-rank span,
+html[data-theme="dark"] .rank-2 .sw-map-rank svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+html[data-theme="dark"] .rank-3 .sw-map-rank {
+  background: #8a4a28 !important;
+  border-color: #ffc8a0 !important;
+}
+html[data-theme="dark"] .rank-3 .sw-map-rank,
+html[data-theme="dark"] .rank-3 .sw-map-rank span,
+html[data-theme="dark"] .rank-3 .sw-map-rank svg {
+  color: #fff0e4 !important;
+  stroke: #fff0e4 !important;
+}
 html[data-theme="dark"] .sw-map-screen .sw-breadcrumb a,
 html[data-theme="dark"] .sw-map-screen .sw-breadcrumb li,
 html[data-theme="dark"] .sw-map-screen .sw-breadcrumb [aria-current="page"] {
-  color: #f0dff8 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .sw-map-add,
+html[data-theme="dark"] button.sw-map-add {
+  background: #ffffff !important;
+  border-color: #5a2d6e !important;
+  color: #1a0c24 !important;
+}
+html[data-theme="dark"] .sw-map-add svg {
+  color: #1a0c24 !important;
+}
+html[data-theme="dark"] .sw-map-state,
+html[data-theme="dark"] span.sw-map-state {
+  color: #1a0c24 !important;
+  font-weight: 900 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] span.sw-map-state.is-pending {
+  background: #fff8e5 !important;
+  border-color: #8a6a20 !important;
+  color: #5a4010 !important;
+}
+html[data-theme="dark"] span.sw-map-state.is-friend {
+  background: #edf8ef !important;
+  border-color: #2f6a40 !important;
+  color: #1e4a2c !important;
+}
+html[data-theme="dark"] span.sw-map-state.is-you-state {
+  background: #f6eff9 !important;
+  border-color: #5a2d6e !important;
+  color: #1a0c24 !important;
 }

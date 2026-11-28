@@ -362,3 +362,28 @@
 @media (prefers-reduced-motion: reduce) {
   .welcome-screen *, .welcome-screen *::before, .welcome-screen *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+html[data-theme="dark"] .welcome-feature p,
+html[data-theme="dark"] .welcome-how-steps span,
+html[data-theme="dark"] .welcome-how-intro,
+html[data-theme="dark"] .welcome-section-heading > span,
+html[data-theme="dark"] .welcome-register,
+html[data-theme="dark"] .welcome-trust,
+html[data-theme="dark"] .welcome-description,
+html[data-theme="dark"] .welcome-footer,
+html[data-theme="dark"] .welcome-footer span,
+html[data-theme="dark"] .welcome-footer span:first-child,
+html[data-theme="dark"] .welcome-scene-card small,
+html[data-theme="dark"] .welcome-brand small {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+html[data-theme="dark"] .welcome-feature p,
+html[data-theme="dark"] .welcome-how-steps span,
+html[data-theme="dark"] .welcome-how-intro {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+html[data-theme="dark"] .welcome-register a {
+  color: #f4d4ff !important;
+}

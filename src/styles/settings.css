@@ -18,7 +18,7 @@
 .sw-settings-model{grid-column:1/-1;background:linear-gradient(145deg,#fff9fd 0%,#efe3f6 100%)}
 .sw-settings-model-copy,.sw-settings-model-preview{margin:0;color:#735d7b;font-size:13px;font-weight:700;line-height:1.45}
 .sw-settings-model-preview{margin-top:8px;padding:10px 12px;border:2px dashed #9b73aa;border-radius:12px;background:#fff;color:#563866}
-.sw-settings-theme-option{border-color:#8a5a20;background:linear-gradient(145deg,#fff8e8 0%,#ffe9c8 100%)}
+.sw-settings-theme-option{border-color:#5a2d6e;background:#fff}
 @media(max-width:700px){.sw-settings-screen{padding:12px}.sw-settings-frame{min-height:calc(100vh - 24px);padding:14px}.sw-settings-header{grid-template-columns:auto 1fr auto;gap:8px}.sw-settings-title h1{font-size:24px}.sw-settings-title>span{font-size:9px;letter-spacing:1px}.sw-settings-title p{font-size:12px}.sw-settings-back{padding:7px 9px;font-size:13px}.sw-settings-back svg{width:16px}.sw-settings-header-spacer{width:36px}.sw-settings-groups{grid-template-columns:1fr;gap:11px}.sw-settings-group{padding:13px}.sw-settings-note{align-items:flex-start;font-size:13px}.sw-settings-option{gap:8px;padding:8px}.sw-settings-option-copy strong{font-size:13px}.sw-settings-option-copy small{font-size:11px}.sw-settings-coming{font-size:9px}}
 
 /* Detail text: same sizes, darker + heavier for readability */
@@ -108,7 +108,7 @@ html[data-theme="dark"] .sw-settings-screen .sw-breadcrumb a,
 html[data-theme="dark"] .sw-settings-screen .sw-breadcrumb li,
 html[data-theme="dark"] .sw-settings-screen .sw-breadcrumb [aria-current="page"],
 html[data-theme="dark"] .sw-settings-screen .sw-breadcrumb-sep {
-  color: #f0e4f8 !important;
+  color: #ffffff !important;
 }
 html[data-theme="dark"] .sw-settings-back {
   background: #3a2448 !important;
@@ -185,8 +185,8 @@ html[data-theme="dark"] .sw-settings-toggle.is-on {
   color: #ffffff !important;
 }
 html[data-theme="dark"] .sw-settings-theme-option {
-  background: #2a2210 !important;
-  border-color: #d4a017 !important;
+  background: #1f142a !important;
+  border-color: #7a5a8c !important;
 }
 html[data-theme="dark"] .sw-settings-inline {
   color: #f8f1fc !important;
