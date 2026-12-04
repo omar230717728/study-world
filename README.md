@@ -1,6 +1,6 @@
 # Study World
 
-An interactive study world built with React, TypeScript, Vite, Express, and Supabase. Class rooms include shared PDF materials, AI summaries and quizzes, room chat, study timers, and shared progress.
+An interactive study world built with React, TypeScript, Vite, Express, and Supabase. It includes shared class rooms, AI summaries and quizzes, collaborative project rooms, study progress, and timed friend challenges.
 
 ## Sharing the project with your team
 
@@ -8,7 +8,7 @@ Push the repository to GitHub, then invite teammates as repository collaborators
 
 Everyone must connect to the same Supabase project to see the same accounts, rooms, invitations, PDFs, summaries, and quizzes. Give teammates the project URL and publishable key through a secure team channel. A Supabase project owner can invite teammates from the Supabase organization/project access settings. App users do not need Supabase dashboard access just to use Study World.
 
-For shared AI, the Express AI server must also be reachable by each browser. The current server CORS policy accepts only localhost origins. If teammates open the frontend from another computer or a hosted URL, host the AI server and allow that exact frontend origin before expecting summaries, quizzes, room deletion, or room-key setup to work. Do not expose the server's Supabase secret key or encryption secret in the frontend or GitHub. For a quick same-computer test, run both servers locally as described below.
+For shared AI, the Express AI server must also be reachable by each browser. Localhost origins are allowed by default. For a hosted frontend, host the AI server and set `AI_ALLOWED_ORIGINS` to the exact frontend origin(s), separated by commas. Set `VITE_AI_API_URL` in the frontend environment to the reachable AI server URL. Do not expose the server's Supabase secret key or encryption secret in the frontend or GitHub. For a quick same-computer test, run both servers locally as described below.
 
 Each class-room owner adds their own Gemini API key inside that room. It is checked against the configured model before saving, then encrypted by the AI server. Room members can use the room's AI tools; usage counts toward that room owner's Gemini account.
 
@@ -36,6 +36,8 @@ Create `.env.local` in the project root:
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+# Optional when the AI server is hosted or uses a non-default address:
+VITE_AI_API_URL=http://localhost:5001
 ```
 
 Get these values from the team's Supabase project. The publishable key is intended for the browser; database Row Level Security policies protect app data.
@@ -50,7 +52,7 @@ Apply every SQL file in `supabase/migrations/` to the team's Supabase project on
 2. **Authentication → URL Configuration:** add `http://localhost:5173/auth/callback` (and your hosted URL callback if any) to Redirect URLs.
 3. **Optional Google:** enable the Google provider and set Client ID / Secret from Google Cloud. Redirect URL must include `/auth/callback`.
 
-The migrations create the app tables and permissions, private PDF storage, room and friend features, project rooms, progress tracking, room AI-key storage, and room deletion cleanup. Migration `202611210008_finish_shared_room_focus_session.sql` is required for the room finish dialog to report saved focus time and XP. Migration `202611210009_room_gemini_keys.sql` sets room owners and encrypted-key storage. Migration `202611210010_delete_class_rooms.sql` enables owner-only room deletion and safe cleanup of room PDFs. Migration `202611240001_get_study_room_members.sql` is required so Study Together shows other students’ avatars (not empty desks).
+The migrations create the app tables and permissions, private PDF storage, room and friend features, project rooms, progress tracking, room AI-key storage, and room deletion cleanup. Migration `202612040001_create_challenge_rooms.sql` adds Challenge Room data, invitations, private exam answer keys, timed scoring, XP awards, and PDF storage cleanup. Migration `202612040002_recover_stuck_challenges.sql` is also required; it recovers preparations interrupted by a lost AI-server connection. The AI server must be running for Gemini question generation and temporary source/key cleanup. Migration `202611210008_finish_shared_room_focus_session.sql` supports the room finish dialog; `202611210009_room_gemini_keys.sql` sets up encrypted room keys; `202611210010_delete_class_rooms.sql` enables owner-only room deletion; and `202611240001_get_study_room_members.sql` provides Study Together avatars.
 
 ### 4. Configure the AI server
 
@@ -59,13 +61,14 @@ Copy `server/.env.example` to `server/.env` and fill in:
 ```env
 GEMINI_MODEL=gemini-3.5-flash-lite
 PORT=5001
+AI_ALLOWED_ORIGINS=https://your-study-world.example
 SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
 GEMINI_KEY_ENCRYPTION_SECRET=your-own-random-secret-at-least-32-characters-long
 ```
 
 Keep `SUPABASE_SERVICE_ROLE_KEY` and `GEMINI_KEY_ENCRYPTION_SECRET` only in the server environment. The service key has elevated database access. Keep the encryption secret unchanged while encrypted room Gemini keys need to remain readable; changing it prevents the server from decrypting previously saved keys. Never commit real secrets or paste them into the frontend `.env.local`.
 
-The AI server reads the Supabase URL and publishable key from the root `.env.local`. Each room owner supplies the Gemini key inside the room. The server validates the key before saving it and does not put the room owner's Gemini key in the repository.
+The AI server reads the Supabase URL and publishable key from the root `.env.local`. Class-room owners provide their Gemini key in the room. Challenge creators provide their key when creating a challenge; the AI server validates and encrypts it, then removes it with the temporary source PDF after the result. Keep `AI_ALLOWED_ORIGINS` empty for local testing; for a hosted frontend, set it to the exact origin, without a path or trailing slash.
 
 ### 5. Run the app
 
@@ -79,7 +82,7 @@ npm run dev
 npm run dev:ai
 ```
 
-Open the local Vite URL printed by the first terminal, usually `http://localhost:5173`. Keep both terminals running. The frontend serves the app; the AI server handles Gemini requests and room-file cleanup.
+Open the local Vite URL printed by the first terminal, usually `http://localhost:5173`. Keep both terminals running. The frontend serves the app; the AI server handles Gemini requests and cleans up room and challenge files.
 
 ## Notes
 

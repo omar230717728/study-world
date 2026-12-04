@@ -34,6 +34,7 @@ import "./styles/preferences.css";
 import SettingsPage from "./pages/SettingsPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import MapPage from "./pages/MapPage";
+import ChallengePage from "./pages/ChallengePage";
 import "./styles/contrast.css";
 
 function VisitTracker() {
@@ -85,6 +86,8 @@ export default function App() {
           <Route path="/projects/:projectId" element={<ProjectsPage />} />
           <Route path="/focus" element={<Navigate to="/library" replace />} />
           <Route path="/map" element={<MapPage />} />
+          <Route path="/challenges" element={<ChallengePage />} />
+          <Route path="/challenges/:challengeId" element={<ChallengePage />} />
           <Route path="/friends" element={<Navigate to="/home?panel=friends" replace />} />
           <Route path="/profile" element={<Navigate to="/character" replace />} />
           <Route path="*" element={<UnknownRoute />} />

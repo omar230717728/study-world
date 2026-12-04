@@ -22,6 +22,15 @@ type RoomPerson = { user_id: string; nickname: string; avatar_id: number; seat_n
 type FocusRewardSummary = { seconds: number; xp: number; coins: number };
 const EMPTY_FOCUS_REWARDS: FocusRewardSummary = { seconds: 0, xp: 0, coins: 0 };
 const BREAK_SECONDS = 5 * 60;
+function aiRequestError(error: unknown, action: string) {
+  if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+    return `${action} is taking longer than expected. Wait a moment, then try again.`;
+  }
+  if (error instanceof TypeError) {
+    return `Could not reach the Study World AI server to ${action.toLowerCase()}. Check that it is running, then try again. This does not necessarily mean the Gemini key is invalid.`;
+  }
+  return error instanceof Error ? error.message : `Could not ${action.toLowerCase()}. Please try again.`;
+}
 type SpaceResource = {
   id: string;
   space_id: number;
@@ -863,6 +872,7 @@ export default function StudySpacePage() {
           difficulty: quizDifficulty,
           questionCount: quizQuestionCount,
         }),
+        signal: AbortSignal.timeout(180_000),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Could not create the room quiz.");
@@ -874,9 +884,7 @@ export default function StudySpacePage() {
       setShowQuizLibrary(false);
       startQuiz(quiz);
     } catch (generationError) {
-      setQuizError(generationError instanceof Error
-        ? generationError.message
-        : "Could not create the room quiz. Please try again.");
+      setQuizError(aiRequestError(generationError, "create the room quiz"));
     } finally {
       setQuizGenerating(false);
     }

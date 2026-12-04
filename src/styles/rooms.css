@@ -431,26 +431,31 @@ html[data-theme="dark"] .sw-room-book-name,
 html[data-theme="dark"] .sw-room-book-meta,
 html[data-theme="dark"] .sw-room-book-open,
 html[data-theme="dark"] .sw-room-book-open span {
-  color: #100818 !important;
+  color: #fbf3ff !important;
 }
 html[data-theme="dark"] .sw-room-book {
-  background: linear-gradient(180deg, #efe4f8, #e2d0f2) !important;
-  border-color: #8a5aa4 !important;
-  box-shadow: 0 5px 0 #4a2a5e !important;
+  background: linear-gradient(180deg, #3d2850, #2b1b3a) !important;
+  border-color: #bd82dc !important;
+  box-shadow: 0 5px 0 #160d20 !important;
 }
 html[data-theme="dark"] .sw-room-book:hover {
-  box-shadow: 0 8px 0 #4a2a5e !important;
+  box-shadow: 0 8px 0 #160d20 !important;
 }
 html[data-theme="dark"] .sw-room-book-art {
-  background: #d4b4e8 !important;
-  border-color: #7a4f96 !important;
+  background: #513667 !important;
+  border-color: #d09aea !important;
 }
 html[data-theme="dark"] .sw-room-book-name {
   font-size: 18px !important;
   font-weight: 900 !important;
 }
-html[data-theme="dark"] .sw-room-book-meta,
+html[data-theme="dark"] .sw-room-book-meta {
+  color: #ddc8ea !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
 html[data-theme="dark"] .sw-room-book-open {
+  color: #f1d3ff !important;
   font-size: 14px !important;
   font-weight: 800 !important;
 }

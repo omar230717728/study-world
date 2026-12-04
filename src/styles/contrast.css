@@ -272,7 +272,15 @@ html[data-theme="dark"][data-contrast="high"] .sw-room-book-name,
 html[data-theme="dark"][data-contrast="high"] .sw-room-book-meta,
 html[data-theme="dark"][data-contrast="high"] .sw-room-book-open,
 html[data-theme="dark"][data-contrast="high"] .sw-room-book-open span {
-  color: #1a0c24 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"][data-contrast="high"] .sw-room-book {
+  background: #180d22 !important;
+  border-color: #f4d8ff !important;
+}
+html[data-theme="dark"][data-contrast="high"] .sw-room-book-art {
+  background: #392449 !important;
+  border-color: #f4d8ff !important;
 }
 
 html[data-theme="dark"][data-contrast="high"] aside.sw-space-ai-key-reminder,

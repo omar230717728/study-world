@@ -2227,3 +2227,206 @@ html[data-theme="dark"] .sw-space-focus-reward-stats span {
   -webkit-text-stroke: 0 !important;
   text-shadow: none !important;
 }
+
+/* Keep the room quiz readable and visually consistent in dark mode. */
+html[data-theme="dark"] .sw-space-quiz-modal {
+  border-color: #79558d !important;
+  background: #24172d !important;
+  color: #f7effb !important;
+  box-shadow: 0 8px 0 #120b18 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-modal > header,
+html[data-theme="dark"] .sw-space-quiz-modal > .sw-space-quiz-footer {
+  border-color: #674678 !important;
+  background: #352441 !important;
+  color: #f7effb !important;
+}
+html[data-theme="dark"] .sw-space-quiz-modal header h2,
+html[data-theme="dark"] .sw-space-quiz-modal .sw-rooms-eyebrow,
+html[data-theme="dark"] .sw-space-quiz-progress,
+html[data-theme="dark"] .sw-space-quiz-footer > span,
+html[data-theme="dark"] .sw-space-quiz-result,
+html[data-theme="dark"] .sw-space-quiz-result strong {
+  color: #f7effb !important;
+}
+html[data-theme="dark"] .sw-space-quiz-modal .sw-rooms-eyebrow {
+  font-weight: 900 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-intro,
+html[data-theme="dark"] .sw-space-quiz-modal > .sw-space-ai-note,
+html[data-theme="dark"] .sw-space-quiz-result span,
+html[data-theme="dark"] .sw-space-quiz-item small {
+  color: #cbb8d6 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-settings,
+html[data-theme="dark"] .sw-space-quiz-result {
+  border-color: #674678 !important;
+  background: #30203a !important;
+}
+html[data-theme="dark"] .sw-space-quiz-setting > strong,
+html[data-theme="dark"] .sw-space-quiz-setting > small,
+html[data-theme="dark"] .sw-space-quiz-setting-options button small,
+html[data-theme="dark"] .sw-space-quiz-item strong,
+html[data-theme="dark"] .sw-space-quiz-source strong,
+html[data-theme="dark"] .sw-space-quiz-source-empty strong,
+html[data-theme="dark"] .sw-space-quiz-source-empty p {
+  color: #f0e5f5 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-setting-options button,
+html[data-theme="dark"] .sw-space-quiz-source,
+html[data-theme="dark"] .sw-space-quiz-options button,
+html[data-theme="dark"] .sw-space-quiz-review-item {
+  border-color: #76558a !important;
+  background: #392748 !important;
+  color: #f7effb !important;
+}
+html[data-theme="dark"] .sw-space-quiz-setting-options button:hover,
+html[data-theme="dark"] .sw-space-quiz-source:hover,
+html[data-theme="dark"] .sw-space-quiz-options button:hover {
+  border-color: #d6a5f2 !important;
+  background: #493257 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-setting-options button.is-selected,
+html[data-theme="dark"] .sw-space-quiz-source.is-selected,
+html[data-theme="dark"] .sw-space-quiz-options button.is-selected {
+  border-color: #e2b8ff !important;
+  background: #593b6b !important;
+  box-shadow: inset 0 0 0 1px #e2b8ff !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .sw-space-quiz-source small,
+html[data-theme="dark"] .sw-space-quiz-item small {
+  color: #cbb8d6 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-source i,
+html[data-theme="dark"] .sw-space-quiz-options button > span {
+  border-color: #9a75ad !important;
+  background: #2b1c35 !important;
+  color: #f2dfff !important;
+}
+html[data-theme="dark"] .sw-space-quiz-source-empty {
+  color: #d3b4e4 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-generate {
+  border-color: #a47ab8 !important;
+  background: linear-gradient(145deg, #634477, #493257) !important;
+  color: #fff7ff !important;
+  box-shadow: 0 3px 0 #1a1021 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-generate small {
+  color: #e2d1ec !important;
+}
+html[data-theme="dark"] .sw-space-quiz-generate button,
+html[data-theme="dark"] .sw-space-quiz-primary,
+html[data-theme="dark"] .sw-space-quiz-secondary,
+html[data-theme="dark"] .sw-space-quiz-item button,
+html[data-theme="dark"] .sw-space-modal-close {
+  border-color: #b38ac7 !important;
+  background: #563b67 !important;
+  color: #fff7ff !important;
+}
+html[data-theme="dark"] .sw-space-quiz-primary:hover,
+html[data-theme="dark"] .sw-space-quiz-secondary:hover,
+html[data-theme="dark"] .sw-space-quiz-item button:hover,
+html[data-theme="dark"] .sw-space-modal-close:hover {
+  border-color: #e2b8ff !important;
+  background: #694a7d !important;
+}
+html[data-theme="dark"] .sw-space-quiz-item {
+  border-color: #52385f !important;
+}
+html[data-theme="dark"] .sw-space-quiz-item span {
+  color: #dfb8f4 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-item .sw-space-quiz-difficulty,
+html[data-theme="dark"] .sw-space-quiz-difficulty.is-easy,
+html[data-theme="dark"] .sw-space-quiz-difficulty.is-medium,
+html[data-theme="dark"] .sw-space-quiz-difficulty.is-hard {
+  border-color: #806093 !important;
+  background: #382748 !important;
+  color: #f0e5f5 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-progress > div {
+  background: #4a3654 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-progress i {
+  background: linear-gradient(90deg, #b66be0, #ed8bc7) !important;
+}
+html[data-theme="dark"] .sw-space-quiz-question h3 {
+  color: #fff7ff !important;
+}
+html[data-theme="dark"] .sw-space-quiz-hint {
+  color: #e0b7f5 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-hint:focus-visible,
+html[data-theme="dark"] .sw-space-quiz-modal button:focus-visible {
+  outline: 3px solid #f2c5ff !important;
+  outline-offset: 3px !important;
+}
+html[data-theme="dark"] .sw-space-quiz-hint-text {
+  border-left-color: #f0bf62 !important;
+  background: #49371f !important;
+  color: #fff0cf !important;
+}
+html[data-theme="dark"] .sw-space-quiz-review-item.is-correct {
+  border-color: #4c9565 !important;
+  background: #1d382b !important;
+}
+html[data-theme="dark"] .sw-space-quiz-review-item.is-wrong {
+  border-color: #ad5966 !important;
+  background: #45232d !important;
+}
+html[data-theme="dark"] .sw-space-quiz-review-item strong,
+html[data-theme="dark"] .sw-space-quiz-review-item p,
+html[data-theme="dark"] .sw-space-quiz-review-item small {
+  color: #f3eaf7 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-review-item p.is-user-correct,
+html[data-theme="dark"] .sw-space-quiz-review-item p.is-correct-answer {
+  color: #9de0ad !important;
+}
+html[data-theme="dark"] .sw-space-quiz-review-item p.is-user-wrong {
+  color: #ffabb6 !important;
+}
+html[data-theme="dark"] .sw-space-review-status.is-correct {
+  background: #28543a !important;
+  color: #c4f4ce !important;
+}
+html[data-theme="dark"] .sw-space-review-status.is-wrong {
+  background: #6a303d !important;
+  color: #ffd4da !important;
+}
+html[data-theme="dark"] .sw-space-quiz-modal {
+  border-color: #a77fc0 !important;
+  box-shadow: inset 0 1px 0 #ffffff38, 0 0 0 1px #f2d8ff24, 0 8px 0 #120b18 !important;
+}
+html[data-theme="dark"] .sw-space-quiz-modal > header,
+html[data-theme="dark"] .sw-space-quiz-modal > .sw-space-quiz-footer {
+  box-shadow: inset 0 1px 0 #ffffff2b;
+}
+html[data-theme="dark"] .sw-space-quiz-setting-options button,
+html[data-theme="dark"] .sw-space-quiz-source,
+html[data-theme="dark"] .sw-space-quiz-options button,
+html[data-theme="dark"] .sw-space-quiz-review-item {
+  box-shadow: inset 0 1px 0 #ffffff24;
+  transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+html[data-theme="dark"] .sw-space-quiz-options button:hover,
+html[data-theme="dark"] .sw-space-quiz-source:hover,
+html[data-theme="dark"] .sw-space-quiz-setting-options button:hover {
+  box-shadow: inset 0 1px 0 #ffffff40, 0 0 12px #dca8ff30;
+  transform: translateY(-1px);
+}
+html[data-theme="dark"] .sw-space-quiz-options button.is-selected,
+html[data-theme="dark"] .sw-space-quiz-source.is-selected,
+html[data-theme="dark"] .sw-space-quiz-setting-options button.is-selected {
+  box-shadow: inset 0 1px 0 #ffffff55, inset 0 0 0 1px #e2b8ff, 0 0 10px #dca8ff30 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="dark"] .sw-space-quiz-setting-options button,
+  html[data-theme="dark"] .sw-space-quiz-source,
+  html[data-theme="dark"] .sw-space-quiz-options button,
+  html[data-theme="dark"] .sw-space-quiz-review-item {
+    transition: none;
+  }
+}
