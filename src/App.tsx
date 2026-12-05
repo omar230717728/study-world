@@ -36,6 +36,7 @@ import ProjectsPage from "./pages/ProjectsPage";
 import MapPage from "./pages/MapPage";
 import ChallengePage from "./pages/ChallengePage";
 import "./styles/contrast.css";
+import "./styles/responsive.css";
 
 function VisitTracker() {
   useEffect(() => {

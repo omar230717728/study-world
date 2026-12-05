@@ -1,0 +1,155 @@
+/* Final responsive pass: phone layouts keep their controls visible, readable,
+   and large enough to tap without changing the desktop art direction. */
+
+@media (max-width: 600px) {
+  .sw-home-screen { padding: max(6px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom)); }
+  .sw-scene { aspect-ratio: 3 / 4; }
+
+  .sw-menu .sw-game-button > .sw-game-button-label {
+    font-size: clamp(13px, 4.2vw, 17px);
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+
+  .sw-player { min-height: 42px; }
+  .sw-level, .sw-xp-count { font-size: 9px; }
+  .sw-coin-counter, .sw-icon-button { height: 40px; }
+  .sw-icon-button { width: 40px; }
+  .sw-coin-counter { min-width: 48px; font-size: 10px; }
+
+  .sw-space-screen .sw-space-drawer {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: max(8px, env(safe-area-inset-left));
+    width: auto;
+    max-height: none;
+    border-radius: 14px;
+  }
+  .sw-space-screen .sw-space-drawer-heading { min-height: 62px; padding: 8px 12px; }
+  .sw-space-screen .sw-space-drawer-heading > button { width: 44px; height: 44px; }
+  .sw-space-screen .sw-space-drawer-tabs { gap: 6px; padding: 8px; }
+  .sw-space-screen .sw-space-drawer-tabs button { min-height: 56px; font-size: 12px; }
+  .sw-space-screen .sw-space-drawer-tabs button small { min-width: 20px; height: 20px; }
+  .sw-space-screen .sw-space-output-pinned { padding: 10px 12px 8px; }
+  .sw-space-screen .sw-space-output-actions { gap: 8px; }
+  .sw-space-screen .sw-space-output-actions .sw-space-tool-card { min-height: 60px; padding: 10px; }
+  .sw-space-screen .sw-space-output-actions .sw-space-tool-card span { font-size: 14px; }
+  .sw-space-screen .sw-space-output-actions .sw-space-tool-card small,
+  .sw-space-screen .sw-space-output-actions .sw-space-ai-note { font-size: 12px; }
+  .sw-space-screen .sw-space-materials-toolbar { gap: 9px; padding: 12px; }
+  .sw-space-screen .sw-space-upload-button { min-height: 44px; font-size: 14px; }
+  .sw-space-screen .sw-space-resource-hint { font-size: 12px; }
+  .sw-space-screen .sw-space-resource-item { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
+  .sw-space-screen .sw-space-resource-info strong { font-size: 13px; overflow-wrap: anywhere; }
+  .sw-space-screen .sw-space-resource-info small { font-size: 11px; }
+  .sw-space-screen .sw-space-resource-actions { gap: 5px; }
+  .sw-space-screen .sw-space-resource-actions button { width: 40px; height: 40px; }
+  .sw-space-screen .sw-space-resource-actions button svg { width: 17px; height: 17px; }
+  .sw-space-screen .sw-space-resource-error { font-size: 12px; }
+  .sw-space-screen .sw-space-tool-card small,
+  .sw-space-screen .sw-space-ai-note { font-size: 12px; }
+
+  .sr-page { padding: 6px; }
+  .sr-header { flex-wrap: wrap; }
+  .sr-back, .sr-online { min-height: 40px; font-size: 12px; }
+  .sr-timer-control, .sr-reset { width: 40px; height: 40px; }
+  .sr-seat-label { min-height: 34px; font-size: 11px; }
+  .sr-controls { flex-wrap: wrap; }
+  .sr-controls button { min-height: 44px; font-size: 13px; }
+
+  .sw-project-task-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .sw-project-task-steps li {
+    min-height: 46px;
+    grid-template-columns: 28px minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 7px;
+    border: 1px solid #d7c4dc;
+    border-radius: 9px;
+    text-align: left;
+  }
+  .sw-project-task-steps li:not(:last-child)::after { display: none; }
+  .sw-project-task-steps li small { font-size: 11px !important; line-height: 1.25 !important; }
+
+  .sw-progress-friends li {
+    grid-template-columns: 22px 32px minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 7px;
+  }
+  .sw-progress-friends li img { width: 32px; height: 32px; }
+  .sw-progress-friend-level { grid-column: 3; grid-row: 2; font-size: 12px; }
+  .sw-progress-friends li > strong { grid-column: 4; grid-row: 1 / span 2; font-size: 12px; }
+
+  .sw-map-learner { grid-template-columns: 28px 36px minmax(0, 1fr) auto; gap: 7px; }
+  .sw-map-avatar { width: 36px; height: 36px; }
+  .sw-map-add, .sw-map-state { min-height: 40px; }
+  .sw-map-my-place { grid-template-columns: auto auto 34px minmax(0, 1fr); gap: 7px; }
+  .sw-map-my-place > .sw-map-xp { grid-column: 4; justify-content: flex-start; }
+  .sw-map-my-place img { width: 34px; height: 34px; }
+
+  .sw-room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sw-room-book { min-width: 0; }
+  .sw-room-book-name { white-space: normal; overflow-wrap: anywhere; text-align: center; }
+
+  .sw-challenge-screen { padding: 8px; }
+  .sw-challenge-board { min-height: calc(100dvh - 16px); padding: 12px; border-width: 3px; border-radius: 16px; }
+  .sw-challenge-header { gap: 8px; }
+  .sw-challenge-title h1 { font-size: clamp(23px, 7vw, 30px); }
+  .sw-challenge-card { min-width: 0; }
+  .sw-challenge-exam-actions > button { min-height: 44px; }
+
+  .sw-auth-screen { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); background-attachment: scroll; }
+  .sw-auth-card { padding: 22px 18px; }
+
+  .sw-project-screen, .sw-progress-screen, .sw-map-screen, .sw-rooms-screen { background-attachment: scroll; }
+}
+
+@media (max-width: 370px) {
+  .sw-game-button { width: 47%; }
+  .sw-menu .sw-game-button > .sw-game-button-label { inset: 7% 1% 7% 27%; font-size: 13px; padding: 0 3px; }
+  .sw-hud { gap: 2px; }
+  .sw-player { padding-left: 36px; }
+  .sw-player-name { font-size: 10px; }
+  .sw-level, .sw-xp-count { font-size: 8px; }
+  .sw-actions { gap: 2px; }
+  .sw-coin-counter { min-width: 42px; padding: 0 3px; font-size: 9px; }
+  .sw-icon-button { width: 36px; }
+  .sw-coin-counter, .sw-icon-button { height: 38px; }
+  .sw-project-task-steps { grid-template-columns: 1fr; }
+  .sw-space-screen .sw-space-drawer-tabs button { font-size: 11px; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .sw-home-screen { padding: 4px; }
+  .sw-scene { width: min(100%, calc((100dvh - 8px) * 1.7)); height: calc(100dvh - 8px); aspect-ratio: auto; }
+  .sw-space-screen .sw-space-drawer { top: max(6px, env(safe-area-inset-top)); bottom: max(6px, env(safe-area-inset-bottom)); }
+  .sw-space-screen .sw-space-output-pinned { padding-top: 6px; padding-bottom: 5px; }
+  .sw-space-screen .sw-space-output-actions { gap: 5px; }
+  .sw-space-screen .sw-space-output-actions .sw-space-tool-card { min-height: 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-room-book,
+  .sw-project-card,
+  .sw-map-screen *,
+  .sw-challenge-screen *,
+  .sw-home-screen * {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-reduce-motion="true"] .sw-room-book,
+html[data-reduce-motion="true"] .sw-project-card,
+html[data-reduce-motion="true"] .sw-map-screen *,
+html[data-reduce-motion="true"] .sw-challenge-screen *,
+html[data-reduce-motion="true"] .sw-home-screen * {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
