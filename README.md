@@ -12,6 +12,50 @@ For shared AI, the Express AI server must also be reachable by each browser. Loc
 
 Each class-room owner adds their own Gemini API key inside that room. It is checked against the configured model before saving, then encrypted by the AI server. Room members can use the room's AI tools; usage counts toward that room owner's Gemini account.
 
+## Host Study World for your team
+
+The web app and AI service are separate deployments. Vercel serves the React/Vite website; Render runs the persistent Express AI service. Supabase remains the shared database, authentication, and PDF storage. The included `vercel.json` keeps direct links to app pages working, and `render.yaml` defines the AI service.
+
+### 1. Deploy the AI service on Render
+
+1. In Render, choose **New → Blueprint** and connect this GitHub repository. Render reads `render.yaml` from the repository root and uses `server/` as the service directory.
+2. When prompted, add the following environment values. Use the Supabase **Project URL**, the browser-safe **publishable key**, and the server-only **secret key** from the same Supabase project:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `GEMINI_KEY_ENCRYPTION_SECRET`
+   - `AI_ALLOWED_ORIGINS` (fill this in after Vercel gives you the website URL)
+3. Keep the existing `GEMINI_KEY_ENCRYPTION_SECRET` from `server/.env` if room Gemini keys have already been saved. Changing it makes those saved keys unreadable. If no keys have been saved yet, use a new random value with at least 32 characters.
+4. Deploy the service. Copy its public URL, such as `https://study-world-ai.example.onrender.com`; do not add a trailing slash. Render's free service may sleep when idle, so its first request after inactivity can take longer.
+
+### 2. Deploy the website on Vercel
+
+1. In Vercel, choose **Add New → Project**, import `ranashehada/study-world`, and deploy the `main` branch. Keep the project root as the Root Directory. Vercel detects Vite; the build command is `npm run build` and the output directory is `dist`.
+2. Add these environment variables for **Production** (and Preview too if teammates will test preview deployments):
+   - `VITE_SUPABASE_URL` — the same Supabase project URL used by Render.
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` — the same public publishable key used by Render.
+   - `VITE_AI_API_URL` — the Render AI service URL, without a trailing slash.
+3. Redeploy after saving environment variables. Vite reads these values when it builds the site.
+4. Copy the Vercel production URL and set `AI_ALLOWED_ORIGINS` in Render to that exact origin, for example `https://study-world.vercel.app` (no path and no trailing slash). Save and redeploy the Render service.
+
+### 3. Allow sign-in redirects in Supabase
+
+In **Authentication → URL Configuration**, set the Site URL to the Vercel production URL and add this Redirect URL:
+
+```text
+https://YOUR-VERCEL-DOMAIN/auth/callback
+```
+
+Keep `http://localhost:5173/auth/callback` in the allowed Redirect URLs for local development. Do not add secret keys to Vercel's `VITE_` variables; only the publishable key belongs in the browser.
+
+### 4. Confirm the hosted services
+
+- Open the Vercel URL and sign in or continue as a guest.
+- Open `https://YOUR-RENDER-SERVICE.onrender.com/health`. A healthy response is `{"status":"ok"}`. If it reports setup is missing, check the Render secrets and confirm the required Supabase migrations have already been applied.
+- Try a room PDF upload, summary or quiz, and a challenge with a small PDF. AI features need the Render service; rooms, profiles, friends, and other database features use Supabase directly.
+
+No new Supabase migration is required for hosting. The deployed app uses the existing Supabase project and its already-applied migrations.
+
 ## Local setup
 
 ### Requirements

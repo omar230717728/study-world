@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: study-world-ai
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GEMINI_KEY_ENCRYPTION_SECRET
+        sync: false
+      - key: AI_ALLOWED_ORIGINS
+        sync: false
