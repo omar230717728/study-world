@@ -79,3 +79,64 @@
   .sw-notification-actions { padding-left: 31px; }
   .sw-notification-actions button { min-height: 32px; padding: 4px 8px; font-size: 10px; }
 }
+
+/* Dark mode: keep notification cards and controls distinct from the dark panel. */
+html[data-theme="dark"] .sw-notifications-panel {
+  background: linear-gradient(180deg, #24162f, #1a1024) !important;
+  border-color: #bd82dc !important;
+  color: #fbf3ff !important;
+}
+html[data-theme="dark"] .sw-notifications-panel::before {
+  background: #24162f;
+  border-color: #bd82dc;
+}
+html[data-theme="dark"] .sw-notifications-heading h2,
+html[data-theme="dark"] .sw-notifications-empty {
+  color: #fbf3ff;
+}
+html[data-theme="dark"] .sw-notifications-close {
+  color: #e2c7f2;
+}
+html[data-theme="dark"] .sw-notifications-mark-all {
+  background: #513667;
+  border-color: #d09aea;
+  color: #fbf3ff;
+}
+html[data-theme="dark"] .sw-notification-item,
+html[data-theme="dark"] .sw-notification-unread {
+  background: #3d2850;
+  border-color: #bd82dc;
+  color: #fbf3ff;
+}
+html[data-theme="dark"] .sw-notification-item:hover,
+html[data-theme="dark"] .sw-notification-has-actions:hover {
+  background: #49335b;
+}
+html[data-theme="dark"] .sw-notification-copy strong,
+html[data-theme="dark"] .sw-notification-copy span {
+  color: #fbf3ff;
+}
+html[data-theme="dark"] .sw-notification-copy small {
+  color: #d6c2df;
+}
+html[data-theme="dark"] .sw-notification-symbol {
+  color: #e2c7f2;
+}
+html[data-theme="dark"] .sw-notification-accept {
+  background: #173d2a;
+  border-color: #79b88a !important;
+  color: #d5f4dd !important;
+}
+html[data-theme="dark"] .sw-notification-decline {
+  background: #4b2330;
+  border-color: #d596a6 !important;
+  color: #ffe2e9 !important;
+}
+html[data-theme="dark"] .sw-notifications-error {
+  color: #ffb8c7;
+}
+html[data-theme="dark"] .sw-notification-main:focus-visible,
+html[data-theme="dark"] .sw-notifications-mark-all:focus-visible,
+html[data-theme="dark"] .sw-notification-actions button:focus-visible {
+  outline-color: #ffd67d;
+}

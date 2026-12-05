@@ -55,8 +55,8 @@ export default function LoginPage() {
       setError(t("authEmailInvalid"));
       return;
     }
-    if (password.length < 6) {
-      setError(t("authPasswordHint"));
+    if (!password) {
+      setError(t("authLoginPasswordHint"));
       return;
     }
     setLoading(true);
@@ -130,7 +130,7 @@ export default function LoginPage() {
               minLength={6}
             />
           </label>
-          <p className="sw-auth-hint">{t("authPasswordHint")}</p>
+          <p className="sw-auth-hint">{t("authLoginPasswordHint")}</p>
           {error && <p className="sw-auth-error" role="alert">{error}</p>}
           <button className="sw-auth-submit" type="submit" disabled={loading || oauthBusy}>
             {loading ? t("authWorking") : t("authSignInCta")}

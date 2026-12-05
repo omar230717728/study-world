@@ -10,6 +10,22 @@
       content="Study together, stay focused, and grow in your own cozy virtual study world."
     />
     <title>Study World</title>
+    <script>
+      (() => {
+        let theme = "dark";
+        try {
+          const saved = JSON.parse(localStorage.getItem("study-world-preferences-v1") || "null");
+          const choice = localStorage.getItem("study-world-theme-choice-v1");
+          if (choice === "selected" && (saved?.theme === "light" || saved?.theme === "dark")) {
+            theme = saved.theme;
+          }
+        } catch {
+          // Fall back to the default theme if stored preferences are unavailable.
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

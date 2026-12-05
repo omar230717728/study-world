@@ -422,6 +422,22 @@ html[data-theme="dark"] .sw-auth-form input::placeholder {
   color: #d7c4e6 !important;
   opacity: 1;
 }
+html[data-theme="dark"] .sw-auth-password-rules li {
+  color: #dfd0e8 !important;
+}
+html[data-theme="dark"] .sw-auth-password-rules li > span {
+  color: #bca7c8 !important;
+}
+html[data-theme="dark"] .sw-auth-password-rules li.is-met,
+html[data-theme="dark"] .sw-auth-password-rules li.is-met > span,
+html[data-theme="dark"] .sw-auth-password-status.is-strong {
+  color: #9fe2b4 !important;
+}
+html[data-theme="dark"] .sw-auth-password-rules li.is-unmet,
+html[data-theme="dark"] .sw-auth-password-rules li.is-unmet > span,
+html[data-theme="dark"] .sw-auth-password-status.is-weak {
+  color: #ffd18a !important;
+}
 
 html[data-theme="dark"] .sw-auth-google {
   background: #1f1f1f !important;

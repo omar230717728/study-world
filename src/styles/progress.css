@@ -494,3 +494,28 @@ html[data-theme="dark"] .sw-progress-section-heading > span {
   border: 2px solid #e2c7f2 !important;
   color: #ffffff !important;
 }
+
+/* Keep the friends leaderboard rows readable against the dark profile panel. */
+html[data-theme="dark"] .sw-progress-friends li {
+  background: linear-gradient(180deg, #3d2850, #2b1b3a) !important;
+  border-color: #bd82dc !important;
+  box-shadow: 0 4px 0 #160d20;
+}
+html[data-theme="dark"] .sw-progress-rank {
+  color: #e2c7f2 !important;
+}
+html[data-theme="dark"] .sw-progress-friend-name,
+html[data-theme="dark"] .sw-progress-friend-level {
+  color: #fbf3ff !important;
+}
+html[data-theme="dark"] .sw-progress-friends li > strong {
+  color: #ffd27a !important;
+}
+html[data-theme="dark"] .sw-progress-friends li img {
+  background: #513667 !important;
+  box-shadow: 0 0 0 2px #bd82dc;
+}
+html[data-theme="dark"] .sw-progress-friends .sw-progress-section-heading svg {
+  color: #e2c7f2 !important;
+  stroke: currentColor !important;
+}

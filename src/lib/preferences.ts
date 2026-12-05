@@ -16,6 +16,7 @@ export type AppPreferences = {
 };
 
 export const PREFERENCES_STORAGE_KEY = "study-world-preferences-v1";
+export const THEME_CHOICE_STORAGE_KEY = "study-world-theme-choice-v1";
 export const PREFERENCES_EVENT = "study-world-preferences-change";
 
 export const DEFAULT_PREFERENCES: AppPreferences = {
@@ -23,7 +24,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   textSize: "normal",
   reduceMotion: false,
   contrast: "default",
-  theme: "light",
+  theme: "dark",
   defaultTimerMinutes: 25,
   studySounds: true,
   progressVisibility: "friends",
@@ -57,7 +58,9 @@ export function loadPreferences(): AppPreferences {
       textSize: isTextSize(parsed.textSize) ? parsed.textSize : DEFAULT_PREFERENCES.textSize,
       reduceMotion: typeof parsed.reduceMotion === "boolean" ? parsed.reduceMotion : DEFAULT_PREFERENCES.reduceMotion,
       contrast: isContrast(parsed.contrast) ? parsed.contrast : DEFAULT_PREFERENCES.contrast,
-      theme: isTheme(parsed.theme) ? parsed.theme : DEFAULT_PREFERENCES.theme,
+      theme: localStorage.getItem(THEME_CHOICE_STORAGE_KEY) === "selected" && isTheme(parsed.theme)
+        ? parsed.theme
+        : DEFAULT_PREFERENCES.theme,
       defaultTimerMinutes: Number.isFinite(minutes) ? Math.min(180, Math.max(1, Math.round(minutes))) : DEFAULT_PREFERENCES.defaultTimerMinutes,
       studySounds: typeof parsed.studySounds === "boolean" ? parsed.studySounds : DEFAULT_PREFERENCES.studySounds,
       progressVisibility: parsed.progressVisibility === "private" ? "private" : "friends",
@@ -75,6 +78,9 @@ export function savePreferences(next: AppPreferences): void {
 }
 
 export function updatePreferences(patch: Partial<AppPreferences>): AppPreferences {
+  if (Object.prototype.hasOwnProperty.call(patch, "theme")) {
+    localStorage.setItem(THEME_CHOICE_STORAGE_KEY, "selected");
+  }
   const next = { ...loadPreferences(), ...patch };
   savePreferences(next);
   return next;

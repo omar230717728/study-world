@@ -33,6 +33,40 @@
     0 16px 40px #1e112c66;
 }
 
+/* Warm lantern glows sit above the background and below the scene content. */
+.sw-scene > .pixel-study-lights--home {
+  z-index: 1;
+}
+
+.sw-scene > .pixel-study-lights--home::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 9% 16% at 27% 22%, rgba(17, 8, 25, .88) 0%, rgba(17, 8, 25, .68) 48%, transparent 100%),
+    radial-gradient(ellipse 9% 16% at 73% 22%, rgba(17, 8, 25, .88) 0%, rgba(17, 8, 25, .68) 48%, transparent 100%);
+  content: "";
+  opacity: 0;
+  animation: sw-home-lantern-shade 6.4s ease-in-out infinite;
+}
+
+.sw-scene > .pixel-study-lights--home .pixel-study-light {
+  top: 8%;
+  width: 18%;
+  opacity: .2;
+  transform: scale(.84);
+  background: radial-gradient(ellipse, rgba(255, 236, 167, .9) 0%, rgba(255, 191, 86, .48) 30%, rgba(255, 157, 66, .16) 56%, transparent 76%);
+  animation: sw-home-lantern-glow 6.4s ease-in-out infinite;
+}
+
+.sw-scene > .pixel-study-lights--home .pixel-study-light--left {
+  left: 18%;
+}
+
+.sw-scene > .pixel-study-lights--home .pixel-study-light--right {
+  right: 18%;
+}
+
 /* Keep the full home scene, including its bottom navigation, in short viewports. */
 @media (min-width: 701px) {
   .sw-scene {
@@ -89,6 +123,7 @@
   box-shadow:
     inset 0 0 0 3px #90639c,
     0 0 0 3px #432650;
+  animation: sw-home-profile-bob 4.4s ease-in-out infinite;
 }
 
 .sw-player-portrait {
@@ -213,6 +248,15 @@
   stroke-width: 2.5;
 }
 
+.sw-coin-counter svg,
+.sw-icon-button svg {
+  animation: sw-home-icon-bob 3.8s ease-in-out infinite;
+}
+
+.sw-notifications-trigger svg { animation-delay: -.8s; }
+.sw-friends-trigger svg { animation-delay: -1.6s; }
+.sw-actions > .sw-icon-button svg { animation-delay: -2.4s; }
+
 .sw-icon-button:disabled {
   opacity: 0.7;
   cursor: default;
@@ -254,6 +298,44 @@
   filter: drop-shadow(
     0 5px 2px rgba(35, 17, 42, 0.45)
   );
+  transform-origin: bottom center;
+}
+
+.sw-home-speech {
+  position: absolute;
+  z-index: 4;
+  top: 45%;
+  left: 50%;
+  width: max-content;
+  max-width: min(340px, 72%);
+  padding: 10px 18px;
+  border: 3px solid #714684;
+  border-radius: 16px;
+  background: #fff5fb;
+  color: #432751;
+  box-shadow: 0 5px 0 #3d234a, 0 9px 20px rgba(30, 14, 39, .35);
+  font-size: clamp(15px, 1.55vw, 20px);
+  font-weight: 1000;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  translate: -50% 0;
+  animation: sw-home-speech-cycle 9.6s ease-in-out infinite;
+}
+
+.sw-home-speech::after {
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  width: 17px;
+  height: 17px;
+  border-right: 3px solid #714684;
+  border-bottom: 3px solid #714684;
+  background: #fff5fb;
+  content: "";
+  rotate: 45deg;
+  translate: -50% -3px;
 }
 
 /* ==========================================
@@ -270,6 +352,7 @@
   background: transparent;
   cursor: pointer;
   transition: transform 0.15s ease;
+  animation: sw-home-button-float 3.7s ease-in-out infinite;
 }
 
 .sw-game-button img {
@@ -324,21 +407,56 @@
 .sw-study {
   left: 2%;
   bottom: 5%;
+  animation-delay: 0s;
 }
 
 .sw-project {
   left: 26%;
   bottom: 5%;
+  animation-delay: -.9s;
 }
 
 .sw-together {
   right: 26%;
   bottom: 5%;
+  animation-delay: -1.8s;
 }
 
 .sw-map {
   right: 2%;
   bottom: 5%;
+  animation-delay: -2.7s;
+}
+
+@keyframes sw-home-button-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+
+@keyframes sw-home-profile-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+
+@keyframes sw-home-icon-bob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.12); }
+}
+
+@keyframes sw-home-lantern-glow {
+  0%, 100% { opacity: .12; transform: scale(.82); }
+  50% { opacity: .94; transform: scale(1.12); }
+}
+
+@keyframes sw-home-lantern-shade {
+  0%, 100% { opacity: .82; }
+  50% { opacity: 0; }
+}
+
+@keyframes sw-home-speech-cycle {
+  0%, 8% { opacity: 0; translate: -50% 7px; }
+  18%, 67% { opacity: 1; translate: -50% 0; }
+  78%, 100% { opacity: 0; translate: -50% -4px; }
 }
 
 /* ==========================================
@@ -392,6 +510,23 @@ html[data-theme="dark"][data-contrast="high"] p.sw-status {
     border-width: 3px;
     border-radius: 14px;
     background-position: center;
+  }
+
+  .sw-scene > .pixel-study-lights--home .pixel-study-light {
+    top: 17%;
+    width: 17%;
+  }
+
+  .sw-scene > .pixel-study-lights--home .pixel-study-light--left { left: 2%; }
+  .sw-scene > .pixel-study-lights--home .pixel-study-light--right { right: 2%; }
+
+  .sw-home-speech {
+    top: 30%;
+    max-width: min(300px, 78%);
+    padding: 8px 12px;
+    border-width: 2px;
+    border-radius: 12px;
+    font-size: clamp(13px, 4vw, 17px);
   }
 
   /* TOP BAR — SINGLE ROW */
@@ -617,10 +752,33 @@ html[data-theme="dark"][data-contrast="high"] p.sw-status {
 
 @media (prefers-reduced-motion: reduce) {
   .sw-game-button,
-  .sw-xp-fill {
-    transition: none;
-  }
+  .sw-xp-fill { transition: none; }
+  .sw-scene .sw-game-button { animation: none !important; translate: 0 0 !important; }
+  .sw-scene .sw-player-ring,
+  .sw-scene .sw-coin-counter svg,
+  .sw-scene .sw-icon-button svg,
+  .sw-scene .pixel-study-light { animation: none !important; }
+  .sw-scene .sw-coin-counter svg,
+  .sw-scene .sw-icon-button svg { transform: none !important; }
+  .sw-scene .sw-player-ring { translate: 0 0 !important; }
+  .sw-scene .pixel-study-light { opacity: .58 !important; transform: none !important; }
+  .sw-scene > .pixel-study-lights--home::before { animation: none !important; opacity: 0 !important; }
+  .sw-scene .sw-home-speech { animation: none !important; opacity: 1 !important; translate: -50% 0 !important; }
 }
+
+html[data-reduce-motion="true"] .sw-game-button,
+html[data-reduce-motion="true"] .sw-xp-fill { transition: none; }
+html[data-reduce-motion="true"] .sw-scene .sw-game-button { animation: none !important; translate: 0 0 !important; }
+html[data-reduce-motion="true"] .sw-scene .sw-player-ring,
+html[data-reduce-motion="true"] .sw-scene .sw-coin-counter svg,
+html[data-reduce-motion="true"] .sw-scene .sw-icon-button svg,
+html[data-reduce-motion="true"] .sw-scene .pixel-study-light { animation: none !important; }
+html[data-reduce-motion="true"] .sw-scene .sw-coin-counter svg,
+html[data-reduce-motion="true"] .sw-scene .sw-icon-button svg { transform: none !important; }
+html[data-reduce-motion="true"] .sw-scene .sw-player-ring { translate: 0 0 !important; }
+html[data-reduce-motion="true"] .sw-scene .pixel-study-light { opacity: .58 !important; transform: none !important; }
+html[data-reduce-motion="true"] .sw-scene > .pixel-study-lights--home::before { animation: none !important; opacity: 0 !important; }
+html[data-reduce-motion="true"] .sw-scene .sw-home-speech { animation: none !important; opacity: 1 !important; translate: -50% 0 !important; }
 
 /* FIX CHARACTER DISPLAY ON MOBILE */
 

@@ -65,6 +65,46 @@
   font-weight: 700;
 }
 
+.sw-auth-password-guidance {
+  display: grid;
+  gap: 7px;
+  margin-top: -4px;
+}
+.sw-auth-password-guidance .sw-auth-hint { margin: 0; }
+.sw-auth-password-rules {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sw-auth-password-rules li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #786783;
+  font-size: 12px;
+  font-weight: 800;
+}
+.sw-auth-password-rules li > span {
+  width: 17px;
+  color: #927fa0;
+  font-size: 14px;
+  font-weight: 1000;
+  text-align: center;
+}
+.sw-auth-password-rules li.is-met,
+.sw-auth-password-rules li.is-met > span { color: #287446; }
+.sw-auth-password-rules li.is-unmet,
+.sw-auth-password-rules li.is-unmet > span { color: #a04c28; }
+.sw-auth-password-status {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 900;
+}
+.sw-auth-password-status.is-strong { color: #287446; }
+.sw-auth-password-status.is-weak { color: #8d4a2b; }
+
 .sw-auth-error {
   margin: 0;
   padding: 10px 12px;

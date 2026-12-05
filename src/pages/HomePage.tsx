@@ -6,6 +6,7 @@ import { isEmailConfirmed } from "../lib/authGuards";
 import { UndoToast, type UndoToastState } from "../components/UndoToast";
 import { ModalFocusRoot } from "../components/ModalFocusRoot";
 import { usePreferences } from "../components/PreferencesProvider";
+import { StudyWorldLights } from "../components/PixelStudyScene";
 import { useT } from "../i18n";
 import "../styles/home.css";
 import "../styles/home-notifications.css";
@@ -535,6 +536,7 @@ export default function HomePage() {
         </div>
       )}
       <section className="sw-scene" aria-label="Study World home">
+        <StudyWorldLights variant="home" />
         <header className="sw-hud">
           <button type="button" className="sw-player" onClick={() => navigate("/progress")} aria-label="Open learning progress">
             <span className="sw-player-ring"><span className="sw-player-portrait">
@@ -727,6 +729,7 @@ export default function HomePage() {
         </header>
         <div className="sw-character"><img src={largeAvatar} alt={`${profile.nickname}'s character`}
           onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = avatar; }} /></div>
+        <div className="sw-home-speech" aria-hidden="true">{t("homeSceneGreeting")}</div>
         <nav className="sw-menu" aria-label="Main menu">
           {menuItemDefs.map(item => {
             const label = t(item.labelKey);

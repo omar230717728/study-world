@@ -22,6 +22,14 @@ export default function SignupPage() {
   const [oauthBusy, setOauthBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const passwordRules = [
+    { label: t("authPasswordRuleLength"), met: password.length >= 8 },
+    { label: t("authPasswordRuleUppercase"), met: /\p{Lu}/u.test(password) },
+    { label: t("authPasswordRuleLowercase"), met: /\p{Ll}/u.test(password) },
+    { label: t("authPasswordRuleNumber"), met: /\p{N}/u.test(password) },
+    { label: t("authPasswordRuleSymbol"), met: /[^\p{L}\p{N}]/u.test(password) },
+  ];
+  const passwordMeetsPolicy = passwordRules.every(rule => rule.met);
 
   function mapAuthError(raw: string) {
     const code = authErrorMessage(raw, "GENERIC");
@@ -58,8 +66,8 @@ export default function SignupPage() {
       setError(t("authEmailInvalid"));
       return;
     }
-    if (password.length < 6) {
-      setError(t("authPasswordHint"));
+    if (!passwordMeetsPolicy) {
+      setError(t("authPasswordWeak"));
       return;
     }
     if (password !== confirm) {
@@ -140,11 +148,26 @@ export default function SignupPage() {
               type="password"
               autoComplete="new-password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => { setPassword(e.target.value); setError(""); }}
               required
-              minLength={6}
+              minLength={8}
             />
           </label>
+          <div className="sw-auth-password-guidance">
+            <p className="sw-auth-hint">{t("authPasswordHint")}</p>
+            <ul className="sw-auth-password-rules" aria-label={t("authPasswordRequirements")}>
+              {passwordRules.map(rule => (
+                <li key={rule.label} className={password.length === 0 ? "is-pending" : rule.met ? "is-met" : "is-unmet"}>
+                  <span aria-hidden="true">{rule.met ? "✓" : "○"}</span>{rule.label}
+                </li>
+              ))}
+            </ul>
+            {password.length > 0 && (
+              <p className={`sw-auth-password-status${passwordMeetsPolicy ? " is-strong" : " is-weak"}`} role="status" aria-live="polite">
+                {passwordMeetsPolicy ? t("authPasswordStrong") : t("authPasswordWeak")}
+              </p>
+            )}
+          </div>
           <label htmlFor="sw-signup-confirm">
             {t("authConfirmPassword")}
             <input
@@ -154,7 +177,7 @@ export default function SignupPage() {
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               required
-              minLength={6}
+              minLength={8}
             />
           </label>
           <p className="sw-auth-hint">{t("authSignupConfirmHint")}</p>

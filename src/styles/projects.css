@@ -297,22 +297,22 @@ html[data-theme="dark"] .sw-project-card > span:not(.sw-project-card-icon),
 html[data-theme="dark"] .sw-project-card small,
 html[data-theme="dark"] .sw-project-card b,
 html[data-theme="dark"] .sw-project-card-icon {
-  color: #100818 !important;
+  color: #fbf3ff !important;
   -webkit-text-stroke: 0 !important;
   text-shadow: none !important;
 }
 html[data-theme="dark"] .sw-project-card {
-  background: linear-gradient(180deg, #efe4f8, #e2d0f2) !important;
-  border-color: #8a5aa4 !important;
-  box-shadow: 0 5px 0 #4a2a5e !important;
+  background: linear-gradient(180deg, #3d2850, #2b1b3a) !important;
+  border-color: #bd82dc !important;
+  box-shadow: 0 5px 0 #160d20 !important;
 }
 html[data-theme="dark"] .sw-project-card:hover {
-  box-shadow: 0 8px 0 #4a2a5e !important;
+  box-shadow: 0 8px 0 #160d20 !important;
 }
 html[data-theme="dark"] .sw-project-card-icon {
-  background: #b88fd0 !important;
-  border-color: #5a2d6e !important;
-  color: #1a0c24 !important;
+  background: #513667 !important;
+  border-color: #d09aea !important;
+  color: #fbf3ff !important;
 }
 html[data-theme="dark"] .sw-project-delete,
 html[data-theme="dark"] button.sw-project-delete,
@@ -526,4 +526,97 @@ html[data-theme="dark"] .sw-project-board .sw-project-assign-flow select option,
 html[data-theme="dark"] .sw-project-board .sw-project-adjust-estimate select option {
   background: #24162f !important;
   color: #ffffff !important;
+}
+
+/* Dark-mode project workspace surfaces, matched to the room bookshelf palette. */
+html[data-theme="dark"] .sw-project-board .sw-project-members,
+html[data-theme="dark"] .sw-project-board .sw-project-work,
+html[data-theme="dark"] .sw-project-board .sw-project-lane,
+html[data-theme="dark"] .sw-project-board .sw-project-vote-panel,
+html[data-theme="dark"] .sw-project-board .sw-project-assignment-panel,
+html[data-theme="dark"] .sw-project-board .sw-project-task,
+html[data-theme="dark"] .sw-project-board .sw-project-progress,
+html[data-theme="dark"] .sw-project-board .sw-project-member-note,
+html[data-theme="dark"] .sw-project-board .sw-project-deadline,
+html[data-theme="dark"] .sw-project-board .sw-project-create,
+html[data-theme="dark"] .sw-project-board .sw-project-invite,
+html[data-theme="dark"] .sw-project-board .sw-project-invite-empty {
+  background: linear-gradient(180deg, #3d2850, #2b1b3a) !important;
+  border-color: #bd82dc !important;
+  box-shadow: 0 5px 0 #160d20 !important;
+}
+
+html[data-theme="dark"] .sw-project-board .sw-project-task-form,
+html[data-theme="dark"] .sw-project-board .sw-project-flow-note {
+  background: #342346 !important;
+  border-color: #bd82dc !important;
+  color: #fbf3ff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .sw-project-board .sw-project-task {
+  background: linear-gradient(180deg, #49335b, #342346) !important;
+  border: 2px solid #d09aea !important;
+  box-shadow: 0 5px 0 #160d20 !important;
+}
+
+html[data-theme="dark"] .sw-project-board .sw-project-member,
+html[data-theme="dark"] .sw-project-board .sw-project-lane > header > span,
+html[data-theme="dark"] .sw-project-board .sw-project-assignee-chip,
+html[data-theme="dark"] .sw-project-board .sw-project-effort-chip,
+html[data-theme="dark"] .sw-project-board .sw-project-vote-locked {
+  background: #513667 !important;
+  border-color: #d09aea !important;
+  color: #fbf3ff !important;
+}
+
+html[data-theme="dark"] .sw-project-board .sw-project-member small {
+  background: #674782 !important;
+  color: #fbf3ff !important;
+}
+
+html[data-theme="dark"] .sw-project-board .sw-project-lane-empty,
+html[data-theme="dark"] .sw-project-board .sw-project-no-tasks {
+  border-color: #bd82dc !important;
+  color: #fbf3ff !important;
+}
+
+html[data-theme="dark"] .sw-project-board .sw-project-section-heading :is(h2, span),
+html[data-theme="dark"] .sw-project-board .sw-project-members :is(h2, p),
+html[data-theme="dark"] .sw-project-board .sw-project-deadline,
+html[data-theme="dark"] .sw-project-board .sw-project-deadline strong,
+html[data-theme="dark"] .sw-project-board .sw-project-work :is(h2, h3, h4, p, span, small, strong, label, b, li),
+html[data-theme="dark"] .sw-project-board .sw-project-members :is(span, small, strong, label, b),
+html[data-theme="dark"] .sw-project-board .sw-project-lane :is(h2, h3, h4, p, span, small, strong, label, b, li),
+html[data-theme="dark"] .sw-project-board .sw-project-task :is(h2, h3, h4, p, span, small, strong, label, b, li),
+html[data-theme="dark"] .sw-project-board .sw-project-vote-panel :is(h2, h3, h4, p, span, small, strong, label, b, li),
+html[data-theme="dark"] .sw-project-board .sw-project-assignment-panel :is(h2, h3, h4, p, span, small, strong, label, b, li),
+html[data-theme="dark"] .sw-project-board .sw-project-task-form :is(label, span, small, strong, p),
+html[data-theme="dark"] .sw-project-board .sw-project-flow-note,
+html[data-theme="dark"] .sw-project-board .sw-project-lane-empty,
+html[data-theme="dark"] .sw-project-board .sw-project-no-tasks,
+html[data-theme="dark"] .sw-project-board .sw-project-no-tasks span,
+html[data-theme="dark"] .sw-project-board .sw-project-member,
+html[data-theme="dark"] .sw-project-board .sw-project-member small,
+html[data-theme="dark"] .sw-project-board .sw-project-task-meta,
+html[data-theme="dark"] .sw-project-board .sw-project-progress :is(span, strong),
+html[data-theme="dark"] .sw-project-board .sw-project-vote-summary :is(strong, span),
+html[data-theme="dark"] .sw-project-board .sw-project-next-step > span,
+html[data-theme="dark"] .sw-project-board .sw-project-waiting-owner,
+html[data-theme="dark"] .sw-project-board .sw-project-text-button {
+  color: #fbf3ff !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="dark"] .sw-project-board .sw-project-primary,
+html[data-theme="dark"] .sw-project-board .sw-project-secondary,
+html[data-theme="dark"] .sw-project-board .sw-project-text-button {
+  background: #513667 !important;
+  border-color: #d09aea !important;
+  color: #fbf3ff !important;
+}
+
+html[data-theme="dark"] .sw-project-board .sw-project-no-tasks svg {
+  color: #e2c7f2 !important;
 }
