@@ -326,6 +326,9 @@
   .sw-room-book { transition: none; }
 }
 .sw-room-entry { display: flex; min-width: 0; flex-direction: column; align-items: stretch; gap: 10px; }
+.sw-room-delete-help { margin: 0; font-size: 13px; line-height: 1.45; text-align: center; color: #51345f; }
+.sw-room-delete-trigger:disabled { cursor: not-allowed; opacity: .7; }
+html[data-theme="dark"] .sw-room-delete-help { color: #ead6f4; }
 .sw-room-entry .sw-room-book { width: 100%; flex: 1; box-sizing: border-box; }
 .sw-room-delete-trigger { display: inline-flex; align-items: center; justify-content: center; align-self: center; gap: 7px; padding: 8px 12px; border: 1px solid #aa667c; border-radius: 10px; background: #fff0f4; color: #842943; font: inherit; font-weight: 700; cursor: pointer; }
 .sw-room-delete-dialog {

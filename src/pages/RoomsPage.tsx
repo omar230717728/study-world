@@ -176,12 +176,18 @@ export default function RoomsPage() {
                 <span className="sw-room-book-meta">
                   {room.study_space_members?.[0]?.count ?? 1} members
                 </span>
+                <span className="sw-room-book-meta">{room.owner_id === userId ? "You own this room" : room.owner_id ? "Joined room" : "Room owner unavailable"}</span>
                 <span className="sw-room-book-open">Open room <span aria-hidden="true">→</span></span>
               </button>
-              {room.owner_id === userId && <button type="button" className="sw-room-delete-trigger"
+              <button type="button" className="sw-room-delete-trigger"
+                disabled={room.owner_id !== userId}
+                aria-describedby={room.owner_id !== userId ? `room-delete-help-${room.id}` : undefined}
                 aria-label={`Delete ${room.name}`} onClick={() => { setDeleteName(""); setDeleteError(""); setDeleteTarget(room); }}>
                 <Trash2 size={16} aria-hidden="true" /> Delete room
-              </button>}
+              </button>
+              {room.owner_id !== userId && <p id={`room-delete-help-${room.id}`} className="sw-room-delete-help">
+                {room.owner_id ? "Only the account that created this room can delete it." : "This room has no owner. Its ownership needs to be checked before it can be deleted."}
+              </p>}
               </article>
             ))}
           </div>

@@ -1303,11 +1303,41 @@ export default function StudySpacePage() {
     if (timerRunning && !window.confirm("Leaving the room will stop your study timer. Leave the room?")) return;
     if (focusBusy) return;
     setFocusBusy(true);
-    const saved = await stopFocusSegment();
-    setFocusBusy(false);
-    if (!saved) return;
-    setTimerRunning(false);
-    navigate("/rooms");
+    try {
+      const saved = await stopFocusSegment();
+      if (!saved) return;
+      setTimerRunning(false);
+
+      // Desk assignments are durable in the database so a refresh can restore
+      // the user's seat. Leaving the room must explicitly release that seat;
+      // otherwise classmates continue seeing an absent member at the desk.
+      if (mySeat !== null && space) {
+        const { error: standError } = await supabase.rpc("stand_from_study_space_seat", {
+          p_space_id: space.id,
+        });
+        if (standError) {
+          setSeatActionError("Your study time was saved, but your desk could not be released. Please try leaving again.");
+          return;
+        }
+        mySeatRef.current = null;
+        setMySeat(null);
+        setPublishedSeat(null);
+        setPeople(current => current.map(person => person.user_id === userId
+          ? { ...person, seat_number: null }
+          : person));
+        const channel = channelRef.current;
+        if (channel && myProfile && userId) {
+          void channel.track({ user_id: userId, ...myProfile, seat_number: 0 });
+        }
+      }
+
+      setTimerRunning(false);
+      navigate("/rooms");
+    } catch {
+      setSeatActionError("Your study time was saved, but we could not release your desk. Please try leaving again.");
+    } finally {
+      setFocusBusy(false);
+    }
   }
 
   const seatedCount = people.filter(person => Number(person.seat_number) > 0).length;
