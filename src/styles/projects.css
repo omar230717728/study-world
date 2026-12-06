@@ -623,7 +623,9 @@ html[data-theme="dark"] .sw-project-board .sw-project-no-tasks svg {
 
 /* The creation form is outside the work-card section, so it needs its own
    text colors rather than inheriting the light-theme form labels. */
-html[data-theme="dark"] .sw-project-board .sw-project-create :is(h2, label, .sw-project-optional) {
+html[data-theme="dark"] .sw-project-board form.sw-project-create .sw-project-form-title h2,
+html[data-theme="dark"] .sw-project-board form.sw-project-create > label,
+html[data-theme="dark"] .sw-project-board form.sw-project-create .sw-project-optional {
   color: #fbf3ff !important;
   -webkit-text-stroke: 0 !important;
   text-shadow: none !important;

@@ -319,7 +319,6 @@ html[data-theme="dark"] .sw-project-work .sw-project-section-heading h2,
 html[data-theme="dark"] .sw-project-work .sw-project-section-heading > span,
 html[data-theme="dark"] .sw-project-work .sw-project-flow-note,
 html[data-theme="dark"] .sw-project-task-form label,
-html[data-theme="dark"] .sw-project-create label,
 html[data-theme="dark"] .sw-project-members h2,
 html[data-theme="dark"] .sw-project-members p,
 html[data-theme="dark"] .sw-project-lane > header h3,
@@ -331,6 +330,16 @@ html[data-theme="dark"] .sw-project-invite-empty p,
 html[data-theme="dark"] .sw-project-member,
 html[data-theme="dark"] .sw-project-member small {
   color: #1a0c24 !important;
+}
+
+/* Creation-form labels sit on the dark project surface. Keep their ink paired
+   with that surface rather than the older light mauve panel palette. */
+html[data-theme="dark"] .sw-project-create .sw-project-form-title h2,
+html[data-theme="dark"] .sw-project-create > label,
+html[data-theme="dark"] .sw-project-create .sw-project-optional {
+  color: #fbf3ff !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
 }
 
 html[data-theme="dark"] .welcome-highlights,
